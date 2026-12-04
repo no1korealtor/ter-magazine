@@ -149,30 +149,37 @@ function renderHomeAutoToc() {
 
   listEl.innerHTML = filtered.map((art, idx) => {
     const num = String(idx + 1).padStart(2, '0');
+    const safeId = String(art.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
     return `
       <li class="auto-toc-entry" data-id="${art.id}">
-        <div class="toc-entry-top">
-          <span class="toc-entry-num">${num}</span>
-          <div class="toc-entry-content-col">
-            <div class="toc-entry-badge-row">
-              ${art.docType === '질의회신' ? `<span class="toc-entry-cat" style="background:#2563EB; color:#FFF;">💡 질의회신</span>` : ''}
-              <span class="toc-entry-cat">${escapeHtml(art.category)}</span>
-              ${art.caseNumber ? `<span class="toc-entry-casenum">${escapeHtml(art.caseNumber)}</span>` : ''}
+        <a href="./articles/${safeId}.html" class="seo-article-link" style="text-decoration:none; color:inherit; display:block;">
+          <div class="toc-entry-top">
+            <span class="toc-entry-num">${num}</span>
+            <div class="toc-entry-content-col">
+              <div class="toc-entry-badge-row">
+                ${art.docType === '질의회신' ? `<span class="toc-entry-cat" style="background:#2563EB; color:#FFF;">💡 질의회신</span>` : ''}
+                <span class="toc-entry-cat">${escapeHtml(art.category)}</span>
+                ${art.caseNumber ? `<span class="toc-entry-casenum">${escapeHtml(art.caseNumber)}</span>` : ''}
+              </div>
+              <div class="toc-entry-text">${escapeHtml(art.title)}</div>
+              ${art.subtitle ? `<div class="toc-entry-subtext">${escapeHtml(art.subtitle)}</div>` : ''}
             </div>
-            <div class="toc-entry-text">${escapeHtml(art.title)}</div>
-            ${art.subtitle ? `<div class="toc-entry-subtext">${escapeHtml(art.subtitle)}</div>` : ''}
           </div>
-        </div>
-        <div class="toc-entry-bottom-bar">
-          <span>기사 읽기</span>
-          <span class="arrow-sym">→</span>
-        </div>
+          <div class="toc-entry-bottom-bar">
+            <span>기사 읽기</span>
+            <span class="arrow-sym">→</span>
+          </div>
+        </a>
       </li>
     `;
   }).join('');
 
   listEl.querySelectorAll('.auto-toc-entry').forEach((item) => {
-    item.addEventListener('click', () => openArticle(item.dataset.id));
+    item.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      openArticle(item.dataset.id);
+    });
   });
 }
 
@@ -186,18 +193,23 @@ function renderFeaturedAndFeed() {
     : null;
 
   if (featured) {
+    const featSafeId = String(featured.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
     featContainer.innerHTML = `
       <div class="featured-magazine-card" data-id="${featured.id}">
-        <div class="featured-badge">🌟 이번 호 대표 커버스토리 · ${escapeHtml(featured.category)}</div>
-        <h2 class="featured-headline">${escapeHtml(featured.title)}</h2>
-        <p class="featured-lead">${escapeHtml(featured.subtitle || '')}</p>
-        <div class="featured-bottom">
-          <span>📌 ${escapeHtml(featured.caseNumber || '실무 판례 브리핑')}</span>
-          <span class="featured-cta">전문 및 실무 특약 읽기 →</span>
-        </div>
+        <a href="./articles/${featSafeId}.html" style="text-decoration:none; color:inherit; display:block;">
+          <div class="featured-badge">🌟 이번 호 대표 커버스토리 · ${escapeHtml(featured.category)}</div>
+          <h2 class="featured-headline">${escapeHtml(featured.title)}</h2>
+          <p class="featured-lead">${escapeHtml(featured.subtitle || '')}</p>
+          <div class="featured-bottom">
+            <span>📌 ${escapeHtml(featured.caseNumber || '실무 판례 브리핑')}</span>
+            <span class="featured-cta">전문 및 실무 특약 읽기 →</span>
+          </div>
+        </a>
       </div>
     `;
-    featContainer.querySelector('.featured-magazine-card').addEventListener('click', () => {
+    featContainer.querySelector('.featured-magazine-card').addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
       openArticle(featured.id);
     });
   } else {
@@ -217,32 +229,70 @@ function renderFeaturedAndFeed() {
     const isBm = state.bookmarks.includes(art.id);
     const firstB = (art.summaryBullets && art.summaryBullets.length > 0) ? art.summaryBullets[0] : '';
     const headings = extractHeadings(art.contentMarkdown);
+    const safeId = String(art.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
 
     return `
       <article class="article-item-card" data-id="${art.id}">
-        <div class="card-meta-line">
-          ${art.docType === '질의회신' ? `<span class="badge-category" style="background:#2563EB; color:#FFF;">💡 질의회신</span>` : ''}
-          <span class="badge-category">${escapeHtml(art.category)}</span>
-          <span class="badge-casenum">${escapeHtml(art.caseNumber || art.publishedAt)}</span>
-        </div>
-        <h3 class="card-main-title">${escapeHtml(art.title)}</h3>
-        ${art.subtitle ? `<p class="card-sub-lead">${escapeHtml(art.subtitle)}</p>` : ''}
-        ${firstB ? `<div class="card-summary-bubble">💡 <strong>핵심 요약:</strong> ${escapeHtml(firstB)}</div>` : ''}
-        <div class="card-meta-tags-line">
-          <span>📑 본문 소제목 ${headings.length}개</span>
-          ${isBm ? `<span>· ⭐ 스크랩 보관됨</span>` : ''}
-        </div>
-        <div class="card-read-action-bar">
-          <span>기사 전문 읽기</span>
-          <span class="action-arrow">→</span>
-        </div>
+        <a href="./articles/${safeId}.html" style="text-decoration:none; color:inherit; display:block;">
+          <div class="card-meta-line">
+            ${art.docType === '질의회신' ? `<span class="badge-category" style="background:#2563EB; color:#FFF;">💡 질의회신</span>` : ''}
+            <span class="badge-category">${escapeHtml(art.category)}</span>
+            <span class="badge-casenum">${escapeHtml(art.caseNumber || art.publishedAt)}</span>
+          </div>
+          <h3 class="card-main-title">${escapeHtml(art.title)}</h3>
+          ${art.subtitle ? `<p class="card-sub-lead">${escapeHtml(art.subtitle)}</p>` : ''}
+          ${firstB ? `<div class="card-summary-bubble">💡 <strong>핵심 요약:</strong> ${escapeHtml(firstB)}</div>` : ''}
+          <div class="card-meta-tags-line">
+            <span>📑 본문 소제목 ${headings.length}개</span>
+            ${isBm ? `<span>· ⭐ 스크랩 보관됨</span>` : ''}
+          </div>
+          <div class="card-read-action-bar">
+            <span>기사 전문 읽기</span>
+            <span class="action-arrow">→</span>
+          </div>
+        </a>
       </article>
     `;
   }).join('');
 
   feedEl.querySelectorAll('.article-item-card').forEach((card) => {
-    card.addEventListener('click', () => openArticle(card.dataset.id));
+    card.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      openArticle(card.dataset.id);
+    });
   });
+}
+
+function updateDynamicSeoMeta(art) {
+  const defaultTitle = '공인중개사 소식지 터 - 실전 판례·법률 매거진';
+  const defaultDesc = "개업공인중개사의 안전한 계약과 권익을 지키는 실전 부동산 판례·행정처분·과태료·국토부 질의회신 매거진 '공인중개사 소식지 터'입니다.";
+  const metaDesc = document.querySelector('meta[name="description"]');
+
+  if (art) {
+    document.title = `${art.title} | 공인중개사 소식지 터`;
+    if (metaDesc) {
+      const desc = art.subtitle || (art.summaryBullets && art.summaryBullets[0]) || defaultDesc;
+      metaDesc.setAttribute('content', desc);
+    }
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('article') !== art.id) {
+        url.searchParams.set('article', art.id);
+        window.history.replaceState({ articleId: art.id }, '', url.toString());
+      }
+    } catch (_) {}
+  } else {
+    document.title = defaultTitle;
+    if (metaDesc) metaDesc.setAttribute('content', defaultDesc);
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('article')) {
+        url.searchParams.delete('article');
+        window.history.replaceState({}, '', url.toString());
+      }
+    } catch (_) {}
+  }
 }
 
 function openArticle(id) {
@@ -251,6 +301,7 @@ function openArticle(id) {
 
   state.currentArticleId = id;
   switchView('viewArticleDetail');
+  updateDynamicSeoMeta(art);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   updateBookmarkButton();
@@ -577,6 +628,10 @@ function switchView(viewId) {
     const el = document.getElementById(id);
     if (el) el.classList.toggle('hidden', id !== viewId);
   });
+  if (viewId === 'viewHome') {
+    state.currentArticleId = null;
+    updateDynamicSeoMeta(null);
+  }
 }
 
 function showToast(msg) {
@@ -789,7 +844,8 @@ async function shareToPlatform(platform) {
   const art = state.articles.find(a => a.id === state.currentArticleId);
   if (!art) return;
 
-  const shareUrl = `https://no1korealtor.github.io/ter-magazine/?article=${encodeURIComponent(art.id)}`;
+  const safeId = String(art.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  const shareUrl = `https://no1korealtor.github.io/ter-magazine/articles/${encodeURIComponent(safeId)}.html`;
   closeShareModal();
 
   if (platform === 'threads') {

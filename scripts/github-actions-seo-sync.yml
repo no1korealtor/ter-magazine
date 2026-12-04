@@ -1,0 +1,42 @@
+name: Sync SEO Static Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-seo.mjs'
+      - '.github/workflows/seo-sync.yml'
+  schedule:
+    # 매일 한국시간 오전 9시, 오후 3시, 오후 9시 자동 동기화
+    - cron: '0 0,6,12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate static SEO article pages, sitemap.xml, and rss.xml
+        run: node scripts/build-seo.mjs
+
+      - name: Commit and push updated SEO pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add articles sitemap.xml rss.xml index.html
+          if git diff --cached --quiet; then
+            echo "변경된 SEO 페이지가 없습니다."
+          else
+            git commit -m "chore(seo): auto-sync static article pages, sitemap, and rss"
+            git push
+          fi

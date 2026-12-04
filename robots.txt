@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://no1korealtor.github.io/ter-magazine/sitemap.xml
