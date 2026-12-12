@@ -845,7 +845,7 @@ async function shareToPlatform(platform) {
   if (!art) return;
 
   const safeId = String(art.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
-  const shareUrl = `https://no1korealtor.github.io/ter-magazine/articles/${encodeURIComponent(safeId)}.html`;
+  const shareUrl = `https://reuni.kr/articles/${encodeURIComponent(safeId)}.html`;
   closeShareModal();
 
   if (platform === 'threads') {
