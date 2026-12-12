@@ -1074,3 +1074,89 @@ body {
 .btn-share-kakao-big:active {
   transform: translateY(0);
 }
+
+/* =========================================================
+   🗣️ 현장의 목소리 (칼럼 · 오피니언 전용 매거진 에세이 스타일)
+========================================================= */
+.article-item-voice {
+  border-left: 4px solid #9A3412;
+  background: linear-gradient(180deg, #FFFDFB 0%, #FFFFFF 100%);
+}
+
+.card-quote-bubble {
+  background: #FFF7ED;
+  border-left: 3px solid #C2410C;
+  padding: 11px 14px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #7C2D12;
+  margin-bottom: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.detail-voice-paper {
+  background: #FFFDFB;
+  border-top: 4px solid #9A3412;
+}
+
+.article-head-voice {
+  border-bottom: 2px solid #9A3412;
+}
+
+.box-voice-pullquote {
+  position: relative;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FAF3E8 100%);
+  border: 1px solid #FED7AA;
+  border-left: 5px solid #9A3412;
+  border-radius: 12px;
+  padding: 20px 20px 18px 22px;
+  margin: 20px 0 26px;
+  box-shadow: 0 3px 10px rgba(154, 52, 18, 0.06);
+}
+
+.box-voice-pullquote .pullquote-mark {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 2.2rem;
+  line-height: 0.7;
+  color: #C2410C;
+  opacity: 0.55;
+  margin-bottom: 6px;
+}
+
+.box-voice-pullquote .pullquote-text {
+  font-family: var(--font-serif);
+  font-size: calc(1.06rem * var(--font-scale));
+  font-weight: 800;
+  color: #431407;
+  line-height: 1.65;
+  word-break: keep-all;
+  margin: 0;
+}
+
+.article-prose-voice {
+  padding-top: 4px;
+}
+
+.article-prose-voice p strong {
+  color: #7C2D12;
+  background: linear-gradient(transparent 62%, #FFEDD5 62%);
+  padding: 0 2px;
+}
+
+.prose-inline-quote {
+  margin: 18px 0 22px;
+  padding: 13px 16px;
+  background: #FAF6F0;
+  border-left: 4px solid #C2410C;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-serif);
+  font-size: calc(0.98rem * var(--font-scale));
+  font-weight: 700;
+  color: #431407;
+  line-height: 1.7;
+  word-break: keep-all;
+}
