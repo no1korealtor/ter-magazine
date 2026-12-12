@@ -437,9 +437,9 @@ function openArticle(id) {
     </div>
 
     <div class="article-share-box">
-      <div class="share-box-desc">💡 이 기사가 유용하셨나요? 카톡·스레드·페이스북에 공유하거나 앱을 홈 화면에 소장하세요!</div>
-      <button type="button" class="btn-share-kakao-big" id="btnShareArticleBottom" style="background:var(--green-800);">
-        <span>📤 카톡·Threads·페이스북 맞춤 공유 &amp; 앱 설치하기</span>
+      <div class="share-box-desc">💡 이 기사가 유용하셨나요? 카톡·스레드·네이버 블로그·페이스북에 공유하거나 앱을 홈 화면에 소장하세요!</div>
+      <button type="button" class="btn-share-kakao-big" id="btnShareArticleBottom" style="background:var(--green-800); color:#FFFFFF; border-color:var(--green-800);">
+        <span>📤 카톡·Threads·네이버 블로그·페이스북 공유하기</span>
       </button>
     </div>
 
@@ -584,6 +584,14 @@ function bindEvents() {
   const btnShareFacebook = document.getElementById('btnShareFacebook');
   if (btnShareFacebook) {
     btnShareFacebook.addEventListener('click', () => shareToPlatform('facebook'));
+  }
+  const btnShareNaverLink = document.getElementById('btnShareNaverLink');
+  if (btnShareNaverLink) {
+    btnShareNaverLink.addEventListener('click', () => shareToPlatform('naver_link'));
+  }
+  const btnShareNaverCopy = document.getElementById('btnShareNaverCopy');
+  if (btnShareNaverCopy) {
+    btnShareNaverCopy.addEventListener('click', () => shareToPlatform('naver_copy'));
   }
   const btnInstallPrompt = document.getElementById('btnTriggerInstallPrompt');
   if (btnInstallPrompt) {
@@ -915,6 +923,24 @@ async function shareToPlatform(platform) {
     return;
   }
 
+  if (platform === 'naver_link') {
+    // 🟢 네이버 공식 공유 팝업 (네이버 블로그 · 카페)
+    const naverShareTitle = `[공인중개사 소식지 터] ${art.title}`;
+    const naverUrl = `https://share.naver.com/web/shareView?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(naverShareTitle)}`;
+    window.open(naverUrl, '_blank', 'width=560,height=640');
+    showToast('🟢 네이버 블로그·카페 공유 창이 열립니다!');
+    return;
+  }
+
+  if (platform === 'naver_copy') {
+    // 📝 네이버 블로그 스마트에디터 ONE용 리치 서식 복사 + 글쓰기 창 열기
+    const payload = buildNaverBlogPayloadFromArticle(art, shareUrl);
+    await copyRichHtmlToClipboard(payload.html, payload.plainText);
+    window.open('https://blog.naver.com/GoBlogWrite.naver', '_blank');
+    showToast('📝 네이버 블로그 서식 본문이 복사되었습니다! 글쓰기 창 본문에 Ctrl+V 하세요.');
+    return;
+  }
+
   if (platform === 'kakao') {
     // 💬 카카오톡: 유형별 통일된 안내 문구 + 요약/인용구 결합
     const bullets = (art.summaryBullets && art.summaryBullets.length > 0)
@@ -958,4 +984,122 @@ async function shareToPlatform(platform) {
       showToast('💬 카톡용 요약문이 복사되었습니다!');
     }
   }
+}
+
+async function copyRichHtmlToClipboard(html, plainText) {
+  if (navigator.clipboard && window.ClipboardItem) {
+    try {
+      const htmlBlob = new Blob([html], { type: 'text/html' });
+      const textBlob = new Blob([plainText], { type: 'text/plain' });
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
+      ]);
+      return true;
+    } catch (_) {}
+  }
+  try {
+    const div = document.createElement('div');
+    div.contentEditable = 'true';
+    div.innerHTML = html;
+    div.style.position = 'fixed';
+    div.style.left = '-9999px';
+    div.style.top = '0';
+    document.body.appendChild(div);
+    const range = document.createRange();
+    range.selectNodeContents(div);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    const ok = document.execCommand('copy');
+    sel.removeAllRanges();
+    div.remove();
+    if (ok) return true;
+  } catch (_) {}
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(plainText);
+      return true;
+    } catch (_) {}
+  }
+  return false;
+}
+
+function buildNaverBlogPayloadFromArticle(art, articleUrl) {
+  const isVoice = art.docType === '현장의목소리';
+  const isInquiry = art.docType === '질의회신';
+  const catClean = (art.category || '').replace(/[^가-힣a-zA-Z0-9]/g, '');
+  const typeLabel = isVoice ? '현장의 목소리' : (isInquiry ? '행정청 질의회신 · 유권해석' : `부동산 실전 판례 · ${art.category || ''}`);
+  const tags = isVoice
+    ? '#공인중개사 #현장의목소리 #공인중개사소식지터 #부동산실무 #개업공인중개사'
+    : (isInquiry
+      ? `#공인중개사 #질의회신 #유권해석 ${catClean ? '#' + catClean : ''} #공인중개사소식지터`
+      : `#공인중개사 #부동산판례 ${catClean ? '#' + catClean : ''} #중개실무 #공인중개사소식지터`);
+
+  const htmlParts = [];
+  const textParts = [];
+
+  htmlParts.push(`<p style="font-size:14px; color:#2E6B4D; font-weight:700;">[공인중개사 소식지 터 | ${escapeHtml(typeLabel)}]</p>`);
+  textParts.push(`[공인중개사 소식지 터 | ${typeLabel}]`);
+
+  if (art.subtitle) {
+    htmlParts.push(`<p style="font-size:16px; color:#555555;"><strong>${escapeHtml(art.subtitle)}</strong></p><p><br></p>`);
+    textParts.push(art.subtitle, '');
+  }
+
+  if (isVoice && art.pullQuote) {
+    htmlParts.push(`<blockquote style="border-left:4px solid #9A3412; padding:12px 16px; background:#FFF7ED; margin:16px 0;"><p style="font-size:16px; font-weight:700; color:#431407;">“${escapeHtml(art.pullQuote)}”</p></blockquote><p><br></p>`);
+    textParts.push(`“${art.pullQuote}”`, '');
+  }
+
+  if (art.summaryBullets && art.summaryBullets.length > 0) {
+    htmlParts.push(`<p style="font-size:15px; font-weight:700; color:#8C6D23;">[핵심 요약]</p>`);
+    htmlParts.push(`<ul>${art.summaryBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul><p><br></p>`);
+    textParts.push('[핵심 요약]', ...art.summaryBullets.map(b => `- ${b}`), '');
+  }
+
+  if (!isVoice && art.editorNote) {
+    htmlParts.push(`<blockquote style="border-left:4px solid #2E6B4D; padding:12px 16px; background:#F0FDF4; margin:16px 0;"><p><strong>[편집자의 시선]</strong></p><p>${escapeHtml(art.editorNote).replace(/\n/g, '<br>')}</p></blockquote><p><br></p>`);
+    textParts.push('[편집자의 시선]', art.editorNote, '');
+  }
+
+  const lines = (art.contentMarkdown || '').replace(/\r\n/g, '\n').split('\n');
+  let inList = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      if (inList) { htmlParts.push('</ul>'); inList = false; }
+      continue;
+    }
+    if (line.startsWith('## ')) {
+      if (inList) { htmlParts.push('</ul>'); inList = false; }
+      const h = line.replace(/^##\s+/, '');
+      htmlParts.push(`<p><br></p><h3 style="font-size:18px; font-weight:700; color:#1B3B2B;">${escapeHtml(h)}</h3>`);
+      textParts.push('', `■ ${h}`);
+    } else if (line.startsWith('> ')) {
+      if (inList) { htmlParts.push('</ul>'); inList = false; }
+      const q = escapeHtml(line.replace(/^>\s+/, '')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      htmlParts.push(`<blockquote style="border-left:3px solid #C2410C; padding:10px 14px; background:#FAF6F0; margin:12px 0;"><p>${q}</p></blockquote>`);
+      textParts.push(`“${line.replace(/^>\s+/, '').replace(/\*\*/g, '')}”`);
+    } else if (line.startsWith('- ') || line.startsWith('* ')) {
+      if (!inList) { htmlParts.push('<ul>'); inList = true; }
+      const li = escapeHtml(line.replace(/^[-*]\s+/, '')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      htmlParts.push(`<li>${li}</li>`);
+      textParts.push(`- ${line.replace(/^[-*]\s+/, '').replace(/\*\*/g, '')}`);
+    } else {
+      if (inList) { htmlParts.push('</ul>'); inList = false; }
+      const p = escapeHtml(line).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      htmlParts.push(`<p style="line-height:1.85; font-size:15px;">${p}</p><p><br></p>`);
+      textParts.push(line.replace(/\*\*/g, ''), '');
+    }
+  }
+  if (inList) htmlParts.push('</ul>');
+
+  htmlParts.push(`<hr style="border:none; border-top:1px solid #E2E8F0; margin:20px 0;" />`);
+  htmlParts.push(`<p style="font-size:14px; color:#334155;"><strong>원문 출처:</strong> 공인중개사 소식지 터${art.caseNumber ? ` (${escapeHtml(art.caseNumber)})` : ''}</p>`);
+  htmlParts.push(`<p style="font-size:14px;"><a href="${articleUrl}" target="_blank">${articleUrl}</a></p>`);
+  htmlParts.push(`<p><br></p><p style="font-size:13px; color:#64748B;">${tags}</p>`);
+
+  textParts.push('---', `원문 출처: 공인중개사 소식지 터${art.caseNumber ? ` (${art.caseNumber})` : ''}`, articleUrl, '', tags);
+
+  return { html: htmlParts.join('\n'), plainText: textParts.join('\n') };
 }
