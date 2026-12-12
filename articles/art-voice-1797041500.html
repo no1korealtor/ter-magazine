@@ -199,7 +199,7 @@
       var btnThreads = document.getElementById('btnShareThreads');
       if (btnThreads) {
         btnThreads.addEventListener('click', function () {
-          var txt = '[현장의 목소리] "' + ARTICLE_TITLE + '"\n\n“' + ARTICLE_QUOTE + '”\n\n▶ 현장의 목소리 전문 읽기:\n' + SHARE_URL + '\n\n#현장의목소리 #공인중개사 #소식지터';
+          var txt = '[현장의 목소리] ' + ARTICLE_TITLE + '\n\n"' + ARTICLE_QUOTE + '"\n\n[현장의 목소리 전문 읽기]\n' + SHARE_URL + '\n\n#현장의목소리 #공인중개사 #소식지터';
           window.open('https://www.threads.net/intent/post?text=' + encodeURIComponent(txt), '_blank');
         });
       }

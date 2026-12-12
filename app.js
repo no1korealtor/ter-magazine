@@ -887,18 +887,18 @@ async function shareToPlatform(platform) {
   const isInquiry = art.docType === '질의회신';
 
   if (platform === 'threads') {
-    // 🧵 Threads: 웹 인텐트에서 4바이트 이모지(🚨, 📖 등)가 깨지는() 현상 방지를 위해 안전한 기호 사용
+    // 🧵 Threads: 웹 인텐트에서 이모지/기호(🚨, 📖, ▶, ✔ 등)가 물음표()로 깨지는 현상 원천 차단 (순수 한글+ASCII만 사용)
     const summaryText = (art.summaryBullets && art.summaryBullets.length > 0)
-      ? art.summaryBullets.slice(0, 2).map(b => `✔ ${b}`).join('\n')
-      : (art.pullQuote ? `“${art.pullQuote}”` : (art.subtitle || ''));
+      ? art.summaryBullets.slice(0, 2).map(b => `- ${b}`).join('\n')
+      : (art.pullQuote ? `"${art.pullQuote}"` : (art.subtitle || ''));
 
     let threadsText = '';
     if (isVoice) {
-      threadsText = `[현장의 목소리] "${art.title}"\n\n${summaryText}\n\n▶ 현장의 목소리 전문 읽기:\n${shareUrl}\n\n#현장의목소리 #공인중개사 #소식지터`;
+      threadsText = `[현장의 목소리] ${art.title}\n\n${summaryText}\n\n[현장의 목소리 전문 읽기]\n${shareUrl}\n\n#현장의목소리 #공인중개사 #소식지터`;
     } else if (isInquiry) {
-      threadsText = `[행정청 질의회신] "${art.title}"\n\n${summaryText}\n\n▶ 공식 질의회신 전문 및 문의처 확인하기:\n${shareUrl}\n\n#공인중개사 #질의회신 #소식지터`;
+      threadsText = `[행정청 질의회신] ${art.title}\n\n${summaryText}\n\n[공식 질의회신 전문 및 문의처 확인]\n${shareUrl}\n\n#공인중개사 #질의회신 #소식지터`;
     } else {
-      threadsText = `[부동산 판례 브리핑] "${art.title}"\n\n${summaryText}\n\n▶ 판례 핵심 정리 및 실무 체크포인트 확인하기:\n${shareUrl}\n\n#공인중개사 #부동산판례 #소식지터`;
+      threadsText = `[부동산 판례 브리핑] ${art.title}\n\n${summaryText}\n\n[판례 핵심 정리 및 실무 체크포인트]\n${shareUrl}\n\n#공인중개사 #부동산판례 #소식지터`;
     }
     
     const intentUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(threadsText)}`;
