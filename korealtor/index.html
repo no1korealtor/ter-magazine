@@ -1385,6 +1385,261 @@
       font-size: 12.5px;
       color: var(--text-secondary);
     }
+
+    /* ── Site Business Footer ── */
+    .site-footer {
+      max-width: 1120px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+    }
+    .site-footer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .footer-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .footer-links a {
+      color: var(--primary);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      transition: background 0.15s;
+    }
+    .footer-links a:hover {
+      background: #dbeafe;
+    }
+    .footer-biz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 18px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .footer-biz-grid span {
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .footer-biz-grid strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .footer-support-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef9c3 100%);
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .footer-support-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.8px;
+      color: #78350f;
+    }
+    .kakao-bank-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #fee500;
+      color: #191919;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid #eab308;
+    }
+    .btn-support-copy {
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .btn-support-copy:hover { background: #1e293b; }
+    .btn-support-copy.copied {
+      background: #059669;
+    }
+    .footer-copy {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Floating Support Side Banner (Wide Desktop >= 1480px) & Compact Pill (< 1480px) ── */
+    .support-side-banner {
+      position: fixed;
+      right: 16px;
+      top: 156px;
+      width: 158px;
+      z-index: 40;
+      background: #ffffff;
+      border: 1.5px solid #fde68a;
+      border-radius: 14px;
+      padding: 13px 12px 12px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.11);
+      text-align: center;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    .support-side-banner::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(90deg, #f59e0b, #facc15);
+    }
+    .support-side-close {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .support-side-close:hover {
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .support-side-icon {
+      font-size: 22px;
+      margin-bottom: 3px;
+    }
+    .support-side-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #92400e;
+      letter-spacing: -0.02em;
+    }
+    .support-side-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      margin: 4px 0 9px;
+      word-break: keep-all;
+    }
+    .support-acct-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 7px 6px;
+      margin-bottom: 8px;
+    }
+    .support-acct-num {
+      font-size: 11.8px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .support-acct-owner {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .support-side-btn {
+      width: 100%;
+      background: #0f172a;
+      color: #fff;
+      font-size: 11.8px;
+      padding: 7px 8px;
+      border-radius: 8px;
+    }
+    .support-side-btn:hover { background: #1e293b; }
+    .support-side-btn.copied { background: #059669; }
+
+    .support-fab-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .support-fab-btn {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      border: 1.5px solid #fbbf24;
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 12.8px;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: transform 0.15s ease;
+    }
+    .support-fab-btn:hover { transform: translateY(-2px); }
+    .support-popover {
+      width: 248px;
+      background: #fff;
+      border: 1.5px solid #fde68a;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
+      text-align: center;
+    }
+
+    @media (max-width: 1479px) {
+      .support-side-banner { display: none !important; }
+      .support-fab-wrap { display: flex; }
+    }
+    .support-side-banner.dismissed { display: none !important; }
+    .support-fab-wrap.force-show { display: flex; }
     .date-pills {
       display: flex;
       flex-wrap: wrap;
@@ -1505,7 +1760,7 @@
 
     @media print {
       body { background: #fff; padding-bottom: 0; }
-      .topbar, .action-bar, .copy-mini, .btn-sec-copy, .modal-backdrop, .toast, .unit-selector-card select, .hanbang-panel { display: none !important; }
+      .topbar, .action-bar, .copy-mini, .btn-sec-copy, .modal-backdrop, .toast, .unit-selector-card select, .hanbang-panel, .support-side-banner, .support-fab-wrap, .footer-support-bar { display: none !important; }
       .section-card, .radar-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
@@ -1904,6 +2159,81 @@
       </footer>
     </div>
   </main>
+
+  <!-- Site Business Footer -->
+  <footer class="site-footer" aria-label="운영 사업자 정보 및 후원 안내">
+    <div class="site-footer-box">
+      <div class="footer-top-row">
+        <div class="footer-brand">
+          <span>신대림공인중개사사무소</span>
+          <span class="type-badge">reuni.kr/korealtor</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://reuni.kr/" target="_blank" rel="noopener">📰 공인중개사 소식지 터 ↗</a>
+          <a href="https://no1korealtor.github.io/realtor-card/" target="_blank" rel="noopener">👤 조항준 모바일 명함 ↗</a>
+        </div>
+      </div>
+
+      <div class="footer-biz-grid">
+        <div><span>대표</span><strong>조항준</strong></div>
+        <div><span>중개사무소개설등록번호</span><strong>제92380000-4131</strong></div>
+        <div><span>사업자등록번호</span><strong>219-01-50737</strong></div>
+        <div><span>전화번호</span><strong>02-375-4489</strong></div>
+        <div style="grid-column: 1 / -1;"><span>주소</span><strong>서울특별시 마포구 모래내로7길 52 (성산동)</strong></div>
+      </div>
+
+      <div class="footer-support-bar">
+        <div class="footer-support-left">
+          <strong style="font-size:13.5px;">☕ 동료애 충전</strong>
+          <span class="kakao-bank-pill">카카오뱅크</span>
+          <strong style="color:var(--navy); font-variant-numeric:tabular-nums;">3333-02-7128224</strong>
+          <span style="color:#92400e;">(예금주: 조항준 · 무료 도구 운영과 기능 개선에 큰 힘이 됩니다)</span>
+        </div>
+        <button type="button" class="btn btn-support-copy" data-support-copy="3333027128224">📋 계좌 복사</button>
+      </div>
+
+      <div class="footer-copy">
+        <span>© 2026 신대림공인중개사사무소 · 공인중개사 소식지 터(reuni.kr). All rights reserved.</span>
+        <span>함께 쓰는 무료 중개 실무 도구</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Side Support Banner (Wide Desktop >= 1480px) -->
+  <aside id="supportSideBanner" class="support-side-banner" aria-label="동료애 충전 후원 배너">
+    <button type="button" class="support-side-close" id="btnCloseSupportSide" aria-label="배너 접기" title="작게 접기">&times;</button>
+    <div class="support-side-icon">☕</div>
+    <div class="support-side-title">동료애 충전</div>
+    <p class="support-side-desc">실무에 도움이 되셨다면<br />따뜻한 커피 한 잔의 응원!</p>
+    <div class="support-acct-box">
+      <span class="kakao-bank-pill">카카오뱅크</span>
+      <div class="support-acct-num">3333-02-7128224</div>
+      <div class="support-acct-owner">예금주 조항준</div>
+    </div>
+    <button type="button" class="btn support-side-btn" data-support-copy="3333027128224">📋 계좌 복사</button>
+  </aside>
+
+  <!-- Compact Floating Support Button & Popover (Laptop / Split-screen / Mobile / Minimized) -->
+  <div id="supportFabWrap" class="support-fab-wrap">
+    <div id="supportPopover" class="support-popover hidden" role="dialog" aria-label="동료애 충전 계좌 안내">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:13.5px; font-weight:800; color:#92400e;">☕ 동료애 충전</span>
+        <button type="button" id="btnCloseSupportPop" style="background:none; border:none; font-size:17px; color:#94a3b8; cursor:pointer; line-height:1;" aria-label="닫기">&times;</button>
+      </div>
+      <p style="font-size:11.8px; color:var(--text-secondary); line-height:1.45; margin-bottom:9px; word-break:keep-all;">
+        개업공인중개사 동료들과 함께 쓰는 무료 도구입니다.<br />서버 운영과 기능 개선에 큰 힘이 됩니다!
+      </p>
+      <div class="support-acct-box" style="padding:9px 8px;">
+        <span class="kakao-bank-pill">카카오뱅크</span>
+        <div class="support-acct-num" style="font-size:13.5px; margin-top:5px;">3333-02-7128224</div>
+        <div class="support-acct-owner" style="font-size:11.5px;">예금주 조항준</div>
+      </div>
+      <button type="button" class="btn support-side-btn" style="padding:8px 10px; font-size:12.5px;" data-support-copy="3333027128224">📋 계좌번호 복사하기</button>
+    </div>
+    <button type="button" id="btnSupportFab" class="support-fab-btn" aria-expanded="false">
+      <span>☕</span><span>동료애 충전</span>
+    </button>
+  </div>
 
   <!-- Daum Postcode Modal -->
   <div id="postcodeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="postcodeModalTitle">
@@ -4912,6 +5242,61 @@
         handlePdfFile(f);
       }
     });
+
+    // ──────────────────────────────────────────────────────────────
+    // 동료애 충전 (후원 배너 / 팝오버 / 계좌 복사)
+    // ──────────────────────────────────────────────────────────────
+    (() => {
+      const sideBanner = $("supportSideBanner");
+      const fabWrap = $("supportFabWrap");
+      const pop = $("supportPopover");
+      const fabBtn = $("btnSupportFab");
+
+      try {
+        if (sessionStorage.getItem("korealtor_support_dismissed") === "1") {
+          sideBanner?.classList.add("dismissed");
+          fabWrap?.classList.add("force-show");
+        }
+      } catch {}
+
+      $("btnCloseSupportSide")?.addEventListener("click", () => {
+        sideBanner?.classList.add("dismissed");
+        fabWrap?.classList.add("force-show");
+        try {
+          sessionStorage.setItem("korealtor_support_dismissed", "1");
+        } catch {}
+      });
+
+      fabBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = pop.classList.contains("hidden");
+        pop.classList.toggle("hidden", !willOpen);
+        fabBtn.setAttribute("aria-expanded", String(willOpen));
+      });
+
+      $("btnCloseSupportPop")?.addEventListener("click", () => {
+        pop.classList.add("hidden");
+        fabBtn.setAttribute("aria-expanded", "false");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (pop && !pop.classList.contains("hidden") && !e.target.closest("#supportFabWrap")) {
+          pop.classList.add("hidden");
+          fabBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-support-copy]");
+        if (!btn) return;
+        const acct = btn.getAttribute("data-support-copy");
+        copyText(
+          acct,
+          btn,
+          "카카오뱅크 계좌(3333027128224)가 복사되었습니다. 따뜻한 동료애 감사합니다! ☕"
+        );
+      });
+    })();
   </script>
 </body>
 </html>
