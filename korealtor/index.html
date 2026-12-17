@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -184,6 +185,189 @@
       font-size: 13px;
     }
     .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .btn-pdf-accent {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #fff;
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      padding: 12px 15px;
+      font-size: 13.5px;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.32);
+    }
+    .btn-pdf-accent:hover {
+      background: linear-gradient(135deg, #047857, #065f46);
+      transform: translateY(-1px);
+    }
+
+    /* ── PDF Dropzone & Review Card ── */
+    .pdf-dropzone {
+      margin-top: 18px;
+      border: 2px dashed #93c5fd;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f0fdf4 100%);
+      border-radius: 12px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      max-width: 620px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .pdf-dropzone:hover,
+    .pdf-dropzone.dragover {
+      border-color: #059669;
+      background: #ecfdf5;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+    }
+    .pdf-drop-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #065f46;
+      margin-bottom: 4px;
+    }
+    .pdf-drop-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .pdf-review-card {
+      background: var(--surface);
+      border: 2px solid #059669;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .pdf-review-card.has-danger {
+      border-color: #ef4444;
+    }
+    .pdf-review-head {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pdf-review-card.has-danger .pdf-review-head {
+      background: linear-gradient(135deg, #fef2f2 0%, #f8fafc 100%);
+      border-bottom-color: #fecaca;
+    }
+    .pdf-review-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pdf-privacy-note {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #047857;
+      background: #d1fae5;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pdf-review-body {
+      padding: 16px 18px;
+    }
+    .pdf-addr-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+    }
+    .pdf-addr-bar.mismatch {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+    .pdf-addr-bar.matched {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+    }
+    .pdf-audit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .pdf-audit-item {
+      border-radius: 10px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .pdf-audit-item.level-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+    .pdf-audit-item.level-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+    .pdf-audit-item.level-safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+    }
+    .pdf-audit-item.level-info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+    }
+    .pdf-audit-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .pdf-audit-item.level-danger .pdf-audit-badge { background: #dc2626; }
+    .pdf-audit-item.level-warning .pdf-audit-badge { background: #d97706; }
+    .pdf-audit-item.level-safe .pdf-audit-badge { background: #059669; }
+    .pdf-audit-item.level-info .pdf-audit-badge { background: #0284c7; }
+    .pdf-audit-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .pdf-audit-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.48;
+    }
+    .pdf-audit-page {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+    .cmp-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .cmp-status.ok { background: var(--safe-bg); color: var(--safe); border: 1px solid var(--safe-border); }
+    .cmp-status.warn { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+    .cmp-status.err { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .cmp-status.info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+    tr.row-danger td { background: #fef2f2; }
 
     .search-helpers {
       display: flex;
@@ -614,7 +798,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 4px;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
     .field-box:hover { border-color: #93c5fd; }
     .field-box.highlight-danger {
@@ -629,11 +813,33 @@
       border-color: #bfdbfe;
       background: #f8fbff;
     }
+    .field-box.is-copied {
+      border-color: var(--safe-border);
+      box-shadow: inset 3px 0 0 #10b981;
+      background: #f8fffc;
+    }
+    .field-box.highlight-danger.is-copied {
+      background: #fff7f7;
+      border-color: var(--danger-border);
+      box-shadow: inset 3px 0 0 #10b981;
+    }
+    .field-box.highlight-warning.is-copied {
+      background: #fffdf5;
+      border-color: var(--warning-border);
+      box-shadow: inset 3px 0 0 #10b981;
+    }
     .field-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+    }
+    .field-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
     .field-label {
       font-size: 12px;
@@ -668,7 +874,295 @@
       border-color: #93c5fd;
       color: var(--primary);
     }
-    .copy-mini.copied {
+    .copy-mini.copied,
+    .copy-mini.is-done {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe);
+    }
+
+    /* ── Hanbang Mode Toggle & Quick Copy Panel ── */
+    .mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .mode-toggle:hover {
+      border-color: #60a5fa;
+      background: var(--primary-soft);
+    }
+    .mode-toggle.active {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      color: #1e40af;
+    }
+    .mode-switch {
+      width: 30px;
+      height: 17px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .mode-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s;
+    }
+    .mode-toggle.active .mode-switch {
+      background: #2563eb;
+    }
+    .mode-toggle.active .mode-switch::after {
+      transform: translateX(13px);
+    }
+    .btn-hanbang-quick {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px solid #93c5fd;
+      padding: 8px 13px;
+      font-size: 13px;
+    }
+    .btn-hanbang-quick:hover {
+      background: #dbeafe;
+      border-color: #3b82f6;
+    }
+    .btn-hanbang-quick.open {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1d4ed8;
+    }
+    .quick-count-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(29, 78, 216, 0.12);
+      color: #1d4ed8;
+    }
+    .btn-hanbang-quick.open .quick-count-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .hanbang-panel {
+      background: var(--surface);
+      border: 2px solid #3b82f6;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .hanbang-panel-head {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border-bottom: 1px solid #bfdbfe;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hanbang-panel-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hanbang-panel-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .hanbang-next-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      background: #0f172a;
+      color: #fff;
+    }
+    .hanbang-next-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .hanbang-next-val {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-weight: 800;
+      color: #93c5fd;
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hanbang-next-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-next-copy {
+      background: #2563eb;
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    .btn-next-copy:hover { background: #3b82f6; }
+    .btn-next-copy:disabled {
+      background: #059669;
+      cursor: default;
+      opacity: 0.95;
+    }
+    .btn-next-skip {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 7px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn-next-skip:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .hanbang-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 7px;
+      padding: 12px 14px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .hq-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.12s;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+    }
+    .hq-item:hover {
+      border-color: #60a5fa;
+      background: #f8fbff;
+    }
+    .hq-item.is-next {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .hq-item.is-done {
+      border-color: var(--safe-border);
+      background: #f0fdf4;
+      opacity: 0.86;
+    }
+    .hq-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .hq-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .hq-item.is-next .hq-num {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .hq-item.is-done .hq-num {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+    .hq-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .hq-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hq-sec-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #1e40af;
+      background: #dbeafe;
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+    .hq-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hq-status {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .hq-item.is-next .hq-status {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .hq-item.is-done .hq-status {
       background: var(--safe-bg);
       border-color: var(--safe-border);
       color: var(--safe);
@@ -957,11 +1451,13 @@
       .action-bar { position: static; }
       .field-grid { grid-template-columns: 1fr; }
       .radar-grid { grid-template-columns: 1fr; }
+      .hanbang-list { grid-template-columns: 1fr; }
+      .hanbang-next-val { max-width: 190px; }
     }
 
     @media print {
       body { background: #fff; padding-bottom: 0; }
-      .topbar, .action-bar, .copy-mini, .btn-sec-copy, .modal-backdrop, .toast, .unit-selector-card select { display: none !important; }
+      .topbar, .action-bar, .copy-mini, .btn-sec-copy, .modal-backdrop, .toast, .unit-selector-card select, .hanbang-panel { display: none !important; }
       .section-card, .radar-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
@@ -994,7 +1490,10 @@
             <span style="font-size:12px; color:#64748b; font-weight:700;">🔍 검색</span>
           </div>
           <button id="btnOpenSearch" class="btn btn-primary" type="button">주소 검색</button>
+          <button id="btnPasteSearch" class="btn btn-ghost-dark" type="button" title="한방 등에서 복사한 주소를 바로 검색합니다">📋 복사한 주소 검색</button>
+          <button id="btnOpenPdf" class="btn btn-pdf-accent" type="button" title="한방에서 출력한 확인·설명서 PDF를 올려 오타·누락·공공데이터 불일치를 자동 검수합니다">📄 한방 PDF 검수</button>
           <button id="btnToggleManual" class="btn btn-ghost-dark" type="button">직접 입력</button>
+          <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" />
         </div>
 
         <div class="search-helpers">
@@ -1043,6 +1542,53 @@
   </header>
 
   <main class="container">
+    <!-- Hanbang PDF Audit Report Card (Visible with or without property lookup) -->
+    <section id="pdfReviewCard" class="pdf-review-card hidden" aria-label="한방 확인·설명서 PDF 자동 검수 결과">
+      <div class="pdf-review-head">
+        <div>
+          <div class="pdf-review-title">
+            <span>📄 한방 확인·설명서 PDF 자동 검수</span>
+            <span id="pdfFileNameBadge" class="type-badge">-</span>
+            <span class="pdf-privacy-note">🔒 브라우저 로컬 분석 · 개인정보 서버 미전송</span>
+          </div>
+          <div id="pdfMetaLine" style="font-size:12.5px; color:var(--text-secondary); margin-top:4px;">-</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div id="pdfSummaryBadges" class="radar-summary-badges"></div>
+          <button type="button" class="btn btn-outline" id="btnReuploadPdf" style="padding:6px 11px; font-size:12px;">📄 다른 PDF 올리기</button>
+          <button type="button" class="btn btn-outline" id="btnClosePdfReview" style="padding:6px 10px; font-size:12px;">닫기 ✕</button>
+        </div>
+      </div>
+      <div class="pdf-review-body">
+        <div id="pdfAddrBar" class="pdf-addr-bar hidden"></div>
+
+        <div class="subhead" style="margin-top:0;">1. 서식 누락 · 모순 · 중개보수 검수 결과</div>
+        <div id="pdfAuditList" class="pdf-audit-list"></div>
+
+        <div id="pdfCrossCheckWrap" class="hidden">
+          <div class="subhead">2. 한방 PDF 기재값 vs 공공데이터(건축물·토지대장) 교차 대조</div>
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:155px;">항목</th>
+                  <th>한방 PDF 기재값</th>
+                  <th>공공데이터 원본 (대장)</th>
+                  <th style="width:110px; text-align:center;">판정</th>
+                </tr>
+              </thead>
+              <tbody id="pdfCrossCheckBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <details class="accordion">
+          <summary>🔎 PDF에서 자동 추출한 주요 항목 상세 보기</summary>
+          <div id="pdfExtractedPreview" class="table-wrap" style="margin-top:8px;"></div>
+        </details>
+      </div>
+    </section>
+
     <!-- Initial Empty State -->
     <section id="emptyState" class="state-card">
       <div class="state-icon">🏠</div>
@@ -1052,12 +1598,20 @@
       </p>
       <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" id="btnEmptySearch">🔍 주소 검색 시작하기</button>
+        <button type="button" class="btn btn-pdf-accent" id="btnEmptyPdf" style="padding:12px 18px;">📄 한방 PDF 올려서 바로 검수</button>
         <button type="button" class="btn btn-outline" id="btnEmptySample">⚡ 성산동 200-104 샘플로 체험하기</button>
       </div>
       <div class="feature-pills">
         <span class="feature-pill">🚨 위반건축물·근생빌라·토지거래허가구역 자동 경고</span>
         <span class="feature-pill">📐 전용·공용·공급면적 + 대지지분 정밀 결합</span>
-        <span class="feature-pill">📋 항목별 &amp; 전체 원클릭 복사</span>
+        <span class="feature-pill">📋 한방 퀵 복붙 &amp; 원클릭 복사</span>
+        <span class="feature-pill">📄 한방 확인·설명서 PDF 자동 검수</span>
+      </div>
+      <div id="pdfDropzone" class="pdf-dropzone" role="button" tabindex="0" aria-label="한방 확인·설명서 PDF 드래그 앤 드롭 또는 클릭하여 선택">
+        <div class="pdf-drop-title">📄 이미 작성한 한방 확인·설명서 PDF가 있나요? 여기에 끌어다 놓으세요!</div>
+        <div class="pdf-drop-sub">
+          누락된 체크박스·소유자 불일치·최우선변제금 0원·중개보수 계산 오류·공공데이터(대장) 불일치를 1초 만에 자동 검수합니다 (개인정보 서버 미전송)
+        </div>
       </div>
     </section>
 
@@ -1088,10 +1642,48 @@
           <div id="barAddrSub" class="action-bar-sub">-</div>
         </div>
         <div class="action-bar-btns">
+          <button type="button" class="mode-toggle active" id="btnHanbangMode" aria-pressed="true" title="ON: 한방 입력칸용 순수 숫자·값만 복사 (㎡, % 등 단위 제외) / OFF: 단위·설명 포함 복사">
+            <span class="mode-switch" aria-hidden="true"></span>
+            <span id="hanbangModeLabel">한방 입력용 (값만)</span>
+          </button>
+          <button type="button" class="btn btn-hanbang-quick" id="btnToggleHanbangPanel" aria-expanded="false" title="한방 확인·설명서 입력 순서대로 1클릭 연속 복사">
+            ⚡ 한방 퀵 복붙 <span id="quickCountBadge" class="quick-count-badge">0/0</span>
+          </button>
           <button type="button" class="btn btn-copy-all" id="btnCopyAll">📋 전체 요약 복사</button>
           <button type="button" class="btn btn-outline" id="btnPrint">🖨️ 인쇄 / PDF</button>
         </div>
       </div>
+
+      <!-- Hanbang Sequential Quick Copy Panel -->
+      <section id="hanbangPanel" class="hanbang-panel hidden" aria-label="한방 확인·설명서 순서대로 빠른 복붙">
+        <div class="hanbang-panel-head">
+          <div>
+            <div class="hanbang-panel-title">
+              <span>⚡ 한방 확인·설명서(Ⅰ) 순서대로 빠른 복붙</span>
+              <span id="hqProgressPill" class="pill pill-info">0 / 0 완료</span>
+            </div>
+            <div class="hanbang-panel-sub">
+              항목을 클릭하면 복사되고 ✓ 완료 표시가 남습니다 · 한방과 화면을 반반 띄워놓고 순서대로 붙여넣기 해보세요
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="btnResetCopied" style="padding:5px 10px; font-size:12px;">↺ 복사 기록 초기화</button>
+            <button type="button" class="btn btn-outline" id="btnCloseHanbangPanel" style="padding:5px 10px; font-size:12px;">접기 ✕</button>
+          </div>
+        </div>
+        <div class="hanbang-next-bar">
+          <div class="hanbang-next-info">
+            <span style="opacity:0.8; font-weight:700;">다음 항목:</span>
+            <strong id="hqNextLabel">-</strong>
+            <span id="hqNextVal" class="hanbang-next-val">-</span>
+          </div>
+          <div class="hanbang-next-btns">
+            <button type="button" class="btn btn-next-copy" id="btnCopyNext">▶ 다음 항목 복사</button>
+            <button type="button" class="btn btn-next-skip" id="btnSkipNext" title="현재 항목을 완료 처리하고 다음으로 넘깁니다">건너뛰기</button>
+          </div>
+        </div>
+        <div id="hanbangQuickList" class="hanbang-list"></div>
+      </section>
 
       <!-- Collective Building Dong / Ho Selector -->
       <div id="unitSelectorCard" class="unit-selector-card hidden">
@@ -1123,7 +1715,7 @@
             <span class="sec-num">①</span>
             <span>대상물건의 표시 (토지 · 건축물)</span>
           </div>
-          <button type="button" class="btn btn-sec-copy" id="btnCopySec1">📋 ① 항목 복사</button>
+          <button type="button" class="btn btn-sec-copy" id="btnCopySec1" title="① 대상물건의 표시 전체 항목을 요약 목록 텍스트로 한 번에 복사">📋 ① 요약 전체복사</button>
         </div>
         <div class="section-body">
           <div class="subhead">토지 (토지대장 · 대지권등록부)</div>
@@ -1200,7 +1792,7 @@
             <span class="sec-num">②</span>
             <span>공법상 이용제한 및 거래규제에 관한 사항</span>
           </div>
-          <button type="button" class="btn btn-sec-copy" id="btnCopySec2">📋 ② 항목 복사</button>
+          <button type="button" class="btn btn-sec-copy" id="btnCopySec2" title="② 공법상 이용제한 전체 항목을 요약 목록 텍스트로 한 번에 복사">📋 ② 요약 전체복사</button>
         </div>
         <div class="section-body">
           <div id="sec2Grid" class="field-grid"></div>
@@ -1218,7 +1810,7 @@
             <span class="sec-num">③</span>
             <span>입지조건 · 주차 · 승강기 · 공시가격 참고</span>
           </div>
-          <button type="button" class="btn btn-sec-copy" id="btnCopySec3">📋 ③ 항목 복사</button>
+          <button type="button" class="btn btn-sec-copy" id="btnCopySec3" title="③ 입지·주차·공시가격 전체 항목을 요약 목록 텍스트로 한 번에 복사">📋 ③ 요약 전체복사</button>
         </div>
         <div class="section-body">
           <div id="sec3Grid" class="field-grid"></div>
@@ -1301,6 +1893,23 @@
       selectedHo: "",
       selectedUnit: null,
       checklist: {},
+      hanbangMode: (() => {
+        try {
+          return localStorage.getItem("korealtor_hanbang_mode") !== "false";
+        } catch {
+          return true;
+        }
+      })(),
+      hanbangPanelOpen: (() => {
+        try {
+          return localStorage.getItem("korealtor_hanbang_panel") === "true";
+        } catch {
+          return false;
+        }
+      })(),
+      copiedKeys: new Set(),
+      quickItems: [],
+      pdfReport: null,
     };
 
     const CHECKLIST_ITEMS = [
@@ -1401,13 +2010,14 @@
     }
 
     async function copyText(text, triggerBtn = null, toastMsg = "클립보드에 복사되었습니다") {
-      if (!text) return;
+      if (text === null || text === undefined || text === "") return false;
+      const str = String(text);
       try {
         if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
+          await navigator.clipboard.writeText(str);
         } else {
           const ta = document.createElement("textarea");
-          ta.value = text;
+          ta.value = str;
           ta.style.position = "fixed";
           ta.style.left = "-9999px";
           document.body.appendChild(ta);
@@ -1417,16 +2027,28 @@
         }
         showToast(toastMsg);
         if (triggerBtn) {
-          const orig = triggerBtn.textContent;
+          if (!triggerBtn.dataset.origLabel) {
+            triggerBtn.dataset.origLabel = triggerBtn.textContent;
+          }
+          if (triggerBtn._copyTimer) clearTimeout(triggerBtn._copyTimer);
           triggerBtn.classList.add("copied");
           triggerBtn.textContent = "복사됨 ✓";
-          setTimeout(() => {
+          triggerBtn._copyTimer = setTimeout(() => {
             triggerBtn.classList.remove("copied");
-            triggerBtn.textContent = orig;
-          }, 1300);
+            const key = triggerBtn.getAttribute("data-copy-key");
+            const base = triggerBtn.dataset.origLabel || "복사";
+            if (key && state.copiedKeys.has(key)) {
+              triggerBtn.classList.add("is-done");
+              triggerBtn.textContent = base === "복사" ? "✓ 복사됨" : `✓ ${base}`;
+            } else {
+              triggerBtn.textContent = base;
+            }
+          }, 1100);
         }
+        return true;
       } catch (e) {
         showToast("복사에 실패했습니다. 수동으로 선택해 복사해 주세요.");
+        return false;
       }
     }
 
@@ -1445,7 +2067,7 @@
     // ──────────────────────────────────────────────────────────────
     // 다음(카카오) 우편번호 위젯
     // ──────────────────────────────────────────────────────────────
-    function openPostcodeModal() {
+    function openPostcodeModal(initialQuery = "") {
       const modal = $("postcodeModal");
       const container = $("postcodeContainer");
       const PostcodeCtor = (window.kakao && window.kakao.Postcode) || (window.daum && window.daum.Postcode);
@@ -1456,6 +2078,10 @@
       }
       modal.classList.add("open");
       container.innerHTML = "";
+      const embedOpts = { autoClose: true };
+      if (typeof initialQuery === "string" && initialQuery.trim()) {
+        embedOpts.q = initialQuery.trim();
+      }
       new PostcodeCtor({
         oncomplete: function (data) {
           modal.classList.remove("open");
@@ -1496,7 +2122,29 @@
         },
         width: "100%",
         height: "100%",
-      }).embed(container);
+      }).embed(container, embedOpts);
+    }
+
+    async function handlePasteSearch() {
+      let pasted = "";
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          pasted = (await navigator.clipboard.readText()) || "";
+        }
+      } catch {
+        // 클립보드 읽기 권한 미허용 시 기본 검색 모달 오픈
+      }
+      const cleaned = pasted
+        .split(/\r?\n/)[0]
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!cleaned) {
+        showToast("복사된 주소를 읽지 못했습니다. 검색창에 직접 붙여넣기(Ctrl+V)해 주세요.");
+        openPostcodeModal("");
+        return;
+      }
+      showToast(`복사된 주소 검색: ${cleaned.length > 26 ? cleaned.slice(0, 26) + "…" : cleaned}`);
+      openPostcodeModal(cleaned);
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -1556,12 +2204,16 @@
           state.selectedHo = "";
         }
 
-        // 체크리스트 초기화
+        // 체크리스트 및 복사 기록 초기화
         state.checklist = {};
+        state.copiedKeys = new Set();
         $("fieldMemo").value = "";
 
         renderAll();
         setViewState("result");
+        if (state.pdfReport) {
+          renderPdfReviewCard();
+        }
       } catch (err) {
         $("errorTitle").textContent = "공공데이터 조회 중 문제가 발생했습니다";
         $("errorDesc").textContent = err.message || String(err);
@@ -1582,6 +2234,7 @@
       // 캐시된 상세가 있으면 0ms 즉시 반영
       if (unitMeta.detail) {
         state.selectedUnit = unitMeta.detail;
+        state.copiedKeys = new Set();
         renderDynamicSections();
         return;
       }
@@ -1607,6 +2260,7 @@
         if (json.ok && json.selectedUnit) {
           unitMeta.detail = json.selectedUnit;
           state.selectedUnit = json.selectedUnit;
+          state.copiedKeys = new Set();
           renderDynamicSections();
         }
       } catch (e) {
@@ -1778,23 +2432,145 @@
     // ──────────────────────────────────────────────────────────────
     // 렌더링
     // ──────────────────────────────────────────────────────────────
-    function makeFieldBox({ label, value, sub = "", copyVal = null, highlight = "" }) {
-      const actualCopy = copyVal !== null ? copyVal : value;
-      const canCopy = actualCopy && actualCopy !== "-";
+    function makeFieldBox({ label, value, sub = "", copyVal = null, copyKey = "", copyButtons = null, highlight = "" }) {
+      const buttons = [];
+      if (Array.isArray(copyButtons)) {
+        for (const b of copyButtons) {
+          if (b && b.val !== null && b.val !== undefined && b.val !== "" && b.val !== "-") {
+            buttons.push({
+              key: b.key || "",
+              label: b.label || "복사",
+              val: String(b.val),
+            });
+          }
+        }
+      } else {
+        const actualCopy = copyVal !== null ? copyVal : value;
+        if (actualCopy !== null && actualCopy !== undefined && actualCopy !== "" && actualCopy !== "-") {
+          buttons.push({
+            key: copyKey || "",
+            label: "복사",
+            val: String(actualCopy),
+          });
+        }
+      }
+
+      const anyCopied = buttons.some((b) => b.key && state.copiedKeys.has(b.key));
+      const btnsHtml = buttons
+        .map((b) => {
+          const isDone = b.key && state.copiedKeys.has(b.key);
+          const displayLabel = isDone ? (b.label === "복사" ? "✓ 복사됨" : `✓ ${b.label}`) : b.label;
+          return `<button type="button" class="copy-mini ${isDone ? "is-done" : ""}" data-copy="${esc(b.val)}" data-copy-key="${esc(b.key)}" data-orig-label="${esc(b.label)}" title="복사할 값: ${esc(b.val)}">${esc(displayLabel)}</button>`;
+        })
+        .join("");
+
       return `
-        <div class="field-box ${highlight ? "highlight-" + highlight : ""}">
+        <div class="field-box ${highlight ? "highlight-" + highlight : ""} ${anyCopied ? "is-copied" : ""}">
           <div class="field-top">
             <span class="field-label">${esc(label)}</span>
-            ${
-              canCopy
-                ? `<button type="button" class="copy-mini" data-copy="${esc(actualCopy)}">복사</button>`
-                : ""
-            }
+            ${btnsHtml ? `<div class="field-actions">${btnsHtml}</div>` : ""}
           </div>
           <div class="field-val">${esc(value || "-")}</div>
           ${sub ? `<div class="field-sub">${esc(sub)}</div>` : ""}
         </div>
       `;
+    }
+
+    function updateHanbangModeUI() {
+      const btn = $("btnHanbangMode");
+      const lbl = $("hanbangModeLabel");
+      if (!btn || !lbl) return;
+      btn.classList.toggle("active", state.hanbangMode);
+      btn.setAttribute("aria-pressed", String(state.hanbangMode));
+      lbl.textContent = state.hanbangMode ? "한방 입력용 (값만)" : "문장형 (단위 포함)";
+
+      const panel = $("hanbangPanel");
+      const toggleBtn = $("btnToggleHanbangPanel");
+      if (panel && toggleBtn) {
+        panel.classList.toggle("hidden", !state.hanbangPanelOpen);
+        toggleBtn.classList.toggle("open", state.hanbangPanelOpen);
+        toggleBtn.setAttribute("aria-expanded", String(state.hanbangPanelOpen));
+      }
+    }
+
+    function syncCopiedUI() {
+      // 1) 메인 카드 내 개별 복사 버튼 & 박스 상태 동기화
+      document.querySelectorAll(".field-box").forEach((box) => {
+        const btns = box.querySelectorAll(".copy-mini[data-copy-key]");
+        let anyDone = false;
+        btns.forEach((btn) => {
+          const key = btn.getAttribute("data-copy-key");
+          if (!key) return;
+          const isDone = state.copiedKeys.has(key);
+          if (isDone) anyDone = true;
+          btn.classList.toggle("is-done", isDone);
+          if (!btn.classList.contains("copied")) {
+            const base = btn.dataset.origLabel || "복사";
+            btn.textContent = isDone ? (base === "복사" ? "✓ 복사됨" : `✓ ${base}`) : base;
+          }
+        });
+        box.classList.toggle("is-copied", anyDone);
+      });
+
+      // 2) 한방 퀵 복붙 패널 동기화
+      renderHanbangQuickPanel();
+    }
+
+    function renderHanbangQuickPanel() {
+      const items = state.quickItems || [];
+      const total = items.length;
+      const done = items.filter((it) => state.copiedKeys.has(it.key)).length;
+      const nextIdx = items.findIndex((it) => !state.copiedKeys.has(it.key));
+      const nextItem = nextIdx >= 0 ? items[nextIdx] : null;
+
+      const badge = $("quickCountBadge");
+      if (badge) badge.textContent = `${done}/${total}`;
+
+      const pill = $("hqProgressPill");
+      if (pill) {
+        pill.textContent = `${done} / ${total} 완료`;
+        pill.className = `pill ${total > 0 && done === total ? "pill-safe" : "pill-info"}`;
+      }
+
+      const nextLabel = $("hqNextLabel");
+      const nextVal = $("hqNextVal");
+      const btnNext = $("btnCopyNext");
+      const btnSkip = $("btnSkipNext");
+      if (nextItem) {
+        nextLabel.textContent = `${String(nextIdx + 1).padStart(2, "0")}. ${nextItem.label}`;
+        nextVal.textContent = nextItem.val;
+        nextVal.title = nextItem.val;
+        btnNext.disabled = false;
+        btnNext.textContent = "▶ 다음 항목 복사";
+        btnSkip.disabled = false;
+      } else {
+        nextLabel.textContent = total > 0 ? "모든 항목 복사 완료 🎉" : "복사할 항목 없음";
+        nextVal.textContent = total > 0 ? "확인·설명서 입력을 마무리하세요" : "-";
+        btnNext.disabled = true;
+        btnNext.textContent = "✓ 모두 완료";
+        btnSkip.disabled = true;
+      }
+
+      const listEl = $("hanbangQuickList");
+      if (!listEl) return;
+      listEl.innerHTML = items
+        .map((it, idx) => {
+          const isDone = state.copiedKeys.has(it.key);
+          const isNext = idx === nextIdx;
+          return `
+            <button type="button" class="hq-item ${isDone ? "is-done" : ""} ${isNext ? "is-next" : ""}" data-hq-key="${esc(it.key)}" data-hq-val="${esc(it.val)}" title="클릭하여 복사: ${esc(it.val)}">
+              <div class="hq-item-left">
+                <span class="hq-num">${isDone ? "✓" : String(idx + 1).padStart(2, "0")}</span>
+                <div class="hq-meta">
+                  <div class="hq-label"><span class="hq-sec-tag">${esc(it.sec)}</span><span>${esc(it.label)}</span></div>
+                  <div class="hq-val">${esc(it.val)}</div>
+                </div>
+              </div>
+              <span class="hq-status">${isDone ? "완료" : isNext ? "다음" : "복사"}</span>
+            </button>
+          `;
+        })
+        .join("");
     }
 
     function renderAll() {
@@ -1904,6 +2680,7 @@
         .join("");
 
       // ── ① 대상물건의 표시: 토지 ──
+      const hm = state.hanbangMode;
       const areaDiff =
         land.area && b.platArea
           ? Math.round(Math.abs(land.area - b.platArea) * 100) / 100
@@ -1919,12 +2696,18 @@
           label: "소재지 (지번)",
           value: jibunStr || "-",
           sub: roadStr ? `도로명: ${roadStr}` : "",
-          copyVal: jibunStr,
+          copyButtons: roadStr
+            ? [
+                { key: "land_jibun", label: "지번", val: jibunStr },
+                { key: "land_road", label: "도로명", val: roadStr },
+              ]
+            : [{ key: "land_jibun", label: "복사", val: jibunStr }],
         },
         {
           label: "지목 (공부상)",
           value: land.jimok || "-",
           sub: land.posesnSeCodeNm ? `소유구분: ${land.posesnSeCodeNm} · 축척 ${land.scale || "-"}` : "",
+          copyKey: "land_jimok",
           copyVal: land.jimok || "",
         },
         {
@@ -1933,14 +2716,22 @@
           sub: b.platArea
             ? `건축물대장 대지면적: ${fmtNum(b.platArea)}㎡${areaDiff >= 0.5 ? ` (차이 ${areaDiff}㎡ 주의)` : " (일치)"}`
             : "",
-          copyVal: land.area ? `${land.area}㎡` : "",
+          copyKey: "land_area",
+          copyVal: land.area ? (hm ? String(land.area) : `${land.area}㎡`) : "",
           highlight: areaDiff >= 0.5 ? "warning" : "",
         },
         {
           label: "대지지분 (권리비율)",
           value: landShareText,
           sub: u?.landShare ? `호실 ${u.hoNm}${u.hoNm.endsWith("호") ? "" : "호"} 기준 (V-World 대지권등록부)` : "",
-          copyVal: u?.landShare ? `${u.landShare.raw} (${u.landShare.m2}㎡)` : "",
+          copyButtons: u?.landShare
+            ? hm
+              ? [
+                  { key: "land_share_raw", label: "비율", val: u.landShare.raw },
+                  { key: "land_share_m2", label: "면적", val: String(u.landShare.m2) },
+                ]
+              : [{ key: "land_share_raw", label: "복사", val: `${u.landShare.raw} (${u.landShare.m2}㎡)` }]
+            : [],
           highlight: u?.landShare ? "primary" : "",
         },
       ];
@@ -1968,14 +2759,28 @@
             label: "전용면적",
             value: u.exclusiveArea ? fmtArea(u.exclusiveArea, u.exclusivePyung) : "-",
             sub: "전유부분 면적 합계",
-            copyVal: u.exclusiveArea ? `${u.exclusiveArea}㎡` : "",
+            copyKey: "bldg_excl",
+            copyVal: u.exclusiveArea ? (hm ? String(u.exclusiveArea) : `${u.exclusiveArea}㎡`) : "",
             highlight: "primary",
           },
           {
             label: "공용면적 (주거공용 / 기타공용)",
             value: u.totalCommonArea ? fmtArea(u.totalCommonArea) : "0㎡",
             sub: `주거공용 ${fmtNum(u.residentialCommonArea)}㎡ · 기타공용 ${fmtNum(u.otherCommonArea)}㎡`,
-            copyVal: `${u.totalCommonArea}㎡ (주거공용 ${u.residentialCommonArea}㎡, 기타공용 ${u.otherCommonArea}㎡)`,
+            copyButtons: hm
+              ? [
+                  { key: "bldg_common", label: "전체", val: String(u.totalCommonArea ?? 0) },
+                  ...(u.otherCommonArea > 0
+                    ? [{ key: "bldg_res_common", label: "주거공용", val: String(u.residentialCommonArea ?? 0) }]
+                    : []),
+                ]
+              : [
+                  {
+                    key: "bldg_common",
+                    label: "복사",
+                    val: `${u.totalCommonArea}㎡ (주거공용 ${u.residentialCommonArea}㎡, 기타공용 ${u.otherCommonArea}㎡)`,
+                  },
+                ],
           },
           {
             label: "공급면적 (전용 + 주거공용)",
@@ -1984,7 +2789,8 @@
               u.otherCommonArea > 0
                 ? `계약면적(기타공용 포함): ${fmtArea(u.contractArea, u.contractPyung)}`
                 : "전용 + 공용 합계",
-            copyVal: u.supplyArea ? `${u.supplyArea}㎡` : "",
+            copyKey: "bldg_supply",
+            copyVal: u.supplyArea ? (hm ? String(u.supplyArea) : `${u.supplyArea}㎡`) : "",
             highlight: "primary",
           }
         );
@@ -1995,44 +2801,86 @@
           label: "연면적 / 건축면적",
           value: b.totArea ? `${fmtNum(b.totArea)}㎡` : "-",
           sub: b.archArea ? `건축면적: ${fmtNum(b.archArea)}㎡ (${fmtNum(Math.round(b.archArea * 0.3025 * 100) / 100)}평)` : "",
-          copyVal: b.totArea ? `연면적 ${b.totArea}㎡ / 건축면적 ${b.archArea || "-"}㎡` : "",
+          copyButtons: hm
+            ? [
+                ...(b.totArea ? [{ key: "bldg_tot_area", label: "연면적", val: String(b.totArea) }] : []),
+                ...(b.archArea ? [{ key: "bldg_arch_area", label: "건축면적", val: String(b.archArea) }] : []),
+              ]
+            : b.totArea
+              ? [{ key: "bldg_tot_area", label: "복사", val: `연면적 ${b.totArea}㎡ / 건축면적 ${b.archArea || "-"}㎡` }]
+              : [],
         },
         {
           label: "건축물대장상 용도",
           value: unitPurps,
           sub: unitEtcPurps && unitEtcPurps !== unitPurps ? `세부: ${unitEtcPurps}` : b.mainPurpsCdNm ? `표제부 주용도: ${b.mainPurpsCdNm}` : "",
-          copyVal: unitEtcPurps && unitEtcPurps !== unitPurps ? `${unitPurps} (${unitEtcPurps})` : unitPurps,
+          copyButtons:
+            hm && unitEtcPurps && unitEtcPurps !== unitPurps
+              ? [
+                  { key: "bldg_purps", label: "주용도", val: unitPurps },
+                  { key: "bldg_purps_etc", label: "세부", val: unitEtcPurps },
+                ]
+              : [
+                  {
+                    key: "bldg_purps",
+                    label: "복사",
+                    val: unitEtcPurps && unitEtcPurps !== unitPurps ? `${unitPurps} (${unitEtcPurps})` : unitPurps,
+                  },
+                ],
           highlight: isPurposeRisk ? "danger" : "",
         },
         {
           label: "주구조",
           value: u?.strctCdNm || b.strctCdNm || "-",
           sub: b.roofCdNm ? `지붕: ${b.roofCdNm}` : "",
+          copyKey: "bldg_strct",
           copyVal: u?.strctCdNm || b.strctCdNm || "",
         },
         {
           label: "사용승인일 (건축년도)",
           value: b.useAprDay || "-",
           sub: b.aprYear ? `${b.aprYear}년 준공${b.pmsDay ? ` (허가 ${b.pmsDay})` : ""}` : "",
-          copyVal: b.useAprDay || "",
+          copyButtons:
+            hm && b.aprYear
+              ? [
+                  ...(b.useAprDay ? [{ key: "bldg_apr_day", label: "승인일", val: b.useAprDay }] : []),
+                  { key: "bldg_apr_year", label: "년도", val: b.aprYear },
+                ]
+              : b.useAprDay
+                ? [{ key: "bldg_apr_day", label: "복사", val: b.useAprDay }]
+                : [],
         },
         {
           label: d.isCollective ? "해당층 / 총층수" : "층수 (지상 / 지하)",
           value: floorText,
           sub: b.bldNm ? `건물명: ${b.bldNm}` : "",
+          copyKey: "bldg_floor",
           copyVal: floorText,
         },
         {
           label: "내진설계 적용여부",
           value: b.seismicLabel || "미기재",
           sub: b.seismicAbility ? `내진능력: ${b.seismicAbility}` : "건축물대장 표제부 기준",
-          copyVal: b.seismicAbility ? `${b.seismicLabel} (${b.seismicAbility})` : b.seismicLabel || "",
+          copyButtons:
+            hm && b.seismicAbility
+              ? [
+                  { key: "bldg_seismic", label: "여부", val: b.seismicLabel || "" },
+                  { key: "bldg_seismic_ability", label: "능력", val: b.seismicAbility },
+                ]
+              : [
+                  {
+                    key: "bldg_seismic",
+                    label: "복사",
+                    val: b.seismicAbility ? `${b.seismicLabel} (${b.seismicAbility})` : b.seismicLabel || "",
+                  },
+                ],
           highlight: b.seismicStatus === "not_applied" || b.seismicStatus === "unknown" ? "warning" : "",
         },
         {
           label: "위반건축물 여부",
           value: isViol ? "위반건축물 해당 (주의)" : "적법 (위반 미감지)",
           sub: "계약 전 원본 건축물대장 변동사항 최종 확인 필수",
+          copyKey: "bldg_viol",
           copyVal: isViol ? "위반건축물" : "적법건축물",
           highlight: isViol ? "danger" : "",
         }
@@ -2123,11 +2971,19 @@
         ? lu.landTradePermit.map((x) => `${x.name} (${x.cnflc})`).join(", ")
         : "해당없음";
 
+      const bcMaxNum = lu.statutoryLimits?.bcMax
+        ? lu.statutoryLimits.bcMax.replace(/[^0-9.]/g, "")
+        : "";
+      const vlMaxNum = lu.statutoryLimits?.vlMax
+        ? lu.statutoryLimits.vlMax.replace(/%/g, "").trim()
+        : "";
+
       const sec2Fields = [
         {
           label: "용도지역",
           value: zonesStr,
           sub: lc.stdrYear ? `토지특성(${lc.stdrYear}년): ${lc.prposArea1Nm || "-"}` : "",
+          copyKey: "sec2_zone",
           copyVal: zonesStr,
           highlight: "primary",
         },
@@ -2135,12 +2991,14 @@
           label: "용도지구",
           value: districtsStr,
           sub: "토지이용계획 기준",
+          copyKey: "sec2_district",
           copyVal: districtsStr,
         },
         {
           label: "용도구역 / 정비구역",
           value: areasStr,
           sub: "지구단위계획·정비·소규모주택정비 등 포함",
+          copyKey: "sec2_area",
           copyVal: areasStr,
           highlight: lu.areas?.length ? "warning" : "",
         },
@@ -2148,7 +3006,14 @@
           label: "토지거래허가구역 여부",
           value: lu.hasLandTradePermit ? "⚠️ 해당 (사전 허가 필요)" : "해당없음",
           sub: permitStr,
-          copyVal: lu.hasLandTradePermit ? `토지거래허가구역 해당 (${permitStr})` : "토지거래허가구역 해당없음",
+          copyKey: "sec2_permit",
+          copyVal: hm
+            ? lu.hasLandTradePermit
+              ? permitStr
+              : "해당없음"
+            : lu.hasLandTradePermit
+              ? `토지거래허가구역 해당 (${permitStr})`
+              : "토지거래허가구역 해당없음",
           highlight: lu.hasLandTradePermit ? "danger" : "",
         },
         {
@@ -2157,9 +3022,20 @@
           sub: lu.statutoryLimits
             ? `${lu.primaryZoneName} 법정상한 ${lu.statutoryLimits.bcMax} (지자체 조례 별도 확인)`
             : "지자체 도시계획조례 확인 필요",
-          copyVal: b.bcRat
-            ? `현황 ${b.bcRat}%${lu.statutoryLimits ? ` (법정상한 참고: ${lu.statutoryLimits.bcMax})` : ""}`
-            : "",
+          copyButtons: hm
+            ? [
+                ...(b.bcRat ? [{ key: "sec2_bc", label: "현황", val: String(b.bcRat) }] : []),
+                ...(bcMaxNum ? [{ key: "sec2_bc_max", label: "상한", val: bcMaxNum }] : []),
+              ]
+            : b.bcRat
+              ? [
+                  {
+                    key: "sec2_bc",
+                    label: "복사",
+                    val: `현황 ${b.bcRat}%${lu.statutoryLimits ? ` (법정상한 참고: ${lu.statutoryLimits.bcMax})` : ""}`,
+                  },
+                ]
+              : [],
         },
         {
           label: "용적률 (현황 / 법정 상한 참고)",
@@ -2167,9 +3043,20 @@
           sub: lu.statutoryLimits
             ? `${lu.primaryZoneName} 법정상한 ${lu.statutoryLimits.vlMax} (지자체 조례 별도 확인)`
             : "지자체 도시계획조례 확인 필요",
-          copyVal: b.vlRat
-            ? `현황 ${b.vlRat}%${lu.statutoryLimits ? ` (법정상한 참고: ${lu.statutoryLimits.vlMax})` : ""}`
-            : "",
+          copyButtons: hm
+            ? [
+                ...(b.vlRat ? [{ key: "sec2_vl", label: "현황", val: String(b.vlRat) }] : []),
+                ...(vlMaxNum ? [{ key: "sec2_vl_max", label: "상한", val: vlMaxNum }] : []),
+              ]
+            : b.vlRat
+              ? [
+                  {
+                    key: "sec2_vl",
+                    label: "복사",
+                    val: `현황 ${b.vlRat}%${lu.statutoryLimits ? ` (법정상한 참고: ${lu.statutoryLimits.vlMax})` : ""}`,
+                  },
+                ]
+              : [],
         },
       ];
       $("sec2Grid").innerHTML = sec2Fields.map(makeFieldBox).join("");
@@ -2228,6 +3115,7 @@
           label: "도로접면 (입지)",
           value: lc.roadSideCodeNm || "-",
           sub: lc.ladUseSittnNm ? `토지이용상황: ${lc.ladUseSittnNm} (${lc.stdrYear}년)` : "",
+          copyKey: "sec3_road",
           copyVal: lc.roadSideCodeNm || "",
         },
         {
@@ -2237,6 +3125,7 @@
               ? `${lc.tpgrphHgCodeNm || "-"} · ${lc.tpgrphFrmCodeNm || "-"}`
               : "-",
           sub: lc.stdrYear ? `${lc.stdrYear}년 토지특성 기준` : "",
+          copyKey: "sec3_topo",
           copyVal: `${lc.tpgrphHgCodeNm || ""} ${lc.tpgrphFrmCodeNm || ""}`.trim(),
         },
         {
@@ -2248,8 +3137,10 @@
           ]
             .filter(Boolean)
             .join(" · "),
-          copyVal:
-            b.totalParking > 0
+          copyKey: "sec3_parking",
+          copyVal: hm
+            ? String(b.totalParking || 0)
+            : b.totalParking > 0
               ? `총 ${b.totalParking}대${parkPerHhld ? ` (세대당 ${parkPerHhld}대)` : ""}${parkingParts.length ? ` [${parkingParts.join(", ")}]` : ""}`
               : "주차대수 0대",
           highlight: b.totalParking === 0 ? "warning" : "",
@@ -2258,25 +3149,98 @@
           label: "승강기 / 총 세대수",
           value: `승강기 ${b.rideUseElvtCnt || 0}대${b.emgenUseElvtCnt > 0 ? ` (비상 ${b.emgenUseElvtCnt}대)` : ""} · ${b.households || 0}세대(가구)`,
           sub: `승용 ${b.rideUseElvtCnt || 0}대 · 세대 ${b.hhldCnt || 0} / 가구 ${b.fmlyCnt || 0}`,
-          copyVal: `승강기 ${b.rideUseElvtCnt || 0}대, 총 ${b.households || 0}세대`,
+          copyButtons: hm
+            ? [
+                { key: "sec3_elvt", label: "승강기", val: String(b.rideUseElvtCnt || 0) },
+                { key: "sec3_hhld", label: "세대수", val: String(b.households || 0) },
+              ]
+            : [{ key: "sec3_elvt", label: "복사", val: `승강기 ${b.rideUseElvtCnt || 0}대, 총 ${b.households || 0}세대` }],
         },
         {
           label: `개별공시지가 (${lp?.stdrYear || "최신"}년)`,
           value: landPriceText,
           sub: landPriceSub,
-          copyVal: lp?.pricePerM2 ? `${lp.stdrYear}년 개별공시지가 ${fmtNum(lp.pricePerM2)}원/㎡` : "",
+          copyKey: "sec3_land_price",
+          copyVal: lp?.pricePerM2
+            ? hm
+              ? String(lp.pricePerM2)
+              : `${lp.stdrYear}년 개별공시지가 ${fmtNum(lp.pricePerM2)}원/㎡`
+            : "",
         },
         {
           label: `${housePrice?.type || "주택"} 공시가격 (${housePrice?.stdrYear || "최신"}년)`,
           value: housePriceText,
           sub: housePriceSub,
+          copyKey: "sec3_house_price",
           copyVal: housePrice?.price
-            ? `${housePrice.stdrYear}년 ${housePrice.type} 공시가격 ${fmtNum(housePrice.price)}원 (${fmtKrw(housePrice.price)})`
+            ? hm
+              ? String(housePrice.price)
+              : `${housePrice.stdrYear}년 ${housePrice.type} 공시가격 ${fmtNum(housePrice.price)}원 (${fmtKrw(housePrice.price)})`
             : "",
           highlight: housePrice?.price ? "primary" : "",
         },
       ];
       $("sec3Grid").innerHTML = sec3Fields.map(makeFieldBox).join("");
+
+      // ── 한방 확인·설명서(Ⅰ) 순서대로 빠른 복붙 목록 구성 ──
+      const qItems = [];
+      const pushQ = (key, sec, label, val) => {
+        if (val !== null && val !== undefined && String(val).trim() !== "" && String(val).trim() !== "-") {
+          qItems.push({ key, sec, label, val: String(val).trim() });
+        }
+      };
+
+      pushQ("land_jibun", "① 토지", "소재지 (지번)", jibunStr);
+      if (roadStr) pushQ("land_road", "① 토지", "도로명주소", roadStr);
+      pushQ("land_jimok", "① 토지", "지목", land.jimok);
+      if (land.area) pushQ("land_area", "① 토지", "토지면적", hm ? String(land.area) : `${land.area}㎡`);
+      if (u?.landShare) {
+        pushQ("land_share_raw", "① 토지", "대지지분 (비율)", hm ? u.landShare.raw : `${u.landShare.raw} (${u.landShare.m2}㎡)`);
+        if (hm && u.landShare.m2) pushQ("land_share_m2", "① 토지", "대지지분 (면적)", String(u.landShare.m2));
+      }
+
+      if (d.isCollective && u) {
+        if (u.exclusiveArea) pushQ("bldg_excl", "① 건축물", "전용면적", hm ? String(u.exclusiveArea) : `${u.exclusiveArea}㎡`);
+        pushQ("bldg_common", "① 건축물", "공용면적", hm ? String(u.totalCommonArea ?? 0) : `${u.totalCommonArea}㎡`);
+        if (u.supplyArea) pushQ("bldg_supply", "① 건축물", "공급면적", hm ? String(u.supplyArea) : `${u.supplyArea}㎡`);
+      } else {
+        if (b.totArea) pushQ("bldg_tot_area", "① 건축물", "연면적", hm ? String(b.totArea) : `${b.totArea}㎡`);
+        if (b.archArea) pushQ("bldg_arch_area", "① 건축물", "건축면적", hm ? String(b.archArea) : `${b.archArea}㎡`);
+      }
+
+      pushQ(
+        "bldg_purps",
+        "① 건축물",
+        "대장상 용도",
+        hm ? unitPurps : unitEtcPurps && unitEtcPurps !== unitPurps ? `${unitPurps} (${unitEtcPurps})` : unitPurps
+      );
+      pushQ("bldg_strct", "① 건축물", "주구조", u?.strctCdNm || b.strctCdNm);
+      if (b.useAprDay) pushQ("bldg_apr_day", "① 건축물", "사용승인일", b.useAprDay);
+      if (hm && b.aprYear) pushQ("bldg_apr_year", "① 건축물", "건축년도", b.aprYear);
+      pushQ("bldg_floor", "① 건축물", d.isCollective ? "해당층 / 총층수" : "층수", floorText);
+      pushQ("bldg_seismic", "① 건축물", "내진설계", hm ? b.seismicLabel : b.seismicAbility ? `${b.seismicLabel} (${b.seismicAbility})` : b.seismicLabel);
+      if (hm && b.seismicAbility) pushQ("bldg_seismic_ability", "① 건축물", "내진능력", b.seismicAbility);
+      pushQ("bldg_viol", "① 건축물", "위반건축물 여부", isViol ? "위반건축물" : "적법건축물");
+
+      pushQ("sec2_zone", "② 공법", "용도지역", zonesStr);
+      if (districtsStr !== "해당없음") pushQ("sec2_district", "② 공법", "용도지구", districtsStr);
+      if (areasStr !== "해당없음") pushQ("sec2_area", "② 공법", "용도구역", areasStr);
+      if (b.bcRat) pushQ("sec2_bc", "② 공법", "건폐율 (현황)", hm ? String(b.bcRat) : `${b.bcRat}%`);
+      if (hm && bcMaxNum) pushQ("sec2_bc_max", "② 공법", "건폐율 (법정상한)", bcMaxNum);
+      if (b.vlRat) pushQ("sec2_vl", "② 공법", "용적률 (현황)", hm ? String(b.vlRat) : `${b.vlRat}%`);
+      if (hm && vlMaxNum) pushQ("sec2_vl_max", "② 공법", "용적률 (법정상한)", vlMaxNum);
+
+      if (lc.roadSideCodeNm) pushQ("sec3_road", "③ 입지", "도로접면", lc.roadSideCodeNm);
+      pushQ("sec3_parking", "③ 주차", "총 주차대수", hm ? String(b.totalParking || 0) : `총 ${b.totalParking || 0}대`);
+      if (lp?.pricePerM2) pushQ("sec3_land_price", "③ 가격", "개별공시지가", hm ? String(lp.pricePerM2) : `${fmtNum(lp.pricePerM2)}원/㎡`);
+      if (housePrice?.price) pushQ("sec3_house_price", "③ 가격", "주택공시가격", hm ? String(housePrice.price) : `${fmtNum(housePrice.price)}원`);
+
+      state.quickItems = qItems;
+      updateHanbangModeUI();
+      renderHanbangQuickPanel();
+      if (state.pdfReport) {
+        renderPdfReviewCard();
+      }
     }
 
     function renderChecklist() {
@@ -2437,15 +3401,16 @@
     // ──────────────────────────────────────────────────────────────
     // 이벤트 바인딩
     // ──────────────────────────────────────────────────────────────
-    $("btnOpenSearch").addEventListener("click", openPostcodeModal);
-    $("addressDisplay").addEventListener("click", openPostcodeModal);
+    $("btnOpenSearch").addEventListener("click", () => openPostcodeModal());
+    $("btnPasteSearch").addEventListener("click", handlePasteSearch);
+    $("addressDisplay").addEventListener("click", () => openPostcodeModal());
     $("addressDisplay").addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         openPostcodeModal();
       }
     });
-    $("btnEmptySearch").addEventListener("click", openPostcodeModal);
+    $("btnEmptySearch").addEventListener("click", () => openPostcodeModal());
     $("btnCloseModal").addEventListener("click", () => $("postcodeModal").classList.remove("open"));
     $("postcodeModal").addEventListener("click", (e) => {
       if (e.target === $("postcodeModal")) $("postcodeModal").classList.remove("open");
@@ -2515,22 +3480,99 @@
     });
 
     // 개별 [복사] 버튼 이벤트 위임
-    document.addEventListener("click", (e) => {
+    document.addEventListener("click", async (e) => {
       const btn = e.target.closest(".copy-mini");
       if (!btn) return;
       const val = btn.getAttribute("data-copy");
-      copyText(val, btn, `복사됨: ${val.length > 32 ? val.slice(0, 32) + "…" : val}`);
+      const key = btn.getAttribute("data-copy-key");
+      const ok = await copyText(val, btn, `복사됨: ${val.length > 32 ? val.slice(0, 32) + "…" : val}`);
+      if (ok && key) {
+        state.copiedKeys.add(key);
+        syncCopiedUI();
+      }
+    });
+
+    // 한방 입력모드 토글
+    $("btnHanbangMode").addEventListener("click", () => {
+      state.hanbangMode = !state.hanbangMode;
+      try {
+        localStorage.setItem("korealtor_hanbang_mode", String(state.hanbangMode));
+      } catch {}
+      updateHanbangModeUI();
+      if (state.data) {
+        renderDynamicSections();
+      }
+      showToast(
+        state.hanbangMode
+          ? "한방 입력용 (값만) 모드: 단위 제외 순수 값만 복사됩니다"
+          : "문장형 모드: 단위와 설명을 포함해 복사됩니다"
+      );
+    });
+
+    // 한방 퀵 복붙 패널 열기/닫기
+    function setHanbangPanelOpen(isOpen) {
+      state.hanbangPanelOpen = isOpen;
+      try {
+        localStorage.setItem("korealtor_hanbang_panel", String(isOpen));
+      } catch {}
+      updateHanbangModeUI();
+    }
+    $("btnToggleHanbangPanel").addEventListener("click", () => {
+      setHanbangPanelOpen(!state.hanbangPanelOpen);
+    });
+    $("btnCloseHanbangPanel").addEventListener("click", () => {
+      setHanbangPanelOpen(false);
+    });
+    $("btnResetCopied").addEventListener("click", () => {
+      state.copiedKeys.clear();
+      syncCopiedUI();
+      showToast("복사 완료 기록을 초기화했습니다");
+    });
+
+    // 퀵 복붙 패널: 개별 항목 클릭
+    $("hanbangQuickList").addEventListener("click", async (e) => {
+      const row = e.target.closest(".hq-item");
+      if (!row) return;
+      const key = row.getAttribute("data-hq-key");
+      const val = row.getAttribute("data-hq-val");
+      const ok = await copyText(val, null, `복사됨: ${val.length > 32 ? val.slice(0, 32) + "…" : val}`);
+      if (ok && key) {
+        state.copiedKeys.add(key);
+        syncCopiedUI();
+      }
+    });
+
+    // 퀵 복붙 패널: [다음 항목 복사] & [건너뛰기]
+    $("btnCopyNext").addEventListener("click", async () => {
+      const nextItem = (state.quickItems || []).find((it) => !state.copiedKeys.has(it.key));
+      if (!nextItem) return;
+      const ok = await copyText(
+        nextItem.val,
+        null,
+        `[${nextItem.label}] 복사됨: ${nextItem.val.length > 26 ? nextItem.val.slice(0, 26) + "…" : nextItem.val}`
+      );
+      if (ok) {
+        state.copiedKeys.add(nextItem.key);
+        syncCopiedUI();
+      }
+    });
+    $("btnSkipNext").addEventListener("click", () => {
+      const nextItem = (state.quickItems || []).find((it) => !state.copiedKeys.has(it.key));
+      if (!nextItem) return;
+      state.copiedKeys.add(nextItem.key);
+      syncCopiedUI();
+      showToast(`[${nextItem.label}] 건너뛰기 처리됨`);
     });
 
     // 섹션별 & 전체 복사
     $("btnCopySec1").addEventListener("click", (e) =>
-      copyText(buildSec1Text(), e.currentTarget, "① 대상물건의 표시 항목이 복사되었습니다")
+      copyText(buildSec1Text(), e.currentTarget, "① 대상물건의 표시 요약이 복사되었습니다")
     );
     $("btnCopySec2").addEventListener("click", (e) =>
-      copyText(buildSec2Text(), e.currentTarget, "② 공법상 이용제한 항목이 복사되었습니다")
+      copyText(buildSec2Text(), e.currentTarget, "② 공법상 이용제한 요약이 복사되었습니다")
     );
     $("btnCopySec3").addEventListener("click", (e) =>
-      copyText(buildSec3Text(), e.currentTarget, "③ 입지·주차·공시가격 항목이 복사되었습니다")
+      copyText(buildSec3Text(), e.currentTarget, "③ 입지·주차·공시가격 요약이 복사되었습니다")
     );
     $("btnCopyAll").addEventListener("click", (e) =>
       copyText(buildFullSummaryText(), e.currentTarget, "전체 확인·설명서 요약이 복사되었습니다")
@@ -2548,6 +3590,1213 @@
       state.checklist[id] = cb.checked;
       cb.closest(".check-item").classList.toggle("checked", cb.checked);
       updateChecklistProgress();
+    });
+
+    // 초기 UI 동기화 & ?addr= 쿼리 파라미터 지원
+    updateHanbangModeUI();
+    (() => {
+      const addrParam = new URLSearchParams(location.search).get("addr");
+      if (addrParam && addrParam.trim()) {
+        openPostcodeModal(addrParam.trim());
+      }
+    })();
+
+    // ──────────────────────────────────────────────────────────────
+    // 한방 확인·설명서(Ⅰ) PDF 로컬 파서 · 자동 검수 · 공공데이터 교차 대조
+    // (100% 브라우저 로컬 분석 — 개인정보 외부 서버 미전송)
+    // ──────────────────────────────────────────────────────────────
+    const PDFJS_CDN_SCRIPT = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+    const PDFJS_CDN_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+
+    function ensurePdfJs() {
+      return new Promise((resolve, reject) => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_WORKER;
+          return resolve(window.pdfjsLib);
+        }
+        const existing = document.querySelector(`script[src="${PDFJS_CDN_SCRIPT}"]`);
+        if (existing) {
+          existing.addEventListener("load", () => {
+            if (window.pdfjsLib) {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_WORKER;
+              resolve(window.pdfjsLib);
+            } else {
+              reject(new Error("PDF.js 로드 실패"));
+            }
+          });
+          existing.addEventListener("error", () => reject(new Error("PDF.js 스크립트를 불러오지 못했습니다.")));
+          return;
+        }
+        const sc = document.createElement("script");
+        sc.src = PDFJS_CDN_SCRIPT;
+        sc.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_WORKER;
+            resolve(window.pdfjsLib);
+          } else {
+            reject(new Error("PDF.js 로드 실패"));
+          }
+        };
+        sc.onerror = () => reject(new Error("PDF.js 스크립트를 불러오지 못했습니다."));
+        document.head.appendChild(sc);
+      });
+    }
+
+    function buildVisualLines(items, yTol = 4.5) {
+      const sorted = [...items].sort((a, b) => (Math.abs(b.y - a.y) > yTol ? b.y - a.y : a.x - b.x));
+      const lines = [];
+      for (const it of sorted) {
+        let target = lines.find((ln) => Math.abs(ln.y - it.y) <= yTol);
+        if (!target) {
+          target = { y: it.y, ny: it.ny, items: [] };
+          lines.push(target);
+        }
+        target.items.push(it);
+      }
+      for (const ln of lines) {
+        ln.items.sort((a, b) => a.x - b.x);
+        ln.text = joinLineItems(ln.items);
+        ln.minX = ln.items[0]?.x ?? 0;
+        ln.maxX = ln.items.reduce((m, t) => Math.max(m, t.x + t.w), 0);
+      }
+      lines.sort((a, b) => b.y - a.y);
+      return lines;
+    }
+
+    function joinLineItems(items) {
+      if (!items || !items.length) return "";
+      const sorted = [...items].sort((a, b) => a.x - b.x);
+      let out = "";
+      let prevEnd = null;
+      for (const it of sorted) {
+        const s = String(it.str || "");
+        if (!s) continue;
+        if (prevEnd !== null) {
+          const gap = it.x - prevEnd;
+          if (gap > 3.5 && !out.endsWith(" ") && !s.startsWith(" ")) {
+            out += " ";
+          }
+        }
+        out += s;
+        prevEnd = it.x + it.w;
+      }
+      return out.replace(/\s+/g, " ").trim();
+    }
+
+    function findTokenAnchor(items, labelNoSpace, { nyMin = 0, nyMax = 1, nxMin = 0, nxMax = 1 } = {}) {
+      const filtered = items.filter(
+        (it) => it.ny >= nyMin && it.ny <= nyMax && it.nx >= nxMin && it.nx <= nxMax
+      );
+      const lines = buildVisualLines(filtered, 4.5);
+      for (const ln of lines) {
+        const joinedNoSpace = ln.items.map((t) => t.str.replace(/\s+/g, "")).join("");
+        const idx = joinedNoSpace.indexOf(labelNoSpace);
+        if (idx === -1) continue;
+
+        let pos = 0;
+        let x1 = null;
+        let x2 = null;
+        const endIdx = idx + labelNoSpace.length;
+        for (const t of ln.items) {
+          const clean = t.str.replace(/\s+/g, "");
+          const tStart = pos;
+          const tEnd = pos + clean.length;
+          if (tEnd > idx && tStart < endIdx) {
+            if (x1 === null) x1 = t.x;
+            x2 = Math.max(x2 ?? 0, t.x + t.w);
+          }
+          pos = tEnd;
+        }
+        if (x1 !== null) {
+          const pageW = ln.items[0]?.pageW || 595;
+          return {
+            x1,
+            x2,
+            nx1: x1 / pageW,
+            nx2: x2 / pageW,
+            y: ln.y,
+            ny: ln.ny,
+            lineText: ln.text,
+          };
+        }
+      }
+      return null;
+    }
+
+    function getTextRightOf(items, anchor, { dy = 8, maxNx = 1.0, padX = 2 } = {}) {
+      if (!anchor) return "";
+      const matched = items.filter(
+        (it) =>
+          Math.abs(it.y - anchor.y) <= dy &&
+          it.x >= anchor.x2 - padX &&
+          it.nx <= maxNx
+      );
+      const lines = buildVisualLines(matched, 4.5);
+      return lines.map((l) => l.text).join(" ").replace(/\s+/g, " ").trim();
+    }
+
+    function getBoxText(items, { nx1 = 0, nx2 = 1, ny1 = 0, ny2 = 1 } = {}) {
+      const matched = items.filter(
+        (it) => it.nx >= nx1 && it.nx <= nx2 && it.ny >= ny1 && it.ny <= ny2
+      );
+      return buildVisualLines(matched, 4.5)
+        .map((l) => l.text)
+        .join("\n")
+        .trim();
+    }
+
+    function hasCheckMark(str) {
+      return /\[\s*[√Vv✓✔■●]\s*\]/.test(String(str || ""));
+    }
+
+    function parseNumFromText(str) {
+      if (!str) return null;
+      const m = String(str).replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
+      return m ? Number(m[0]) : null;
+    }
+
+    function normalizeBuiltDate(raw) {
+      const digits = String(raw || "").replace(/[^0-9]/g, "");
+      if (digits.length === 8) {
+        return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
+      }
+      if (digits.length === 6) {
+        const yy = Number(digits.slice(0, 2));
+        const yyyy = yy >= 30 ? 1900 + yy : 2000 + yy;
+        return `${yyyy}-${digits.slice(2, 4)}-${digits.slice(4, 6)}`;
+      }
+      if (digits.length === 4) {
+        return digits;
+      }
+      return String(raw || "").trim();
+    }
+
+    function parseAddressAndUnitFromPdf(rawAddr) {
+      const raw = String(rawAddr || "").trim();
+      const hasCopyPrefix = /\(복사본\)|\[복사본\]|복사본/.test(raw);
+      const noCopy = raw.replace(/^\s*[\(\[]?복사본[\)\]]?\s*/, "").trim();
+
+      // 지번(본번-부번) 또는 쉼표 기준으로 기본 주소와 동·호수 분리
+      let baseAddr = noCopy;
+      let unitHint = "";
+      const commaIdx = noCopy.indexOf(",");
+      if (commaIdx > 0) {
+        baseAddr = noCopy.slice(0, commaIdx).trim();
+        unitHint = noCopy.slice(commaIdx + 1).trim();
+      } else {
+        const m = noCopy.match(/^(.+?(?:산\s*)?\d+(?:-\d+)?)(?:\s+(.+))?$/);
+        if (m) {
+          baseAddr = m[1].trim();
+          unitHint = (m[2] || "").trim();
+        }
+      }
+      return { raw, hasCopyPrefix, baseAddr, unitHint };
+    }
+
+    function evaluateBrokerageFormula(formulaStr) {
+      if (!formulaStr) return null;
+      const s = String(formulaStr).replace(/,/g, "").replace(/원/g, "").replace(/\s+/g, "");
+      // 패턴 1: (보증금+(월세*승수))×요율%  예: (10000000+(450000*100))×0.40%
+      let m = s.match(/\(?\s*(\d+)\s*\+\s*\(?\s*(\d+)\s*[*×xX]\s*(\d+)\s*\)?\s*\)?\s*[*×xX]\s*(\d+(?:\.\d+)?)\s*%/);
+      if (m) {
+        const deposit = Number(m[1]);
+        const rent = Number(m[2]);
+        const mult = Number(m[3]);
+        const rate = Number(m[4]);
+        const base = deposit + rent * mult;
+        const expectedFee = Math.round((base * rate) / 100);
+        return { type: "lease", base, rate, expectedFee, deposit, rent, mult };
+      }
+      // 패턴 2: 거래금액×요율%  예: 500000000×0.4%
+      m = s.match(/(\d+)\s*[*×xX]\s*(\d+(?:\.\d+)?)\s*%/);
+      if (m) {
+        const base = Number(m[1]);
+        const rate = Number(m[2]);
+        const expectedFee = Math.round((base * rate) / 100);
+        return { type: "sale", base, rate, expectedFee };
+      }
+      return null;
+    }
+
+    function maskName(name) {
+      const s = String(name || "").trim();
+      if (s.length <= 1) return s;
+      if (s.length === 2) return s[0] + "*";
+      return s[0] + "*".repeat(s.length - 2) + s[s.length - 1];
+    }
+
+    async function extractPdfPages(file) {
+      const pdfjsLib = await ensurePdfJs();
+      const buf = await file.arrayBuffer();
+      let doc;
+      try {
+        doc = await pdfjsLib.getDocument({ data: buf }).promise;
+      } catch {
+        // Worker 차단 환경(로컬 파일 등) 폴백
+        doc = await pdfjsLib.getDocument({ data: buf, disableWorker: true }).promise;
+      }
+
+      const pages = [];
+      let totalChars = 0;
+      for (let i = 1; i <= doc.numPages; i++) {
+        const page = await doc.getPage(i);
+        const vp = page.getViewport({ scale: 1 });
+        const tc = await page.getTextContent();
+        const items = [];
+        for (const it of tc.items) {
+          if (!it.str || !it.str.trim()) continue;
+          const x = it.transform[4];
+          const y = it.transform[5];
+          const h = Math.abs(it.transform[3]) || 10;
+          const w = it.width || Math.abs(it.transform[0]) * it.str.length * 0.5;
+          totalChars += it.str.trim().length;
+          items.push({
+            str: it.str,
+            x,
+            y,
+            w,
+            h,
+            nx: x / vp.width,
+            ny: 1 - y / vp.height,
+            pageW: vp.width,
+            pageH: vp.height,
+          });
+        }
+        const lines = buildVisualLines(items);
+        pages.push({
+          pageNum: i,
+          width: vp.width,
+          height: vp.height,
+          items,
+          lines,
+          fullText: lines.map((l) => l.text).join("\n"),
+        });
+      }
+      return { numPages: doc.numPages, totalChars, pages };
+    }
+
+    function parseHanbangPdf(extracted) {
+      const p1 = extracted.pages[0] || { items: [], fullText: "" };
+      const p2 = extracted.pages[1] || { items: [], fullText: "" };
+      const p3 = extracted.pages[2] || { items: [], fullText: "" };
+      const p4 = extracted.pages[3] || { items: [], fullText: "" };
+
+      // ── Page 1 ──
+      const t1 = p1.fullText;
+      const housingTypes = [];
+      if (/\[\s*[√Vv✓✔■●]\s*\]\s*단독주택/.test(t1)) housingTypes.push("단독주택");
+      if (/\[\s*[√Vv✓✔■●]\s*\]\s*공동주택/.test(t1)) housingTypes.push("공동주택");
+      if (/\[\s*[√Vv✓✔■●]\s*\]\s*주거용\s*오피스텔/.test(t1)) housingTypes.push("주거용 오피스텔");
+
+      let dealType = "";
+      if (/\[\s*[√Vv✓✔■●]\s*\]\s*임대/.test(t1)) dealType = "임대";
+      else if (/\[\s*[√Vv✓✔■●]\s*\]\s*매매/.test(t1)) dealType = "매매·교환";
+
+      const ancAddr = findTokenAnchor(p1.items, "소재지", { nyMin: 0.25, nyMax: 0.45, nxMin: 0.12, nxMax: 0.38 });
+      const rawAddress = getTextRightOf(p1.items, ancAddr, { dy: 9, maxNx: 0.96 });
+      const addrParsed = parseAddressAndUnitFromPdf(rawAddress);
+
+      const ancLandArea = findTokenAnchor(p1.items, "면적(㎡)", { nyMin: 0.30, nyMax: 0.46, nxMin: 0.12, nxMax: 0.38 })
+        || findTokenAnchor(p1.items, "면적", { nyMin: 0.30, nyMax: 0.46, nxMin: 0.12, nxMax: 0.38 });
+      const ancJimok = findTokenAnchor(p1.items, "지목", { nyMin: 0.30, nyMax: 0.46, nxMin: 0.48, nxMax: 0.62 });
+      const landAreaRaw = getTextRightOf(p1.items, ancLandArea, { dy: 10, maxNx: ancJimok ? ancJimok.nx1 - 0.005 : 0.51 });
+      const landAreaNum = parseNumFromText(landAreaRaw);
+
+      const ancStudyJimok = findTokenAnchor(p1.items, "공부(公簿)상지목", { nyMin: 0.30, nyMax: 0.46, nxMin: 0.55, nxMax: 0.78 })
+        || findTokenAnchor(p1.items, "공부상지목", { nyMin: 0.30, nyMax: 0.46, nxMin: 0.55, nxMax: 0.78 });
+      const jimok = getTextRightOf(p1.items, ancStudyJimok, { dy: 7, maxNx: 0.96 });
+
+      const ancExcl = findTokenAnchor(p1.items, "전용면적", { nyMin: 0.34, nyMax: 0.48, nxMin: 0.12, nxMax: 0.38 });
+      const ancShare = findTokenAnchor(p1.items, "대지지분", { nyMin: 0.34, nyMax: 0.48, nxMin: 0.50, nxMax: 0.75 });
+      const exclAreaRaw = getTextRightOf(p1.items, ancExcl, { dy: 8, maxNx: ancShare ? ancShare.nx1 - 0.005 : 0.55 });
+      const exclAreaNum = parseNumFromText(exclAreaRaw);
+      const landShareRaw = getTextRightOf(p1.items, ancShare, { dy: 8, maxNx: 0.96 });
+
+      const ancBuilt = findTokenAnchor(p1.items, "준공년도", { nyMin: 0.36, nyMax: 0.50, nxMin: 0.12, nxMax: 0.38 });
+      const ancPurpsLabel = findTokenAnchor(p1.items, "용도", { nyMin: 0.36, nyMax: 0.50, nxMin: 0.48, nxMax: 0.62 });
+      const builtDateRaw = getTextRightOf(p1.items, ancBuilt, { dy: 16, maxNx: ancPurpsLabel ? ancPurpsLabel.nx1 - 0.005 : 0.51 });
+      const builtDateNorm = normalizeBuiltDate(builtDateRaw);
+
+      const ancBldgPurps = findTokenAnchor(p1.items, "건축물대장상용도", { nyMin: 0.36, nyMax: 0.50, nxMin: 0.55, nxMax: 0.78 });
+      const bldgPurpose = getTextRightOf(p1.items, ancBldgPurps, { dy: 7, maxNx: 0.96 });
+      const ancActualPurps = findTokenAnchor(p1.items, "실제용도", { nyMin: 0.38, nyMax: 0.52, nxMin: 0.55, nxMax: 0.78 });
+      const actualPurpose = getTextRightOf(p1.items, ancActualPurps, { dy: 7, maxNx: 0.96 });
+
+      const ancStrct = findTokenAnchor(p1.items, "구조", { nyMin: 0.40, nyMax: 0.53, nxMin: 0.12, nxMax: 0.38 });
+      const ancDir = findTokenAnchor(p1.items, "방향", { nyMin: 0.40, nyMax: 0.53, nxMin: 0.48, nxMax: 0.72 });
+      const structure = getTextRightOf(p1.items, ancStrct, { dy: 8, maxNx: ancDir ? ancDir.nx1 - 0.005 : 0.51 });
+      const direction = getTextRightOf(p1.items, ancDir, { dy: 8, maxNx: 0.96 });
+
+      const ancSeismic = findTokenAnchor(p1.items, "내진설계적용여부", { nyMin: 0.42, nyMax: 0.55, nxMin: 0.12, nxMax: 0.40 });
+      const ancSeismicAb = findTokenAnchor(p1.items, "내진능력", { nyMin: 0.42, nyMax: 0.55, nxMin: 0.48, nxMax: 0.75 });
+      const seismic = getTextRightOf(p1.items, ancSeismic, { dy: 8, maxNx: ancSeismicAb ? ancSeismicAb.nx1 - 0.005 : 0.52 });
+      const seismicAbility = getTextRightOf(p1.items, ancSeismicAb, { dy: 8, maxNx: 0.96 });
+
+      const ancViol = findTokenAnchor(p1.items, "위반건축물여부", { nyMin: 0.44, nyMax: 0.58, nxMin: 0.12, nxMax: 0.40 })
+        || findTokenAnchor(p1.items, "위반건축물", { nyMin: 0.44, nyMax: 0.58, nxMin: 0.12, nxMax: 0.40 });
+      const ancViolDesc = findTokenAnchor(p1.items, "위반내용", { nyMin: 0.44, nyMax: 0.58, nxMin: 0.48, nxMax: 0.65 });
+      const violCell = getTextRightOf(p1.items, ancViol, { dy: 14, maxNx: ancViolDesc ? ancViolDesc.nx1 - 0.005 : 0.52 });
+      let violationStatus = "미체크";
+      if (/\[\s*[√Vv✓✔■●]\s*\]\s*위반/.test(violCell)) violationStatus = "위반";
+      else if (/\[\s*[√Vv✓✔■●]\s*\]\s*적법/.test(violCell)) violationStatus = "적법";
+
+      // ② 권리관계: 등기부 소유자 및 체크박스
+      const rightsOwnerBox = getBoxText(p1.items, { nx1: 0.28, nx2: 0.62, ny1: 0.52, ny2: 0.68 });
+      const ownerNameMatch = rightsOwnerBox.match(/성명\s*[:：]\s*([가-힣a-zA-Z]{2,15})/);
+      const ownerBirthMatch = rightsOwnerBox.match(/생년월일\s*[:：]\s*([0-9.\-]{6,12})/);
+      const ownerName = ownerNameMatch ? ownerNameMatch[1].trim() : "";
+      const ownerBirth = ownerBirthMatch ? ownerBirthMatch[1].trim() : "";
+
+      const ancTrust = findTokenAnchor(p1.items, "신탁등기여부", { nyMin: 0.62, nyMax: 0.78 })
+        || findTokenAnchor(p1.items, "신탁등기", { nyMin: 0.62, nyMax: 0.78 });
+      const ancJoint = findTokenAnchor(p1.items, "공동담보여부", { nyMin: 0.64, nyMax: 0.80 })
+        || findTokenAnchor(p1.items, "공동담보", { nyMin: 0.64, nyMax: 0.80 });
+      const ancRenew = findTokenAnchor(p1.items, "계약갱신", { nyMin: 0.66, nyMax: 0.82 });
+
+      const trustChecked = ancTrust ? hasCheckMark(getTextRightOf(p1.items, ancTrust, { dy: 9, maxNx: 0.96 })) : null;
+      const jointMortgageChecked = ancJoint ? hasCheckMark(getTextRightOf(p1.items, ancJoint, { dy: 9, maxNx: 0.96 })) : null;
+      const renewalChecked = ancRenew ? hasCheckMark(getTextRightOf(p1.items, ancRenew, { dy: 20, maxNx: 0.96 })) : null;
+
+      // ③ 토지이용계획
+      const ancBcMax = findTokenAnchor(p1.items, "건폐율상한", { nyMin: 0.70, nyMax: 0.85 });
+      const zoneMaxNx = ancBcMax ? ancBcMax.nx1 - 0.005 : 0.71;
+      const ancUseZone = findTokenAnchor(p1.items, "용도지역", { nyMin: 0.70, nyMax: 0.85 });
+      const ancUseDist = findTokenAnchor(p1.items, "용도지구", { nyMin: 0.72, nyMax: 0.87 });
+      const ancUseArea = findTokenAnchor(p1.items, "용도구역", { nyMin: 0.74, nyMax: 0.89 });
+      const useZone = getTextRightOf(p1.items, ancUseZone, { dy: 7, maxNx: zoneMaxNx });
+      const useDistrict = getTextRightOf(p1.items, ancUseDist, { dy: 7, maxNx: zoneMaxNx });
+      const useArea = getTextRightOf(p1.items, ancUseArea, { dy: 7, maxNx: zoneMaxNx });
+
+      let landTradePermit = "미확인";
+      const permitMatch = t1.match(/\[\s*([√Vv✓✔■●xX×\s])\s*\]\s*토지거래허가구역/);
+      if (permitMatch) {
+        if (/[√Vv✓✔■●]/.test(permitMatch[1])) landTradePermit = "해당";
+        else if (/[xX×]/.test(permitMatch[1])) landTradePermit = "해당없음(X)";
+        else landTradePermit = "미체크";
+      }
+
+      // ── Page 2 ──
+      const t2 = p2.fullText;
+      const ancConfDate = findTokenAnchor(p2.items, "확정일자부여현황", { nyMin: 0.04, nyMax: 0.20 });
+      const ancTax = findTokenAnchor(p2.items, "국세및지방세체납", { nyMin: 0.05, nyMax: 0.22 });
+      const ancResReg = findTokenAnchor(p2.items, "전입세대확인서", { nyMin: 0.07, nyMax: 0.24 });
+      const confirmedDateChecked = ancConfDate ? hasCheckMark(getTextRightOf(p2.items, ancConfDate, { dy: 9, maxNx: 0.96 })) : null;
+      const taxArrearsChecked = ancTax ? hasCheckMark(getTextRightOf(p2.items, ancTax, { dy: 9, maxNx: 0.96 })) : null;
+      const residentRegChecked = ancResReg ? hasCheckMark(getTextRightOf(p2.items, ancResReg, { dy: 20, maxNx: 0.96 })) : null;
+
+      const pRangeMatch = t2.match(/소액임차인범위\s*[:：]\s*([0-9,]+)\s*만원/);
+      const pAmtMatch = t2.match(/최우선변제금액\s*[:：]\s*([0-9,]+)\s*만원/);
+      const priorityRangeMan = pRangeMatch ? Number(pRangeMatch[1].replace(/,/g, "")) : null;
+      const priorityAmountMan = pAmtMatch ? Number(pAmtMatch[1].replace(/,/g, "")) : null;
+
+      const ancLessorP2 = findTokenAnchor(p2.items, "임대인", { nyMin: 0.22, nyMax: 0.36, nxMin: 0.45, nxMax: 0.68 });
+      const lessorP2Raw = getTextRightOf(p2.items, ancLessorP2, { dy: 8, maxNx: 0.85 });
+      const lessorNameP2 = lessorP2Raw.replace(/\(서명.*$/, "").trim();
+
+      const parkingBox = getBoxText(p2.items, { nx1: 0.15, nx2: 0.96, ny1: 0.47, ny2: 0.58 });
+      let parkingType = "미체크";
+      if (/\[\s*[√Vv✓✔■●]\s*\]\s*전용주차시설/.test(parkingBox)) parkingType = "전용주차시설";
+      else if (/\[\s*[√Vv✓✔■●]\s*\]\s*공동주차시설/.test(parkingBox)) parkingType = "공동주차시설";
+      else if (/\[\s*[√Vv✓✔■●]\s*\]\s*없음/.test(parkingBox)) parkingType = "없음";
+      else if (/\[\s*[√Vv✓✔■●]\s*\]\s*그\s*밖의\s*주차시설/.test(parkingBox)) parkingType = "그 밖의 주차시설";
+
+      const mgmtBox = getBoxText(p2.items, { nx1: 0.15, nx2: 0.96, ny1: 0.65, ny2: 0.82 });
+      const mgmtWayMatch = mgmtBox.match(/관리비\s*부과방식[\s\S]*$/);
+      const mgmtWayChecked = mgmtWayMatch ? hasCheckMark(mgmtWayMatch[0]) : null;
+      const mgmtZeroWeird = /그\s*밖의\s*비목\s*\(\s*0\s*\)/.test(mgmtBox) || /그\s*밖의\s*부과\s*방식\s*\(\s*0\s*\)/.test(mgmtBox);
+
+      // ── Page 3 ──
+      const t3 = p3.fullText;
+      const actualRightsText = getBoxText(p3.items, { nx1: 0.04, nx2: 0.96, ny1: 0.11, ny2: 0.27 });
+
+      const smokeBox = getBoxText(p3.items, { nx1: 0.25, nx2: 0.62, ny1: 0.35, ny2: 0.46 });
+      let smokeDetector = "미체크";
+      if (/\[\s*[√Vv✓✔■●]\s*\]\s*있음/.test(smokeBox)) smokeDetector = "있음";
+      else if (/\[\s*[√Vv✓✔■●]\s*\]\s*없음/.test(smokeBox)) smokeDetector = "없음";
+
+      const heatingIndividual = /\[\s*[√Vv✓✔■●]\s*\]\s*개별공급/.test(t3);
+      const heatAgeMatch = t3.match(/사용연한\s*\(([^)]*)\)/);
+      const heatingAgeText = heatAgeMatch ? heatAgeMatch[1].trim() : "";
+      const heatingAgeUnknown = /\[\s*[√Vv✓✔■●]\s*\]\s*확인불가/.test(t3);
+
+      const ancElev = findTokenAnchor(p3.items, "승강기", { nyMin: 0.54, nyMax: 0.68, nxMin: 0.12, nxMax: 0.30 });
+      const elevCell = getTextRightOf(p3.items, ancElev, { dy: 9, maxNx: 0.96 });
+      let elevatorStatus = "미체크";
+      if (/\[\s*[√Vv✓✔■●]\s*\]\s*있음/.test(elevCell)) elevatorStatus = "있음";
+      else if (/\[\s*[√Vv✓✔■●]\s*\]\s*없음/.test(elevCell)) elevatorStatus = "없음";
+
+      const guideBox = getBoxText(p3.items, { nx1: 0.22, nx2: 0.96, ny1: 0.80, ny2: 0.90 });
+      const guideChecked = hasCheckMark(guideBox);
+      const guideIsAssistant = /\[\s*[√Vv✓✔■●]\s*\]\s*중개보조원/.test(guideBox);
+      const guideDisclosed = /\[\s*[√Vv✓✔■●]\s*\]\s*예/.test(guideBox);
+
+      // ── Page 4 ──
+      const t4 = p4.fullText;
+      const ancFee = findTokenAnchor(p4.items, "중개보수", { nyMin: 0.06, nyMax: 0.16, nxMin: 0.12, nxMax: 0.26 });
+      const ancExp = findTokenAnchor(p4.items, "실비", { nyMin: 0.10, nyMax: 0.20, nxMin: 0.12, nxMax: 0.26 });
+      const ancTot = findTokenAnchor(p4.items, "계", { nyMin: 0.14, nyMax: 0.24, nxMin: 0.12, nxMax: 0.26 });
+
+      const feeAmount = parseNumFromText(getTextRightOf(p4.items, ancFee, { dy: 8, maxNx: 0.44 }));
+      const expenseAmount = parseNumFromText(getTextRightOf(p4.items, ancExp, { dy: 8, maxNx: 0.44 }));
+      const totalFeeCell = getTextRightOf(p4.items, ancTot, { dy: 14, maxNx: 0.44 });
+      const totalFeeAmount = parseNumFromText(totalFeeCell);
+      const vatMatch = t4.match(/부가가치세\s*\(([0-9,]+)\)/);
+      const vatAmount = vatMatch ? Number(vatMatch[1].replace(/,/g, "")) : 0;
+
+      const formulaBox = getBoxText(p4.items, { nx1: 0.41, nx2: 0.96, ny1: 0.06, ny2: 0.22 });
+      const formulaLine = (formulaBox.split("\n").find((l) => /%/.test(l) && /\d/.test(l)) || "").trim();
+      const formulaCalc = evaluateBrokerageFormula(formulaLine);
+
+      const ancLessorNameP4 = findTokenAnchor(p4.items, "성명", { nyMin: 0.30, nyMax: 0.42, nxMin: 0.58, nxMax: 0.74 });
+      const lessorNameP4 = getTextRightOf(p4.items, ancLessorNameP4, { dy: 8, maxNx: 0.85 }).replace(/서명.*$/, "").trim();
+      const ancLessorBirthP4 = findTokenAnchor(p4.items, "생년월일", { nyMin: 0.33, nyMax: 0.44, nxMin: 0.12, nxMax: 0.26 });
+      const lessorBirthP4 = getTextRightOf(p4.items, ancLessorBirthP4, { dy: 8, maxNx: 0.58 });
+
+      const ancBrokerRep = findTokenAnchor(p4.items, "성명(대표자)", { nyMin: 0.50, nyMax: 0.66, nxMin: 0.58, nxMax: 0.74 });
+      const brokerRepName = getTextRightOf(p4.items, ancBrokerRep, { dy: 8, maxNx: 0.85 }).replace(/서명.*$/, "").trim();
+
+      return {
+        numPages: extracted.numPages,
+        housingTypes,
+        dealType,
+        addr: addrParsed,
+        landAreaRaw,
+        landAreaNum,
+        jimok,
+        exclAreaRaw,
+        exclAreaNum,
+        landShareRaw,
+        builtDateRaw,
+        builtDateNorm,
+        bldgPurpose,
+        actualPurpose,
+        structure,
+        direction,
+        seismic,
+        seismicAbility,
+        violationStatus,
+        ownerName,
+        ownerBirth,
+        trustChecked,
+        jointMortgageChecked,
+        renewalChecked,
+        useZone,
+        useDistrict,
+        useArea,
+        landTradePermit,
+        confirmedDateChecked,
+        taxArrearsChecked,
+        residentRegChecked,
+        priorityRangeMan,
+        priorityAmountMan,
+        lessorNameP2,
+        parkingType,
+        mgmtWayChecked,
+        mgmtZeroWeird,
+        actualRightsText,
+        smokeDetector,
+        heatingIndividual,
+        heatingAgeText,
+        heatingAgeUnknown,
+        elevatorStatus,
+        guideChecked,
+        guideIsAssistant,
+        guideDisclosed,
+        feeAmount,
+        expenseAmount,
+        totalFeeAmount,
+        vatAmount,
+        formulaLine,
+        formulaCalc,
+        lessorNameP4,
+        lessorBirthP4,
+        brokerRepName,
+      };
+    }
+
+    function runPdfSelfAudit(p) {
+      const findings = [];
+      const add = (level, page, title, desc) => findings.push({ level, page, title, desc });
+
+      // 1. 소재지 (복사본) 잔존
+      if (p.addr.hasCopyPrefix) {
+        add(
+          "danger",
+          "1쪽 ①",
+          "소재지에 '(복사본)' 문구가 남아 있습니다",
+          `기재값: "${p.addr.raw}" — 한방에서 이전 서식을 복사할 때 붙는 문구입니다. 출력 전 반드시 삭제하세요.`
+        );
+      }
+
+      // 2. 주택 유형 vs 건축물대장상 용도 모순
+      if (p.housingTypes.length === 0) {
+        add("warning", "1쪽 상단", "주택 유형이 체크되지 않았습니다", "단독주택 / 공동주택 / 주거용 오피스텔 중 하나를 체크하세요.");
+      } else if (p.bldgPurpose) {
+        const isSinglePurps = /단독|다가구|다중주택/.test(p.bldgPurpose);
+        const isMultiPurps = /아파트|다세대|연립|공동주택/.test(p.bldgPurpose);
+        const isOfficetel = /오피스텔/.test(p.bldgPurpose);
+        if (isSinglePurps && p.housingTypes.includes("공동주택")) {
+          add(
+            "danger",
+            "1쪽 상단·①",
+            `주택 유형(공동주택)과 대장상 용도(${p.bldgPurpose})가 모순됩니다`,
+            `${p.bldgPurpose}는 건축법상 '단독주택'입니다. 상단 주택 유형을 [√] 단독주택으로 수정하세요.`
+          );
+        } else if (isMultiPurps && p.housingTypes.includes("단독주택")) {
+          add(
+            "danger",
+            "1쪽 상단·①",
+            `주택 유형(단독주택)과 대장상 용도(${p.bldgPurpose})가 모순됩니다`,
+            `${p.bldgPurpose}는 '공동주택'에 해당합니다. 상단 주택 유형 체크를 확인하세요.`
+          );
+        } else if (isOfficetel && !p.housingTypes.includes("주거용 오피스텔")) {
+          add(
+            "warning",
+            "1쪽 상단·①",
+            `대장상 용도가 '${p.bldgPurpose}'인데 '주거용 오피스텔'에 체크되지 않았습니다`,
+            "주거용 오피스텔 확인·설명서 체크 여부를 확인하세요."
+          );
+        }
+      }
+
+      // 3. 근린생활시설(비주거) 용도 경고
+      if (p.bldgPurpose && NON_RESIDENTIAL_KEYWORDS.some((kw) => p.bldgPurpose.includes(kw))) {
+        add(
+          "danger",
+          "1쪽 ①",
+          `대장상 용도에 비주거 항목('${p.bldgPurpose}')이 포함되어 있습니다`,
+          "근생빌라 등 비주거 용도의 주거 사용 시 불법 용도변경·보증보험 가입 불가·이행강제금 위험을 반드시 고지·기재하세요."
+        );
+      }
+
+      // 4. 등기부 소유자 vs 임대인(매도인) 성명 불일치
+      const partyName = p.lessorNameP4 || p.lessorNameP2;
+      if (p.ownerName && partyName && p.ownerName !== partyName) {
+        add(
+          "danger",
+          "1쪽 ② · 2·4쪽",
+          `등기부 소유자(${maskName(p.ownerName)})와 계약 당사자(${maskName(partyName)})가 다릅니다`,
+          `1쪽 등기부 소유권자(${maskName(p.ownerName)}${p.ownerBirth ? ", " + p.ownerBirth : ""})와 2·4쪽 임대인/매도인(${maskName(partyName)}${p.lessorBirthP4 ? ", " + p.lessorBirthP4 : ""})이 불일치합니다. 복사본 잔재·오타 또는 대리계약(위임장·인감증명서) 여부를 반드시 확인하세요.`
+        );
+      }
+
+      // 5. 용도지역 공란 / 해당 없음
+      const zoneClean = (p.useZone || "").replace(/\s+/g, "");
+      if (!zoneClean || zoneClean === "해당없음" || zoneClean === "없음" || zoneClean === "-") {
+        add(
+          "danger",
+          "1쪽 ③",
+          `용도지역이 '${p.useZone || "공란"}'으로 기재되어 있습니다`,
+          "임대차에서 건폐율·용적률 상한은 생략 가능하지만, '용도지역'(예: 제2종일반주거지역)은 토지이용계획 기준 기재 대상입니다."
+        );
+      }
+
+      // 6. 1쪽 ② 권리관계 체크박스 누락
+      const missingRights = [];
+      if (p.trustChecked === false) missingRights.push("신탁등기 여부");
+      if (p.jointMortgageChecked === false) missingRights.push("공동담보 여부");
+      if (p.renewalChecked === false) missingRights.push("계약갱신요구권 행사여부");
+      if (missingRights.length > 0) {
+        add(
+          "warning",
+          "1쪽 ②",
+          `권리관계 필수 체크박스 누락 (${missingRights.join(", ")})`,
+          "해당 사항이 없더라도 공란으로 두지 말고 반드시 [√] 해당 없음 등에 체크하세요."
+        );
+      }
+
+      // 7. 위반건축물 미체크 또는 위반
+      if (p.violationStatus === "미체크") {
+        add("danger", "1쪽 ①", "위반건축물 여부가 체크되지 않았습니다", "건축물대장 원본 확인 후 [√] 위반 또는 [√] 적법에 반드시 체크하세요.");
+      } else if (p.violationStatus === "위반") {
+        add("danger", "1쪽 ①", "위반건축물([√] 위반)으로 기재되어 있습니다", "위반내용·이행강제금·전세대출 및 보증보험 제한 여부를 계약서 특약에도 명확히 기재하세요.");
+      }
+
+      // 8. 2쪽 ④ 임대차 확인사항 (임대 거래일 때)
+      if (p.dealType === "임대") {
+        if (p.priorityRangeMan === 0 || p.priorityAmountMan === 0) {
+          add(
+            "danger",
+            "2쪽 ④",
+            "최우선변제금(소액임차인 범위·금액)이 '0 만원 이하'로 기재되어 있습니다",
+            "과태료 단골 지적 항목입니다. 선순위 근저당 설정일 기준(없으면 현재 기준) 주택임대차보호법상 소액임차인 범위와 최우선변제금액을 정확히 기재하세요."
+          );
+        }
+        const missingLeaseChecks = [];
+        if (p.confirmedDateChecked === false) missingLeaseChecks.push("확정일자 부여현황");
+        if (p.taxArrearsChecked === false) missingLeaseChecks.push("국세·지방세 체납정보");
+        if (p.residentRegChecked === false) missingLeaseChecks.push("전입세대 확인서");
+        if (missingLeaseChecks.length > 0) {
+          const extra =
+            p.residentRegChecked === false && /선순위|다가구|세입자/.test(`${p.bldgPurpose} ${p.actualRightsText}`)
+              ? " 특히 다가구주택·선순위 세입자 존재 시 전입세대 확인서 체크가 매우 중요합니다."
+              : "";
+          add(
+            "danger",
+            "2쪽 ④",
+            `임대차 확인사항 체크 누락 (${missingLeaseChecks.join(", ")})`,
+            `개정 확인·설명서 필수 확인 항목입니다.${extra}`
+          );
+        }
+        if (p.mgmtWayChecked === false || p.mgmtZeroWeird) {
+          add(
+            "warning",
+            "2쪽 ⑥",
+            "관리비 부과방식 미체크 또는 비목란에 '0' 표기가 있습니다",
+            "관리비가 별도 없거나 실비 정산인 경우에도 부과방식 및 비목란의 불필요한 '0' 표기를 정리해 두는 것이 안전합니다."
+          );
+        }
+      }
+
+      // 9. 3쪽 ⑩ 선순위 세입자 구술/진술거부 경고
+      if (/구술|진술\s*거부|미제출/.test(p.actualRightsText || "")) {
+        add(
+          "info",
+          "3쪽 ⑩",
+          "실제권리관계란에 '임대인 구술 / 상세진술 거부' 기재 확인",
+          "임대인 구술에 의존한 선순위 보증금 기재는 분쟁 소지가 큽니다. 임차인에게 전입세대열람·확정일자 부여현황 열람 권리를 안내하고 서명을 받아두세요."
+        );
+      }
+
+      // 10. 3쪽 ⑪ 개별난방 사용연한 누락
+      if (p.heatingIndividual && !p.heatingAgeText && !p.heatingAgeUnknown) {
+        add(
+          "warning",
+          "3쪽 ⑪",
+          "개별난방인데 '사용연한'과 '[√] 확인불가'가 모두 비어 있습니다",
+          "난방방식이 [√] 개별공급인 경우 보일러 사용연한을 적거나, 확인이 어려우면 반드시 [√] 확인불가에 체크하세요."
+        );
+      }
+
+      // 11. 3쪽 ⑪ 단독경보형감지기 & ⑭ 현장안내
+      if (p.smokeDetector === "미체크") {
+        add("warning", "3쪽 ⑪", "단독경보형감지기 여부가 체크되지 않았습니다", "아파트(5층 이상) 외 주택은 필수 기재 항목입니다.");
+      }
+      if (p.guideChecked === false) {
+        add("warning", "3쪽 ⑭", "현장안내자 항목이 체크되지 않았습니다", "개업공인중개사 / 소속공인중개사 / 중개보조원 중 해당 항목을 체크하세요.");
+      } else if (p.guideIsAssistant && !p.guideDisclosed) {
+        add("danger", "3쪽 ⑭", "중개보조원 현장안내 시 '신분고지 여부 [√] 예' 미체크", "공인중개사법 제18조의4 필수 고지 항목입니다.");
+      }
+
+      // 12. 4쪽 대표자 성명 공란
+      if (p.numPages >= 4 && !p.brokerRepName) {
+        add(
+          "warning",
+          "4쪽 하단",
+          "개업공인중개사 '성명(대표자)' 칸이 비어 있습니다",
+          "출력·날인 전 4쪽 하단 개업공인중개사 대표자 성명 기재 여부를 확인하세요."
+        );
+      }
+
+      // 13. 4쪽 중개보수 자동 검산
+      if (p.formulaCalc && p.feeAmount !== null) {
+        const feeDiff = Math.abs(p.formulaCalc.expectedFee - p.feeAmount);
+        const expectedTotal = p.feeAmount + (p.expenseAmount || 0) + (p.vatAmount || 0);
+        const totalDiff = p.totalFeeAmount !== null ? Math.abs(expectedTotal - p.totalFeeAmount) : 0;
+        if (feeDiff > 10 || totalDiff > 10) {
+          add(
+            "danger",
+            "4쪽 ⑮",
+            "중개보수 산출내역 계산 불일치 감지",
+            `산식(${p.formulaLine}) 기준 보수는 ${fmtNum(p.formulaCalc.expectedFee)}원, 합계(실비+부가세 포함)는 ${fmtNum(expectedTotal)}원이나, 표에는 보수 ${fmtNum(p.feeAmount)}원 / 계 ${fmtNum(p.totalFeeAmount)}원으로 기재되어 있습니다.`
+          );
+        } else {
+          add(
+            "safe",
+            "4쪽 ⑮",
+            "중개보수 산출내역 자동 검산 일치",
+            `산식(${p.formulaLine}) → 보수 ${fmtNum(p.feeAmount)}원${p.vatAmount ? ` + 부가세 ${fmtNum(p.vatAmount)}원` : ""} = 합계 ${fmtNum(p.totalFeeAmount)}원 정확히 일치합니다.`
+          );
+        }
+      }
+
+      return findings;
+    }
+
+    function normalizeAddrForCompare(str) {
+      return String(str || "")
+        .replace(/서울특별시/g, "서울")
+        .replace(/서울시/g, "서울")
+        .replace(/광역시|특별시|특별자치시|특별자치도/g, "")
+        .replace(/\s+/g, "")
+        .trim();
+    }
+
+    function buildPdfCrossCheckRows(p, d, u) {
+      const b = d.building || {};
+      const land = d.land || {};
+      const lu = d.landUse || {};
+      const lc = d.landChar || {};
+      const rows = [];
+
+      const pushRow = (label, pdfVal, govVal, status, note) =>
+        rows.push({ label, pdfVal: pdfVal || "-", govVal: govVal || "-", status, note });
+
+      // 1. 지목
+      if (land.jimok) {
+        const ok = p.jimok && p.jimok.replace(/\s+/g, "") === land.jimok.replace(/\s+/g, "");
+        pushRow("지목 (공부상)", p.jimok, land.jimok, ok ? "ok" : "err", ok ? "일치" : "불일치");
+      }
+
+      // 2. 토지면적
+      if (land.area) {
+        if (p.landAreaNum !== null) {
+          const diff = Math.round(Math.abs(p.landAreaNum - land.area) * 100) / 100;
+          if (diff <= 0.5) pushRow("토지면적", p.landAreaRaw, `${fmtNum(land.area)}㎡`, "ok", diff === 0 ? "일치" : `근사(차이 ${diff}㎡)`);
+          else pushRow("토지면적", p.landAreaRaw, `${fmtNum(land.area)}㎡`, "err", `차이 ${diff}㎡`);
+        } else {
+          pushRow("토지면적", p.landAreaRaw || "미기재", `${fmtNum(land.area)}㎡`, "warn", "PDF 미기재");
+        }
+      }
+
+      // 3. 전용면적 (집합건물)
+      if (d.isCollective && u?.exclusiveArea) {
+        if (p.exclAreaNum !== null) {
+          const diff = Math.round(Math.abs(p.exclAreaNum - u.exclusiveArea) * 100) / 100;
+          pushRow(
+            "전용면적",
+            p.exclAreaRaw,
+            `${fmtNum(u.exclusiveArea)}㎡`,
+            diff <= 0.5 ? "ok" : "err",
+            diff <= 0.5 ? "일치" : `차이 ${diff}㎡`
+          );
+        } else {
+          pushRow("전용면적", p.exclAreaRaw || "미기재", `${fmtNum(u.exclusiveArea)}㎡`, "warn", "확인 필요");
+        }
+      }
+
+      // 4. 준공년도 / 사용승인일
+      if (b.useAprDay) {
+        const pdfDigits = (p.builtDateNorm || "").replace(/[^0-9]/g, "");
+        const govDigits = (b.useAprDay || "").replace(/[^0-9]/g, "");
+        const exact = pdfDigits && govDigits && (pdfDigits === govDigits || (pdfDigits.length === 4 && govDigits.startsWith(pdfDigits)));
+        pushRow(
+          "준공년도(사용승인일)",
+          p.builtDateRaw ? `${p.builtDateRaw}${p.builtDateNorm && p.builtDateNorm !== p.builtDateRaw ? ` (${p.builtDateNorm})` : ""}` : "-",
+          b.useAprDay,
+          exact ? "ok" : "err",
+          exact ? "일치" : "불일치 확인"
+        );
+      }
+
+      // 5. 건축물대장상 용도
+      const govPurps = u?.mainPurps || b.mainPurpsCdNm || "";
+      if (govPurps) {
+        const pClean = (p.bldgPurpose || "").replace(/\s+/g, "");
+        const gClean = govPurps.replace(/\s+/g, "");
+        const ok = pClean && (pClean.includes(gClean) || gClean.includes(pClean));
+        pushRow("건축물대장상 용도", p.bldgPurpose, govPurps, ok ? "ok" : "err", ok ? "일치" : "불일치");
+      }
+
+      // 6. 주구조
+      const govStrct = u?.strctCdNm || b.strctCdNm || "";
+      if (govStrct) {
+        const pClean = (p.structure || "").replace(/\s+/g, "");
+        const gClean = govStrct.replace(/\s+/g, "");
+        const ok = pClean && (pClean.includes(gClean) || gClean.includes(pClean));
+        pushRow("주구조", p.structure, govStrct, ok ? "ok" : "warn", ok ? "일치" : "표기 확인");
+      }
+
+      // 7. 내진설계 적용여부
+      if (b.seismicLabel) {
+        const isPdfNa = /해당사항없음|미기재|^$|^-/.test((p.seismic || "").replace(/\s+/g, ""));
+        const isGovApplied = b.seismicStatus === "applied";
+        const isGovNotApplied = b.seismicStatus === "not_applied";
+        let status = "ok";
+        let note = "일치";
+        if (isGovApplied && !/적용/.test(p.seismic || "")) {
+          status = "err";
+          note = "대장상 '적용'";
+        } else if (isGovNotApplied && isPdfNa) {
+          status = "warn";
+          note = "대장상 '미적용' 권장";
+        } else if (isGovNotApplied && /적용/.test(p.seismic || "") && !/미적용/.test(p.seismic || "")) {
+          status = "err";
+          note = "대장상 '미적용'";
+        }
+        pushRow("내진설계 적용여부", p.seismic, `${b.seismicLabel}${b.seismicAbility ? ` (${b.seismicAbility})` : ""}`, status, note);
+      }
+
+      // 8. 위반건축물 여부
+      const isGovViol = b.violBldYn === "Y" || u?.violBldYn === "Y";
+      const govViolLabel = isGovViol ? "위반건축물 해당" : "적법 (위반 미감지)";
+      let violStatus = "ok";
+      let violNote = "일치";
+      if (isGovViol && p.violationStatus !== "위반") {
+        violStatus = "err";
+        violNote = "🚨 위반 누락!";
+      } else if (!isGovViol && p.violationStatus === "위반") {
+        violStatus = "warn";
+        violNote = "원본 대장 재확인";
+      } else if (p.violationStatus === "미체크") {
+        violStatus = "err";
+        violNote = "미체크";
+      }
+      pushRow("위반건축물 여부", p.violationStatus, govViolLabel, violStatus, violNote);
+
+      // 9. 용도지역
+      const govZone = lu.zones?.length ? lu.zones.map((x) => x.name).join(", ") : lc.prposArea1Nm || "";
+      if (govZone) {
+        const pClean = (p.useZone || "").replace(/\s+/g, "");
+        const gClean = govZone.replace(/\s+/g, "");
+        const ok = pClean && pClean !== "해당없음" && (pClean.includes(gClean) || gClean.includes(pClean));
+        pushRow("용도지역", p.useZone, govZone, ok ? "ok" : "err", ok ? "일치" : "기재 수정 필요");
+      }
+
+      // 10. 토지거래허가구역
+      const govPermit = lu.hasLandTradePermit ? "해당" : "해당없음";
+      let permitStatus = "ok";
+      let permitNote = "일치";
+      if (lu.hasLandTradePermit && p.landTradePermit !== "해당") {
+        permitStatus = "err";
+        permitNote = "🚨 허가구역 누락!";
+      } else if (!lu.hasLandTradePermit && p.landTradePermit === "해당") {
+        permitStatus = "warn";
+        permitNote = "표기 재확인";
+      }
+      pushRow("토지거래허가구역", p.landTradePermit, govPermit, permitStatus, permitNote);
+
+      // 11. 승강기 (3쪽)
+      const govElev = (b.rideUseElvtCnt || 0) > 0;
+      const elevOk = (govElev && p.elevatorStatus === "있음") || (!govElev && p.elevatorStatus === "없음");
+      pushRow(
+        "승강기 유무 (3쪽)",
+        p.elevatorStatus,
+        govElev ? `있음 (승용 ${b.rideUseElvtCnt}대)` : "없음 (0대)",
+        elevOk ? "ok" : "warn",
+        elevOk ? "일치" : "불일치 확인"
+      );
+
+      // 12. 주차장 (2쪽)
+      const govPark = (b.totalParking || 0) > 0;
+      const pdfParkHas = p.parkingType && p.parkingType !== "없음" && p.parkingType !== "미체크";
+      const parkOk = (govPark && pdfParkHas) || (!govPark && p.parkingType === "없음");
+      pushRow(
+        "주차장 (2쪽)",
+        p.parkingType,
+        govPark ? `총 ${b.totalParking}대` : "0대 (대장상 없음)",
+        parkOk ? "ok" : "warn",
+        parkOk ? "일치" : "현황 확인"
+      );
+
+      return rows;
+    }
+
+    function renderPdfReviewCard() {
+      const rep = state.pdfReport;
+      const card = $("pdfReviewCard");
+      if (!rep) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      const p = rep.parsed;
+      const findings = rep.findings;
+
+      $("pdfFileNameBadge").textContent = rep.fileName;
+      $("pdfMetaLine").textContent = `${rep.parsed.numPages}쪽 분석 완료 · 주택유형: ${p.housingTypes.join(", ") || "미체크"} · 거래형태: ${p.dealType || "미체크"} · 소재지: ${p.addr.baseAddr || "미인식"}${p.addr.unitHint ? " " + p.addr.unitHint : ""}`;
+
+      // 공공데이터 매칭 여부 판정
+      const d = state.data;
+      const u = state.selectedUnit;
+      let crossRows = [];
+      let isSameProperty = false;
+      if (d) {
+        const b = d.building || {};
+        const land = d.land || {};
+        const govJibun = b.platPlc || (land.ldCodeNm ? `${land.ldCodeNm} ${land.mnnmSlno}` : state.jibunAddress);
+        const normPdf = normalizeAddrForCompare(p.addr.baseAddr);
+        const normGov = normalizeAddrForCompare(govJibun);
+        isSameProperty = Boolean(normPdf && normGov && (normPdf.includes(normGov) || normGov.includes(normPdf)));
+        if (isSameProperty) {
+          crossRows = buildPdfCrossCheckRows(p, d, u);
+        }
+      }
+
+      // 요약 배지 (자체 검수 + 교차 대조 합산)
+      const dangerCnt =
+        findings.filter((f) => f.level === "danger").length +
+        crossRows.filter((r) => r.status === "err").length;
+      const warnCnt =
+        findings.filter((f) => f.level === "warning").length +
+        crossRows.filter((r) => r.status === "warn").length;
+      const okCnt =
+        findings.filter((f) => f.level === "safe").length +
+        crossRows.filter((r) => r.status === "ok").length;
+
+      card.classList.toggle("has-danger", dangerCnt > 0);
+      $("pdfSummaryBadges").innerHTML = [
+        dangerCnt > 0 ? `<span class="pill pill-danger">🚨 위험 ${dangerCnt}건</span>` : "",
+        warnCnt > 0 ? `<span class="pill pill-warning">⚠️ 주의 ${warnCnt}건</span>` : "",
+        `<span class="pill pill-safe">✓ 정상 ${okCnt}건</span>`,
+      ].join("");
+
+      // 주소 연결 / 교차 대조 안내 바
+      const addrBar = $("pdfAddrBar");
+      if (p.addr.baseAddr) {
+        addrBar.classList.remove("hidden", "mismatch", "matched");
+        if (rep.resolving) {
+          addrBar.innerHTML = `
+            <div style="font-size:13px; font-weight:700; color:#1e3a8a;">
+              🔄 PDF 주소(<strong>${esc(p.addr.baseAddr)}</strong>)로 건축물대장·토지대장 공공데이터를 자동 조회하여 대조하는 중입니다...
+            </div>
+          `;
+        } else if (isSameProperty) {
+          addrBar.classList.add("matched");
+          addrBar.innerHTML = `
+            <div style="font-size:13px; font-weight:700; color:#065f46;">
+              ✅ PDF 주소(<strong>${esc(p.addr.baseAddr)}</strong>)와 현재 조회된 공공데이터가 일치하여 아래에 자동 교차 대조되었습니다.
+            </div>
+          `;
+        } else if (d) {
+          addrBar.classList.add("mismatch");
+          addrBar.innerHTML = `
+            <div style="font-size:13px; font-weight:700; color:#92400e;">
+              ⚠️ 현재 조회된 물건과 PDF 주소(<strong>${esc(p.addr.baseAddr)}</strong>)가 다릅니다. 대장 교차 대조를 위해 PDF 주소를 조회해 주세요.
+            </div>
+            <button type="button" class="btn btn-primary" id="btnLookupPdfAddr" style="padding:7px 13px; font-size:12.5px;">🔍 PDF 주소로 공공데이터 대조하기</button>
+          `;
+        } else {
+          addrBar.innerHTML = `
+            <div style="font-size:13px; font-weight:700; color:#1e3a8a;">
+              📍 PDF에서 추출한 주소: <strong>${esc(p.addr.baseAddr)}</strong>${p.addr.unitHint ? ` (${esc(p.addr.unitHint)})` : ""}
+              <div style="font-size:11.5px; font-weight:500; color:var(--text-secondary);">공공데이터를 조회하면 건축물대장·토지대장 원본과 1:1 교차 대조표가 바로 생성됩니다.</div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnLookupPdfAddr" style="padding:8px 14px; font-size:13px;">🔍 이 주소로 공공데이터 대조하기</button>
+          `;
+        }
+        const lookupBtn = $("btnLookupPdfAddr");
+        if (lookupBtn) {
+          lookupBtn.addEventListener("click", () => openPostcodeModal(p.addr.baseAddr));
+        }
+      } else {
+        addrBar.classList.add("hidden");
+      }
+
+      // 1. 자체 검수 리스트
+      const order = { danger: 0, warning: 1, info: 2, safe: 3 };
+      const sortedFindings = [...findings].sort((a, b) => (order[a.level] ?? 9) - (order[b.level] ?? 9));
+      const badgeLabel = { danger: "위험", warning: "주의", info: "참고", safe: "통과" };
+      $("pdfAuditList").innerHTML = sortedFindings.length
+        ? sortedFindings
+            .map(
+              (f) => `
+              <div class="pdf-audit-item level-${f.level}">
+                <span class="pdf-audit-badge">${badgeLabel[f.level] || "확인"}</span>
+                <div>
+                  <div class="pdf-audit-title">${esc(f.title)}<span class="pdf-audit-page">${esc(f.page)}</span></div>
+                  <div class="pdf-audit-desc">${esc(f.desc)}</div>
+                </div>
+              </div>
+            `
+            )
+            .join("")
+        : `<div class="pdf-audit-item level-safe"><span class="pdf-audit-badge">통과</span><div><div class="pdf-audit-title">서식상 주요 누락·모순이 발견되지 않았습니다</div><div class="pdf-audit-desc">공공데이터 교차 대조 및 발급 원본 최종 확인으로 마무리하세요.</div></div></div>`;
+
+      // 2. 교차 대조표
+      const crossWrap = $("pdfCrossCheckWrap");
+      if (isSameProperty && crossRows.length > 0) {
+        crossWrap.classList.remove("hidden");
+        $("pdfCrossCheckBody").innerHTML = crossRows
+          .map(
+            (r) => `
+            <tr class="${r.status === "err" ? "row-danger" : r.status === "warn" ? "row-warn" : ""}">
+              <td><strong>${esc(r.label)}</strong></td>
+              <td>${esc(r.pdfVal)}</td>
+              <td>${esc(r.govVal)}</td>
+              <td style="text-align:center;"><span class="cmp-status ${r.status}">${esc(r.note)}</span></td>
+            </tr>
+          `
+          )
+          .join("");
+      } else {
+        crossWrap.classList.add("hidden");
+      }
+
+      // 3. 추출 상세 미리보기
+      const previewRows = [
+        ["소재지 (원문)", p.addr.raw || "-"],
+        ["주택유형 / 거래형태", `${p.housingTypes.join(", ") || "미체크"} / ${p.dealType || "미체크"}`],
+        ["토지면적 / 지목", `${p.landAreaRaw || "-"} / ${p.jimok || "-"}`],
+        ["전용면적 / 대지지분", `${p.exclAreaRaw || "-"} / ${p.landShareRaw || "-"}`],
+        ["준공년도 / 대장상 용도", `${p.builtDateRaw || "-"}${p.builtDateNorm && p.builtDateNorm !== p.builtDateRaw ? ` → ${p.builtDateNorm}` : ""} / ${p.bldgPurpose || "-"}`],
+        ["주구조 / 방향", `${p.structure || "-"} / ${p.direction || "-"}`],
+        ["내진설계 / 위반여부", `${p.seismic || "-"} / ${p.violationStatus}`],
+        ["용도지역 / 토지거래허가", `${p.useZone || "-"} / ${p.landTradePermit}`],
+        ["최우선변제금 (임대)", p.priorityRangeMan !== null ? `범위 ${fmtNum(p.priorityRangeMan)}만원 / 금액 ${fmtNum(p.priorityAmountMan)}만원` : "-"],
+        ["주차장 / 승강기 / 감지기", `${p.parkingType} / ${p.elevatorStatus} / ${p.smokeDetector}`],
+        ["중개보수 / 합계", p.feeAmount !== null ? `보수 ${fmtNum(p.feeAmount)}원 / 계 ${fmtNum(p.totalFeeAmount)}원${p.formulaLine ? ` (${p.formulaLine})` : ""}` : "-"],
+      ];
+      $("pdfExtractedPreview").innerHTML = `
+        <table>
+          <tbody>
+            ${previewRows.map(([k, v]) => `<tr><th style="width:175px;">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function handlePdfFile(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
+        showToast("PDF 파일(.pdf)만 업로드할 수 있습니다.");
+        return;
+      }
+      showToast("한방 PDF를 브라우저에서 로컬 분석 중입니다...");
+      try {
+        const extracted = await extractPdfPages(file);
+        if (extracted.totalChars < 40) {
+          showToast("텍스트가 없는 이미지(스캔) PDF입니다. 텍스트가 유지되는 PDF 저장으로 출력해 주세요.");
+          return;
+        }
+        const parsed = parseHanbangPdf(extracted);
+        const findings = runPdfSelfAudit(parsed);
+        state.pdfReport = {
+          fileName: file.name,
+          parsed,
+          findings,
+          resolving: false,
+        };
+        renderPdfReviewCard();
+        $("pdfReviewCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        const dCnt = findings.filter((f) => f.level === "danger").length;
+        const wCnt = findings.filter((f) => f.level === "warning").length;
+        showToast(`PDF 검수 완료 (위험 ${dCnt}건 · 주의 ${wCnt}건) — 공공데이터 자동 대조 시도 중...`);
+
+        // PDF에서 주소가 추출되었으면, 자동으로 PNU 변환 → 공공데이터 조회까지 원스톱 실행
+        if (parsed.addr.baseAddr) {
+          await tryAutoLookupPdfAddress(parsed);
+        }
+      } catch (err) {
+        showToast(`PDF 분석 오류: ${err.message || err}`);
+      }
+    }
+
+    async function tryAutoLookupPdfAddress(parsed) {
+      const baseAddr = parsed?.addr?.baseAddr;
+      if (!baseAddr) return;
+
+      // 이미 같은 주소의 공공데이터가 조회되어 있으면 생략
+      if (state.data) {
+        const b = state.data.building || {};
+        const land = state.data.land || {};
+        const govJibun = b.platPlc || (land.ldCodeNm ? `${land.ldCodeNm} ${land.mnnmSlno}` : state.jibunAddress);
+        const normPdf = normalizeAddrForCompare(baseAddr);
+        const normGov = normalizeAddrForCompare(govJibun);
+        if (normPdf && normGov && (normPdf.includes(normGov) || normGov.includes(normPdf))) {
+          return;
+        }
+      }
+
+      if (state.pdfReport) {
+        state.pdfReport.resolving = true;
+        renderPdfReviewCard();
+      }
+      try {
+        const qs = new URLSearchParams({ mode: "resolve", q: baseAddr });
+        const resp = await fetch(`${API_BASE}?${qs.toString()}`);
+        if (!resp.ok) return;
+        const json = await resp.json();
+        if (!json.ok || !json.resolved) return;
+
+        const r = json.resolved;
+        state.jibunAddress = r.jibunAddr || baseAddr;
+        state.roadAddress = r.roadAddr || "";
+        $("mBcode").value = `${r.sigunguCd}${r.bjdongCd}`;
+        $("mMountain").value = r.mountain || "N";
+        $("mBun").value = r.bun;
+        $("mJi").value = r.ji || "0";
+        $("mAddrLabel").value = state.jibunAddress;
+
+        await fetchPropertyData({
+          sigunguCd: r.sigunguCd,
+          bjdongCd: r.bjdongCd,
+          bun: r.bun,
+          ji: r.ji || "0",
+          mountain: r.mountain || "N",
+          displayAddr: state.jibunAddress,
+          roadAddr: state.roadAddress,
+        });
+      } catch {
+        // 자동 변환 실패 시 [이 주소로 공공데이터 대조하기] 수동 버튼이 그대로 유지됨
+      } finally {
+        if (state.pdfReport) {
+          state.pdfReport.resolving = false;
+          renderPdfReviewCard();
+        }
+      }
+    }
+
+    // PDF 버튼 & 드래그 앤 드롭 바인딩
+    const pdfInput = $("pdfFileInput");
+    $("btnOpenPdf").addEventListener("click", () => {
+      pdfInput.value = "";
+      pdfInput.click();
+    });
+    $("btnEmptyPdf").addEventListener("click", () => {
+      pdfInput.value = "";
+      pdfInput.click();
+    });
+    $("btnReuploadPdf").addEventListener("click", () => {
+      pdfInput.value = "";
+      pdfInput.click();
+    });
+    $("btnClosePdfReview").addEventListener("click", () => {
+      state.pdfReport = null;
+      $("pdfReviewCard").classList.add("hidden");
+    });
+    pdfInput.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (f) handlePdfFile(f);
+    });
+
+    const dropzone = $("pdfDropzone");
+    if (dropzone) {
+      dropzone.addEventListener("click", () => {
+        pdfInput.value = "";
+        pdfInput.click();
+      });
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          pdfInput.value = "";
+          pdfInput.click();
+        }
+      });
+      ["dragenter", "dragover"].forEach((ev) =>
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.add("dragover");
+        })
+      );
+      ["dragleave", "drop"].forEach((ev) =>
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("dragover");
+        })
+      );
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        const f = e.dataTransfer?.files?.[0];
+        if (f) handlePdfFile(f);
+      });
+    }
+
+    // 페이지 어디에나 PDF 드래그 앤 드롭 허용 (브라우저 기본 파일 열기 방지)
+    document.addEventListener("dragover", (e) => {
+      if (e.dataTransfer?.types?.includes("Files")) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener("drop", (e) => {
+      if (e.target.closest && e.target.closest("#pdfDropzone")) return;
+      const f = e.dataTransfer?.files?.[0];
+      if (f && (f.name.toLowerCase().endsWith(".pdf") || f.type === "application/pdf")) {
+        e.preventDefault();
+        handlePdfFile(f);
+      }
     });
   </script>
 </body>
