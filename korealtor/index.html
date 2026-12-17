@@ -306,6 +306,7 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
+      transition: opacity 0.18s ease, filter 0.18s ease, background 0.18s ease, border-color 0.18s ease;
     }
     .pdf-audit-item.level-danger {
       background: var(--danger-bg);
@@ -322,6 +323,53 @@
     .pdf-audit-item.level-info {
       background: var(--info-bg);
       border-color: var(--info-border);
+    }
+    .pdf-audit-item.is-dimmed {
+      opacity: 0.45;
+      filter: grayscale(0.75);
+      background: #f8fafc;
+      border-color: var(--border);
+    }
+    .pdf-audit-item.is-dimmed .pdf-audit-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .pdf-audit-item.is-dimmed .pdf-audit-badge {
+      background: #64748b;
+    }
+    .pdf-audit-check {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      accent-color: #059669;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pdf-audit-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .pdf-audit-done-tag {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #047857;
+      background: #d1fae5;
+      padding: 1px 6px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    tr.is-dimmed td {
+      opacity: 0.42;
+      filter: grayscale(0.75);
+      background: #f8fafc !important;
+      text-decoration: line-through;
+    }
+    tr.is-dimmed td.cmp-check-cell {
+      opacity: 0.85;
+      filter: none;
+      text-decoration: none;
     }
     .pdf-audit-badge {
       font-size: 11px;
@@ -1555,6 +1603,7 @@
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <div id="pdfSummaryBadges" class="radar-summary-badges"></div>
+          <button type="button" class="btn btn-outline hidden" id="btnResetPdfChecks" style="padding:6px 10px; font-size:12px;">↺ 체크 초기화</button>
           <button type="button" class="btn btn-outline" id="btnReuploadPdf" style="padding:6px 11px; font-size:12px;">📄 다른 PDF 올리기</button>
           <button type="button" class="btn btn-outline" id="btnClosePdfReview" style="padding:6px 10px; font-size:12px;">닫기 ✕</button>
         </div>
@@ -1571,7 +1620,8 @@
             <table>
               <thead>
                 <tr>
-                  <th style="width:155px;">항목</th>
+                  <th style="width:42px; text-align:center;">완료</th>
+                  <th style="width:150px;">항목</th>
                   <th>한방 PDF 기재값</th>
                   <th>공공데이터 원본 (대장)</th>
                   <th style="width:110px; text-align:center;">판정</th>
@@ -4514,23 +4564,37 @@
         }
       }
 
-      // 요약 배지 (자체 검수 + 교차 대조 합산)
-      const dangerCnt =
-        findings.filter((f) => f.level === "danger").length +
-        crossRows.filter((r) => r.status === "err").length;
-      const warnCnt =
-        findings.filter((f) => f.level === "warning").length +
-        crossRows.filter((r) => r.status === "warn").length;
-      const okCnt =
-        findings.filter((f) => f.level === "safe").length +
-        crossRows.filter((r) => r.status === "ok").length;
+      if (!rep.resolvedKeys) rep.resolvedKeys = new Set();
+      const resolvedKeys = rep.resolvedKeys;
 
-      card.classList.toggle("has-danger", dangerCnt > 0);
+      // 1. 자체 검수 리스트 정렬
+      const order = { danger: 0, warning: 1, info: 2, safe: 3 };
+      const sortedFindings = [...findings].sort((a, b) => (order[a.level] ?? 9) - (order[b.level] ?? 9));
+
+      // 요약 배지 (미완료 위험·주의 + 확인완료 합산)
+      const dangerLeft =
+        sortedFindings.filter((f) => f.level === "danger" && !resolvedKeys.has(`audit:${f.page}:${f.title}`)).length +
+        crossRows.filter((r) => r.status === "err" && !resolvedKeys.has(`cross:${r.label}`)).length;
+      const warnLeft =
+        sortedFindings.filter((f) => f.level === "warning" && !resolvedKeys.has(`audit:${f.page}:${f.title}`)).length +
+        crossRows.filter((r) => r.status === "warn" && !resolvedKeys.has(`cross:${r.label}`)).length;
+      const okCnt =
+        sortedFindings.filter((f) => f.level === "safe").length +
+        crossRows.filter((r) => r.status === "ok").length;
+      const checkedCnt = resolvedKeys.size;
+
+      card.classList.toggle("has-danger", dangerLeft > 0);
       $("pdfSummaryBadges").innerHTML = [
-        dangerCnt > 0 ? `<span class="pill pill-danger">🚨 위험 ${dangerCnt}건</span>` : "",
-        warnCnt > 0 ? `<span class="pill pill-warning">⚠️ 주의 ${warnCnt}건</span>` : "",
-        `<span class="pill pill-safe">✓ 정상 ${okCnt}건</span>`,
+        dangerLeft > 0 ? `<span class="pill pill-danger">🚨 위험 ${dangerLeft}건</span>` : "",
+        warnLeft > 0 ? `<span class="pill pill-warning">⚠️ 주의 ${warnLeft}건</span>` : "",
+        checkedCnt > 0 ? `<span class="pill pill-info">✓ 확인완료 ${checkedCnt}건</span>` : "",
+        dangerLeft === 0 && warnLeft === 0 && checkedCnt > 0
+          ? `<span class="pill pill-safe">🎉 모든 지적사항 확인 완료</span>`
+          : `<span class="pill pill-safe">✓ 정상 ${okCnt}건</span>`,
       ].join("");
+
+      const resetBtn = $("btnResetPdfChecks");
+      if (resetBtn) resetBtn.classList.toggle("hidden", checkedCnt === 0);
 
       // 주소 연결 / 교차 대조 안내 바
       const addrBar = $("pdfAddrBar");
@@ -4575,40 +4639,56 @@
       }
 
       // 1. 자체 검수 리스트
-      const order = { danger: 0, warning: 1, info: 2, safe: 3 };
-      const sortedFindings = [...findings].sort((a, b) => (order[a.level] ?? 9) - (order[b.level] ?? 9));
       const badgeLabel = { danger: "위험", warning: "주의", info: "참고", safe: "통과" };
       $("pdfAuditList").innerHTML = sortedFindings.length
         ? sortedFindings
-            .map(
-              (f) => `
-              <div class="pdf-audit-item level-${f.level}">
-                <span class="pdf-audit-badge">${badgeLabel[f.level] || "확인"}</span>
-                <div>
-                  <div class="pdf-audit-title">${esc(f.title)}<span class="pdf-audit-page">${esc(f.page)}</span></div>
+            .map((f) => {
+              const key = `audit:${f.page}:${f.title}`;
+              const isActionable = f.level !== "safe";
+              const isDone = isActionable && resolvedKeys.has(key);
+              return `
+              <div class="pdf-audit-item level-${f.level} ${isDone ? "is-dimmed" : ""}">
+                ${
+                  isActionable
+                    ? `<input type="checkbox" class="pdf-audit-check" data-pdf-check="${esc(key)}" ${isDone ? "checked" : ""} aria-label="수정·확인 완료 체크" title="수정 또는 확인 완료 시 체크" />`
+                    : ""
+                }
+                <span class="pdf-audit-badge">${isDone ? "완료" : badgeLabel[f.level] || "확인"}</span>
+                <div class="pdf-audit-body">
+                  <div class="pdf-audit-title">${esc(f.title)}<span class="pdf-audit-page">${esc(f.page)}</span>${isDone ? '<span class="pdf-audit-done-tag">✓ 확인됨</span>' : ""}</div>
                   <div class="pdf-audit-desc">${esc(f.desc)}</div>
                 </div>
               </div>
-            `
-            )
+            `;
+            })
             .join("")
-        : `<div class="pdf-audit-item level-safe"><span class="pdf-audit-badge">통과</span><div><div class="pdf-audit-title">서식상 주요 누락·모순이 발견되지 않았습니다</div><div class="pdf-audit-desc">공공데이터 교차 대조 및 발급 원본 최종 확인으로 마무리하세요.</div></div></div>`;
+        : `<div class="pdf-audit-item level-safe"><span class="pdf-audit-badge">통과</span><div class="pdf-audit-body"><div class="pdf-audit-title">서식상 주요 누락·모순이 발견되지 않았습니다</div><div class="pdf-audit-desc">공공데이터 교차 대조 및 발급 원본 최종 확인으로 마무리하세요.</div></div></div>`;
 
       // 2. 교차 대조표
       const crossWrap = $("pdfCrossCheckWrap");
       if (isSameProperty && crossRows.length > 0) {
         crossWrap.classList.remove("hidden");
         $("pdfCrossCheckBody").innerHTML = crossRows
-          .map(
-            (r) => `
-            <tr class="${r.status === "err" ? "row-danger" : r.status === "warn" ? "row-warn" : ""}">
+          .map((r) => {
+            const key = `cross:${r.label}`;
+            const isActionable = r.status === "err" || r.status === "warn";
+            const isDone = isActionable && resolvedKeys.has(key);
+            return `
+            <tr class="${r.status === "err" ? "row-danger" : r.status === "warn" ? "row-warn" : ""} ${isDone ? "is-dimmed" : ""}">
+              <td class="cmp-check-cell" style="text-align:center;">
+                ${
+                  isActionable
+                    ? `<input type="checkbox" class="pdf-audit-check" data-pdf-check="${esc(key)}" ${isDone ? "checked" : ""} aria-label="${esc(r.label)} 확인 완료" title="수정 또는 확인 완료 시 체크" />`
+                    : `<span style="color:#10b981; font-weight:800;">✓</span>`
+                }
+              </td>
               <td><strong>${esc(r.label)}</strong></td>
               <td>${esc(r.pdfVal)}</td>
               <td>${esc(r.govVal)}</td>
-              <td style="text-align:center;"><span class="cmp-status ${r.status}">${esc(r.note)}</span></td>
+              <td style="text-align:center;"><span class="cmp-status ${isDone ? "ok" : r.status}">${isDone ? "✓ 확인완료" : esc(r.note)}</span></td>
             </tr>
-          `
-          )
+          `;
+          })
           .join("");
       } else {
         crossWrap.classList.add("hidden");
@@ -4657,6 +4737,7 @@
           parsed,
           findings,
           resolving: false,
+          resolvedKeys: new Set(),
         };
         renderPdfReviewCard();
         $("pdfReviewCard").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -4745,6 +4826,21 @@
     $("btnClosePdfReview").addEventListener("click", () => {
       state.pdfReport = null;
       $("pdfReviewCard").classList.add("hidden");
+    });
+    $("btnResetPdfChecks").addEventListener("click", () => {
+      if (!state.pdfReport) return;
+      state.pdfReport.resolvedKeys = new Set();
+      renderPdfReviewCard();
+      showToast("PDF 검수 체크 표시를 초기화했습니다");
+    });
+    $("pdfReviewCard").addEventListener("change", (e) => {
+      const cb = e.target.closest('input[type="checkbox"][data-pdf-check]');
+      if (!cb || !state.pdfReport) return;
+      if (!state.pdfReport.resolvedKeys) state.pdfReport.resolvedKeys = new Set();
+      const key = cb.getAttribute("data-pdf-check");
+      if (cb.checked) state.pdfReport.resolvedKeys.add(key);
+      else state.pdfReport.resolvedKeys.delete(key);
+      renderPdfReviewCard();
     });
     pdfInput.addEventListener("change", (e) => {
       const f = e.target.files?.[0];
