@@ -2117,7 +2117,7 @@
     // ──────────────────────────────────────────────────────────────
     // 다음(카카오) 우편번호 위젯
     // ──────────────────────────────────────────────────────────────
-    function openPostcodeModal(initialQuery = "") {
+    function openPostcodeModal(initialQuery = "", { keepPdf = false } = {}) {
       const modal = $("postcodeModal");
       const container = $("postcodeContainer");
       const PostcodeCtor = (window.kakao && window.kakao.Postcode) || (window.daum && window.daum.Postcode);
@@ -2160,15 +2160,18 @@
           $("mJi").value = parsed.ji;
           $("mAddrLabel").value = jibun;
 
-          fetchPropertyData({
-            sigunguCd,
-            bjdongCd,
-            bun: parsed.bun,
-            ji: parsed.ji,
-            mountain: parsed.mountain ? "Y" : "N",
-            displayAddr: jibun,
-            roadAddr: road,
-          });
+          fetchPropertyData(
+            {
+              sigunguCd,
+              bjdongCd,
+              bun: parsed.bun,
+              ji: parsed.ji,
+              mountain: parsed.mountain ? "Y" : "N",
+              displayAddr: jibun,
+              roadAddr: road,
+            },
+            { keepPdf }
+          );
         },
         width: "100%",
         height: "100%",
@@ -2207,8 +2210,20 @@
       $("resultRoot").classList.toggle("hidden", view !== "result");
     }
 
-    async function fetchPropertyData(params) {
+    async function fetchPropertyData(params, { keepPdf = false } = {}) {
       state.lastQuery = params;
+
+      // 다른 주소를 새로 검색한 경우 이전 PDF 검수 카드를 자동으로 닫아 새 조회 결과가 바로 보이게 함
+      if (!keepPdf && state.pdfReport) {
+        const pdfBase = normalizeAddrForCompare(state.pdfReport.parsed?.addr?.baseAddr || "");
+        const newAddr = normalizeAddrForCompare(params.displayAddr || "");
+        const isSame = Boolean(pdfBase && newAddr && (pdfBase.includes(newAddr) || newAddr.includes(pdfBase)));
+        if (!isSame) {
+          state.pdfReport = null;
+          renderPdfReviewCard();
+        }
+      }
+
       const addrText = $("addressText");
       addrText.textContent = params.displayAddr || `${params.sigunguCd}${params.bjdongCd} ${params.bun}-${params.ji}`;
       addrText.classList.remove("address-placeholder");
@@ -4632,7 +4647,7 @@
         }
         const lookupBtn = $("btnLookupPdfAddr");
         if (lookupBtn) {
-          lookupBtn.addEventListener("click", () => openPostcodeModal(p.addr.baseAddr));
+          lookupBtn.addEventListener("click", () => openPostcodeModal(p.addr.baseAddr, { keepPdf: true }));
         }
       } else {
         addrBar.classList.add("hidden");
@@ -4790,15 +4805,18 @@
         $("mJi").value = r.ji || "0";
         $("mAddrLabel").value = state.jibunAddress;
 
-        await fetchPropertyData({
-          sigunguCd: r.sigunguCd,
-          bjdongCd: r.bjdongCd,
-          bun: r.bun,
-          ji: r.ji || "0",
-          mountain: r.mountain || "N",
-          displayAddr: state.jibunAddress,
-          roadAddr: state.roadAddress,
-        });
+        await fetchPropertyData(
+          {
+            sigunguCd: r.sigunguCd,
+            bjdongCd: r.bjdongCd,
+            bun: r.bun,
+            ji: r.ji || "0",
+            mountain: r.mountain || "N",
+            displayAddr: state.jibunAddress,
+            roadAddr: state.roadAddress,
+          },
+          { keepPdf: true }
+        );
       } catch {
         // 자동 변환 실패 시 [이 주소로 공공데이터 대조하기] 수동 버튼이 그대로 유지됨
       } finally {
