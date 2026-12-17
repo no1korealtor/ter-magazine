@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Korealtor — 주거용 중개대상물 확인·설명서(Ⅰ) 자동 취합 | reuni.kr</title>
+  <meta name="description" content="주소만 입력하면 건축물대장·토지대장·토지이용계획·대지지분·공시가격을 자동 취합하고 과태료 위험요소를 사전 경고하는 개업공인중개사 전용 도구" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --navy: #0f172a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --safe: #047857;
+      --safe-bg: #ecfdf5;
+      --safe-border: #a7f3d0;
+      --info: #0369a1;
+      --info-bg: #f0f9ff;
+      --info-border: #bae6fd;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 72px;
+    }
+
+    /* ── Header ── */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%);
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 26px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.25);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #dbeafe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .header-meta {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: right;
+    }
+
+    /* ── Search Box ── */
+    .search-panel {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .search-main {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .address-display {
+      flex: 1;
+      min-width: 240px;
+      background: #ffffff;
+      color: var(--text);
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .address-display:hover {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .address-placeholder {
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+      padding: 12px 20px;
+      font-size: 15px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .search-helpers {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 11px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    .sample-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .chip-btn:hover { background: rgba(59, 130, 246, 0.4); border-color: #93c5fd; }
+
+    /* Manual Jibun Drawer */
+    .manual-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.2);
+      display: none;
+    }
+    .manual-box.open { display: block; }
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+    .manual-field label {
+      display: block;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .manual-field input, .manual-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.6);
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    /* ── Main Container ── */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* ── Empty / Loading / Error States ── */
+    .state-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 44px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .state-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+    .state-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .state-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 0 auto 20px;
+    }
+    .feature-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .feature-pill {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Sticky Action Bar ── */
+    .action-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .action-bar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .action-bar-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .type-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+    .action-bar-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .action-bar-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-copy-all {
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 16px;
+      font-size: 13.5px;
+    }
+    .btn-copy-all:hover { background: #1e293b; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 8px 13px;
+      font-size: 13px;
+    }
+    .btn-outline:hover { background: var(--surface-subtle); border-color: #94a3b8; }
+
+    /* ── Unit Selector Bar (Collective Building) ── */
+    .unit-selector-card {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .unit-selector-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .unit-selector-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .unit-select {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      border: 1.5px solid #60a5fa;
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-width: 140px;
+      cursor: pointer;
+    }
+    .unit-select:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    .unit-quick-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e40af;
+    }
+    .unit-stat-pill {
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+    }
+
+    /* ── Risk Radar Panel ── */
+    .radar-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .radar-card.has-danger { border-color: #f87171; background: linear-gradient(180deg, #fff5f5 0%, #ffffff 70px); }
+    .radar-card.has-warning { border-color: #fbbf24; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 70px); }
+    .radar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .radar-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .radar-summary-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .pill-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+    .pill-safe { background: var(--safe-bg); color: var(--safe); border-color: var(--safe-border); }
+    .pill-info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+
+    .radar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .radar-item {
+      border-radius: 10px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .radar-item.level-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+    .radar-item.level-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+    .radar-item.level-safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+    }
+    .radar-item.level-info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+    }
+    .radar-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .radar-item-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .level-danger .radar-item-badge { background: #dc2626; color: #fff; }
+    .level-warning .radar-item-badge { background: #d97706; color: #fff; }
+    .level-safe .radar-item-badge { background: #059669; color: #fff; }
+    .level-info .radar-item-badge { background: #0284c7; color: #fff; }
+    .radar-item-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .radar-item-desc {
+      font-size: 12.2px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .radar-item-guide {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.12);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* ── Section Cards (확인·설명서 순서) ── */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .section-head {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-num {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .section-body {
+      padding: 16px 18px;
+    }
+
+    .subhead {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .subhead:first-child { margin-top: 0; }
+
+    /* Field Grid */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 10px;
+    }
+    .field-grid-wide {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 10px;
+    }
+    .field-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      transition: border-color 0.15s;
+    }
+    .field-box:hover { border-color: #93c5fd; }
+    .field-box.highlight-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .field-box.highlight-warning {
+      border-color: var(--warning-border);
+      background: var(--warning-bg);
+    }
+    .field-box.highlight-primary {
+      border-color: #bfdbfe;
+      background: #f8fbff;
+    }
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .field-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: keep-all;
+    }
+    .field-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .copy-mini {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .copy-mini:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+    .copy-mini.copied {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe);
+    }
+
+    .btn-sec-copy {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--navy);
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+    .btn-sec-copy:hover {
+      background: var(--primary-soft);
+      border-color: #60a5fa;
+      color: var(--primary);
+    }
+
+    /* Tags for Land Use */
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .use-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .use-tag .cnflc {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .use-tag.is-permit {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .use-tag.is-permit .cnflc {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    /* Tables (층별개요 / 면적세부) */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.row-warn td { background: #fffbeb; }
+
+    /* Checklist */
+    .checklist-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .progress-bar {
+      width: 100px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #10b981;
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .check-item:hover { background: var(--surface-subtle); }
+    .check-item.checked {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #059669;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .check-item.checked .check-item-title {
+      color: #065f46;
+    }
+    .check-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .memo-area {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 13.5px;
+      resize: vertical;
+      min-height: 70px;
+    }
+    .memo-area:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Footer Disclaimer & Dates */
+    .disclaimer-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .date-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0 12px;
+    }
+    .date-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .date-pill strong { color: var(--navy); }
+    .disclaimer-warn {
+      background: #fff;
+      border-left: 3.5px solid #475569;
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      line-height: 1.6;
+    }
+
+    /* Details Accordion */
+    details.accordion {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+    }
+    details.accordion summary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal for Daum Postcode (embedded clean layer) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+    #postcodeContainer {
+      width: 100%;
+      height: 460px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 16px 14px 20px; }
+      .container { padding: 14px; }
+      .action-bar { position: static; }
+      .field-grid { grid-template-columns: 1fr; }
+      .radar-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; padding-bottom: 0; }
+      .topbar, .action-bar, .copy-mini, .btn-sec-copy, .modal-backdrop, .toast, .unit-selector-card select { display: none !important; }
+      .section-card, .radar-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Header & Search -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-logo">K</div>
+          <div>
+            <div class="brand-title">
+              Korealtor
+              <span class="brand-pill">확인·설명서(Ⅰ) 주거용 MVP</span>
+            </div>
+            <div class="brand-sub">주소 입력만으로 공공데이터 11종 자동 취합 · 과태료 예방 경고 · 원클릭 복붙</div>
+          </div>
+        </div>
+        <div class="header-meta">
+          reuni.kr/korealtor<br />
+          국토교통부 건축물대장 · V-World 실시간 연동
+        </div>
+      </div>
+
+      <div class="search-panel">
+        <div class="search-main">
+          <div id="addressDisplay" class="address-display" role="button" tabindex="0" aria-label="주소 검색 열기">
+            <span id="addressText" class="address-placeholder">클릭하여 도로명 또는 지번 주소를 검색하세요 (예: 서울 마포구 성산동 200-104)</span>
+            <span style="font-size:12px; color:#64748b; font-weight:700;">🔍 검색</span>
+          </div>
+          <button id="btnOpenSearch" class="btn btn-primary" type="button">주소 검색</button>
+          <button id="btnToggleManual" class="btn btn-ghost-dark" type="button">직접 입력</button>
+        </div>
+
+        <div class="search-helpers">
+          <div class="sample-chips">
+            <span style="opacity:0.85;">빠른 테스트:</span>
+            <button type="button" class="chip-btn" id="btnSampleSeongsan">
+              서울 마포구 성산동 200-104 (대웅빌라)
+            </button>
+          </div>
+          <span id="pnuBadge" style="font-family:monospace; opacity:0.8;"></span>
+        </div>
+
+        <!-- 법정동코드/지번 직접 입력 (보조) -->
+        <div id="manualBox" class="manual-box">
+          <div class="manual-grid">
+            <div class="manual-field">
+              <label for="mBcode">법정동코드 (10자리)</label>
+              <input id="mBcode" type="text" placeholder="1144012500" maxlength="10" value="1144012500" />
+            </div>
+            <div class="manual-field">
+              <label for="mMountain">대지구분</label>
+              <select id="mMountain">
+                <option value="N">일반 대지</option>
+                <option value="Y">산 (임야)</option>
+              </select>
+            </div>
+            <div class="manual-field">
+              <label for="mBun">본번</label>
+              <input id="mBun" type="text" placeholder="200" value="200" />
+            </div>
+            <div class="manual-field">
+              <label for="mJi">부번 (없으면 0)</label>
+              <input id="mJi" type="text" placeholder="104" value="104" />
+            </div>
+            <div class="manual-field">
+              <label for="mAddrLabel">표시 주소명 (선택)</label>
+              <input id="mAddrLabel" type="text" placeholder="서울 마포구 성산동 200-104" value="서울특별시 마포구 성산동 200-104" />
+            </div>
+            <div class="manual-field">
+              <button id="btnManualSearch" class="btn btn-primary" style="width:100%; padding:9px 12px; font-size:13.5px;" type="button">조회 실행</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Initial Empty State -->
+    <section id="emptyState" class="state-card">
+      <div class="state-icon">🏠</div>
+      <div class="state-title">주소를 검색하면 확인·설명서(Ⅰ) 필수 항목을 1초 만에 취합합니다</div>
+      <p class="state-desc">
+        건축물대장(표제부·총괄표제부·전유부·전유공용면적·층별개요)과 V-World(토지대장·토지이용계획·토지특성·대지권등록부·개별공시지가·주택공시가격)를 병렬 조회하여 과태료 사각지대를 자동 진단합니다.
+      </p>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btnEmptySearch">🔍 주소 검색 시작하기</button>
+        <button type="button" class="btn btn-outline" id="btnEmptySample">⚡ 성산동 200-104 샘플로 체험하기</button>
+      </div>
+      <div class="feature-pills">
+        <span class="feature-pill">🚨 위반건축물·근생빌라·토지거래허가구역 자동 경고</span>
+        <span class="feature-pill">📐 전용·공용·공급면적 + 대지지분 정밀 결합</span>
+        <span class="feature-pill">📋 항목별 &amp; 전체 원클릭 복사</span>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <section id="loadingState" class="state-card hidden">
+      <div class="spinner"></div>
+      <div class="state-title">공공데이터 실시간 취합 중...</div>
+      <p id="loadingMsg" class="state-desc">국토교통부 건축물대장 5종과 브이월드 6종을 병렬 조회하고 있습니다.</p>
+    </section>
+
+    <!-- Error State -->
+    <section id="errorState" class="state-card hidden">
+      <div class="state-icon">⚠️</div>
+      <div class="state-title" id="errorTitle">데이터 조회에 실패했습니다</div>
+      <p class="state-desc" id="errorDesc"></p>
+      <button type="button" class="btn btn-primary" id="btnRetry">다시 조회하기</button>
+    </section>
+
+    <!-- Result Content -->
+    <div id="resultRoot" class="hidden">
+      <!-- Sticky Summary & Global Copy Bar -->
+      <div class="action-bar">
+        <div class="action-bar-info">
+          <div class="action-bar-title">
+            <span id="barAddrTitle">-</span>
+            <span id="barTypeBadge" class="type-badge">-</span>
+          </div>
+          <div id="barAddrSub" class="action-bar-sub">-</div>
+        </div>
+        <div class="action-bar-btns">
+          <button type="button" class="btn btn-copy-all" id="btnCopyAll">📋 전체 요약 복사</button>
+          <button type="button" class="btn btn-outline" id="btnPrint">🖨️ 인쇄 / PDF</button>
+        </div>
+      </div>
+
+      <!-- Collective Building Dong / Ho Selector -->
+      <div id="unitSelectorCard" class="unit-selector-card hidden">
+        <div class="unit-selector-left">
+          <span class="unit-selector-label">🏢 집합건물 동·호수 선택</span>
+          <select id="selectDong" class="unit-select" aria-label="동 선택"></select>
+          <select id="selectHo" class="unit-select" aria-label="호수 선택"></select>
+          <span id="unitLoadingBadge" class="pill pill-info hidden">호실 상세 조회 중...</span>
+        </div>
+        <div id="unitQuickStats" class="unit-quick-stats"></div>
+      </div>
+
+      <!-- Top Risk Radar -->
+      <section id="radarCard" class="radar-card">
+        <div class="radar-header">
+          <div class="radar-title">
+            <span>🛡️</span>
+            <span>과태료 예방 경고 레이더</span>
+          </div>
+          <div id="radarSummaryBadges" class="radar-summary-badges"></div>
+        </div>
+        <div id="radarGrid" class="radar-grid"></div>
+      </section>
+
+      <!-- Section 1: 대상물건의 표시 -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="sec-num">①</span>
+            <span>대상물건의 표시 (토지 · 건축물)</span>
+          </div>
+          <button type="button" class="btn btn-sec-copy" id="btnCopySec1">📋 ① 항목 복사</button>
+        </div>
+        <div class="section-body">
+          <div class="subhead">토지 (토지대장 · 대지권등록부)</div>
+          <div id="sec1LandGrid" class="field-grid"></div>
+
+          <div class="subhead">건축물 (건축물대장 표제부 · 전유부)</div>
+          <div id="sec1BldgGrid" class="field-grid"></div>
+
+          <!-- 전유공용면적 세부 내역 (집합건물) -->
+          <details id="areaBreakdownWrap" class="accordion hidden">
+            <summary>📐 선택 호실 전유·공용면적 세부 산출 내역 보기</summary>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>구분</th>
+                    <th>주/부속</th>
+                    <th>층</th>
+                    <th>주용도</th>
+                    <th>세부용도</th>
+                    <th style="text-align:right;">면적 (㎡)</th>
+                  </tr>
+                </thead>
+                <tbody id="areaBreakdownBody"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <!-- 층별개요 (일반건축물은 기본 펼침, 집합건물은 아코디언) -->
+          <div id="generalFloorsWrap" class="hidden" style="margin-top:16px;">
+            <div class="subhead">층별개요 (일반건축물 — 층별 용도 및 면적)</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>층</th>
+                    <th>구조</th>
+                    <th>주용도</th>
+                    <th>세부용도</th>
+                    <th style="text-align:right;">면적 (㎡ / 평)</th>
+                    <th style="width:66px; text-align:center;">복사</th>
+                  </tr>
+                </thead>
+                <tbody id="generalFloorsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <details id="collectiveFloorsWrap" class="accordion hidden">
+            <summary>🏗️ 건물 전체 층별개요 참고 보기</summary>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>동</th>
+                    <th>층</th>
+                    <th>구조</th>
+                    <th>주용도</th>
+                    <th>세부용도</th>
+                    <th style="text-align:right;">면적 (㎡)</th>
+                  </tr>
+                </thead>
+                <tbody id="collectiveFloorsBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Section 2: 공법상 이용제한 및 거래규제 -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="sec-num">②</span>
+            <span>공법상 이용제한 및 거래규제에 관한 사항</span>
+          </div>
+          <button type="button" class="btn btn-sec-copy" id="btnCopySec2">📋 ② 항목 복사</button>
+        </div>
+        <div class="section-body">
+          <div id="sec2Grid" class="field-grid"></div>
+          <div id="sec2OtherWrap" style="margin-top:14px;">
+            <div class="field-label" style="margin-bottom:4px;">그 밖의 공법상 이용제한 · 지역 · 지구 · 구역 전체 (토지이용계획)</div>
+            <div id="sec2Tags" class="tag-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: 입지·주차·공시가격 참고 -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="sec-num">③</span>
+            <span>입지조건 · 주차 · 승강기 · 공시가격 참고</span>
+          </div>
+          <button type="button" class="btn btn-sec-copy" id="btnCopySec3">📋 ③ 항목 복사</button>
+        </div>
+        <div class="section-body">
+          <div id="sec3Grid" class="field-grid"></div>
+        </div>
+      </section>
+
+      <!-- Section 4: 현장확인 필수 누락방지 체크리스트 -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="sec-num">④</span>
+            <span>현장확인 필수 누락방지 체크리스트 (공공 API 미제공 항목)</span>
+          </div>
+          <div class="checklist-progress">
+            <span id="checkProgressText">0 / 7 확인 완료</span>
+            <div class="progress-bar"><div id="checkProgressFill" class="progress-fill"></div></div>
+          </div>
+        </div>
+        <div class="section-body">
+          <div id="checklistRoot" class="check-list"></div>
+          <textarea id="fieldMemo" class="memo-area" placeholder="현장확인 특이사항 메모 (예: 남향, 도배 양호, 누수 흔적 없음, 주차 선착순 1대 가능 등 — 전체 요약 복사 시 함께 포함됩니다)"></textarea>
+        </div>
+      </section>
+
+      <!-- Bottom Copy CTA -->
+      <div style="display:flex; justify-content:center; gap:10px; margin: 20px 0 22px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-copy-all" id="btnCopyAllBottom" style="padding:13px 26px; font-size:15px;">
+          📋 전체 확인·설명서 요약 복사하기
+        </button>
+      </div>
+
+      <!-- Data Dates & Legal Disclaimer -->
+      <footer class="disclaimer-card">
+        <div style="font-weight:800; color:var(--navy); font-size:13.5px;">
+          📅 공공데이터 기준일 및 원본 장부 대조 면책 안내
+        </div>
+        <div id="dataDatePills" class="date-pills"></div>
+        <div class="disclaimer-warn">
+          <strong>[유의사항 및 면책 안내]</strong> 본 서비스(reuni.kr/korealtor)는 국토교통부 건축물대장 허브 API 및 국토교통부 브이월드(V-World) 국가공간정보포털 API에서 실시간 조회한 공공데이터를 개업공인중개사의 확인·설명서 작성 보조 및 단순 실수 예방 목적으로 자동 취합하여 제공합니다. 공공 API 데이터는 실제 변동일로부터 시차가 발생할 수 있으며, 등기부상 권리관계·임대차·건축물대장 변동사항(최근 위반 등재 등)·지자체 조례상 건폐율/용적률 및 토지거래허가 세부 기준은 계약 체결 전 반드시 <strong>발급 원본(등기사항전부증명서, 건축물대장, 토지대장, 토지이용계획확인원)</strong>과 직접 대조하시기 바랍니다. 최종 기재 및 설명에 대한 법적 책임은 작성 주체에게 있습니다.
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Daum Postcode Modal -->
+  <div id="postcodeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="postcodeModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="postcodeModalTitle">도로명 / 지번 주소 검색</span>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="닫기">&times;</button>
+      </div>
+      <div id="postcodeContainer"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ──────────────────────────────────────────────────────────────
+    // API 엔드포인트 (로컬/Vercel은 상대경로, reuni.kr GitHub Pages는 서울 Vercel API 연동)
+    // ──────────────────────────────────────────────────────────────
+    const API_BASE =
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1" ||
+      location.hostname.endsWith(".vercel.app")
+        ? "/api/korealtor"
+        : "https://consult-diary-ea1a.vercel.app/api/korealtor";
+
+    // ──────────────────────────────────────────────────────────────
+    // 상태 관리
+    // ──────────────────────────────────────────────────────────────
+    const state = {
+      lastQuery: null,
+      addressLabel: "",
+      roadAddress: "",
+      jibunAddress: "",
+      data: null,
+      selectedDong: "",
+      selectedHo: "",
+      selectedUnit: null,
+      checklist: {},
+    };
+
+    const CHECKLIST_ITEMS = [
+      {
+        id: "registry",
+        title: "등기사항전부증명서(등기부등본) 갑구·을구 최신본 확인",
+        sub: "소유권 일치 여부, 근저당권·가압류·압류·경매개시결정·신탁원부·임차권등기명령 확인",
+      },
+      {
+        id: "actual_use",
+        title: "실제 이용용도 및 무단 증축·방쪼개기·발코니 확장 현장확인",
+        sub: "건축물대장상 용도(특히 근생빌라·옥탑·지층)와 실제 주거 사용 일치 여부 점검",
+      },
+      {
+        id: "senior_rights",
+        title: "임대차 선순위 권리관계 (전입세대확인서 · 확정일자 · 미납국세/지방세)",
+        sub: "다가구주택·전세 계약 시 선순위 보증금 총액 및 임대인 체납 여부 필수 확인",
+      },
+      {
+        id: "facilities",
+        title: "내·외부 시설물 상태 (수도·전기·가스·난방·배수·단독경보형감지기)",
+        sub: "보일러 연식/작동, 수압·배수, 화재감지기 설치 여부 확인·설명서 기재",
+      },
+      {
+        id: "wall_leak",
+        title: "벽면·바닥·도배·누수(결로·곰팡이)·일조·소음·진동 확인",
+        sub: "매도인/임대인 고지사항 확인 및 하자 존재 시 구체적 부위 명시",
+      },
+      {
+        id: "mgmt_fee",
+        title: "관리비 세부내역 (일반관리비·청소비·장기수선충당금) 및 주차 규칙",
+        sub: "주택임대차 표준계약서·확인설명서 관리비 정액/실비 구분 및 주차 대수·방식 확인",
+      },
+      {
+        id: "direction",
+        title: "중개대상물 방향 (거실 또는 안방 주실 기준) 확인",
+        sub: "기준 창호(예: 거실 창 기준 남동향)를 명확히 표기하여 표시·광고 위반 예방",
+      },
+    ];
+
+    const NON_RESIDENTIAL_KEYWORDS = [
+      "근린생활", "근생", "사무소", "업무시설", "오피스텔", "고시원",
+      "다중생활", "숙박", "창고", "판매", "소매", "음식점", "공장",
+      "제조", "학원", "의원", "병원", "노래", "PC방", "위락", "종교", "교육연구",
+    ];
+
+    // ──────────────────────────────────────────────────────────────
+    // 유틸리티
+    // ──────────────────────────────────────────────────────────────
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(n, decimals = null) {
+      if (n === null || n === undefined || n === "" || Number.isNaN(Number(n))) return "-";
+      const num = Number(n);
+      if (decimals !== null) {
+        return num.toLocaleString("ko-KR", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        });
+      }
+      return num.toLocaleString("ko-KR");
+    }
+
+    function fmtArea(m2, pyung = null) {
+      if (m2 === null || m2 === undefined || Number.isNaN(Number(m2))) return "-";
+      const m = Number(m2);
+      const p = pyung !== null && pyung !== undefined ? Number(pyung) : Math.round(m * 0.3025 * 100) / 100;
+      return `${fmtNum(m)}㎡ (${fmtNum(p)}평)`;
+    }
+
+    function fmtKrw(won) {
+      if (!won || Number.isNaN(Number(won))) return "-";
+      const n = Number(won);
+      const eok = Math.floor(n / 100000000);
+      const man = Math.round((n % 100000000) / 10000);
+      if (eok > 0 && man > 0) return `${fmtNum(eok)}억 ${fmtNum(man)}만원`;
+      if (eok > 0) return `${fmtNum(eok)}억원`;
+      if (man > 0) return `${fmtNum(man)}만원`;
+      return `${fmtNum(n)}원`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    async function copyText(text, triggerBtn = null, toastMsg = "클립보드에 복사되었습니다") {
+      if (!text) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showToast(toastMsg);
+        if (triggerBtn) {
+          const orig = triggerBtn.textContent;
+          triggerBtn.classList.add("copied");
+          triggerBtn.textContent = "복사됨 ✓";
+          setTimeout(() => {
+            triggerBtn.classList.remove("copied");
+            triggerBtn.textContent = orig;
+          }, 1300);
+        }
+      } catch (e) {
+        showToast("복사에 실패했습니다. 수동으로 선택해 복사해 주세요.");
+      }
+    }
+
+    function parseJibunFromAddress(jibunAddr) {
+      const s = String(jibunAddr || "").trim();
+      // 예: "서울 마포구 성산동 200-104", "서울 종로구 청운동 산 1-5"
+      const m = s.match(/(산)?\s*(\d+)(?:-(\d+))?\s*$/);
+      if (!m) return { mountain: false, bun: "", ji: "0" };
+      return {
+        mountain: Boolean(m[1]),
+        bun: m[2],
+        ji: m[3] || "0",
+      };
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // 다음(카카오) 우편번호 위젯
+    // ──────────────────────────────────────────────────────────────
+    function openPostcodeModal() {
+      const modal = $("postcodeModal");
+      const container = $("postcodeContainer");
+      const PostcodeCtor = (window.kakao && window.kakao.Postcode) || (window.daum && window.daum.Postcode);
+      if (!PostcodeCtor) {
+        showToast("우편번호 위젯을 불러오지 못했습니다. [직접 입력]을 이용해 주세요.");
+        $("manualBox").classList.add("open");
+        return;
+      }
+      modal.classList.add("open");
+      container.innerHTML = "";
+      new PostcodeCtor({
+        oncomplete: function (data) {
+          modal.classList.remove("open");
+          const bcode = String(data.bcode || "").trim();
+          const jibun = data.jibunAddress || data.autoJibunAddress || "";
+          const road = data.roadAddress || data.autoRoadAddress || "";
+          const parsed = parseJibunFromAddress(jibun);
+
+          if (bcode.length !== 10 || !parsed.bun) {
+            showToast("지번 또는 법정동코드를 인식하지 못했습니다. 직접 입력을 확인해 주세요.");
+            $("manualBox").classList.add("open");
+            if (bcode) $("mBcode").value = bcode;
+            return;
+          }
+
+          const sigunguCd = bcode.slice(0, 5);
+          const bjdongCd = bcode.slice(5, 10);
+          state.roadAddress = road;
+          state.jibunAddress = jibun;
+          state.addressLabel = jibun + (road ? ` (${road})` : "");
+
+          // 직접입력 폼도 동기화
+          $("mBcode").value = bcode;
+          $("mMountain").value = parsed.mountain ? "Y" : "N";
+          $("mBun").value = parsed.bun;
+          $("mJi").value = parsed.ji;
+          $("mAddrLabel").value = jibun;
+
+          fetchPropertyData({
+            sigunguCd,
+            bjdongCd,
+            bun: parsed.bun,
+            ji: parsed.ji,
+            mountain: parsed.mountain ? "Y" : "N",
+            displayAddr: jibun,
+            roadAddr: road,
+          });
+        },
+        width: "100%",
+        height: "100%",
+      }).embed(container);
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // API 조회
+    // ──────────────────────────────────────────────────────────────
+    function setViewState(view) {
+      $("emptyState").classList.toggle("hidden", view !== "empty");
+      $("loadingState").classList.toggle("hidden", view !== "loading");
+      $("errorState").classList.toggle("hidden", view !== "error");
+      $("resultRoot").classList.toggle("hidden", view !== "result");
+    }
+
+    async function fetchPropertyData(params) {
+      state.lastQuery = params;
+      const addrText = $("addressText");
+      addrText.textContent = params.displayAddr || `${params.sigunguCd}${params.bjdongCd} ${params.bun}-${params.ji}`;
+      addrText.classList.remove("address-placeholder");
+
+      const bun4 = String(params.bun).padStart(4, "0");
+      const ji4 = String(params.ji || "0").padStart(4, "0");
+      const pnu = `${params.sigunguCd}${params.bjdongCd}${params.mountain === "Y" ? "2" : "1"}${bun4}${ji4}`;
+      $("pnuBadge").textContent = `PNU ${pnu}`;
+
+      setViewState("loading");
+      $("loadingMsg").textContent = `[${params.displayAddr || pnu}] 건축물대장 5종과 브이월드 6종을 실시간 병렬 조회 중입니다...`;
+
+      try {
+        const qs = new URLSearchParams({
+          sigunguCd: params.sigunguCd,
+          bjdongCd: params.bjdongCd,
+          bun: params.bun,
+          ji: params.ji || "0",
+          mountain: params.mountain || "N",
+          pnu,
+        });
+        const resp = await fetch(`${API_BASE}?${qs.toString()}`);
+        const json = await resp.json();
+
+        if (!resp.ok || !json.ok) {
+          throw new Error(json.error || `서버 응답 오류 (${resp.status})`);
+        }
+        if (!json.building && !json.land) {
+          throw new Error("해당 지번의 건축물대장 및 토지대장 정보를 찾을 수 없습니다. 지번을 다시 확인해 주세요.");
+        }
+
+        state.data = json;
+        state.selectedUnit = json.selectedUnit || null;
+
+        // 동·호 초기 선택
+        if (json.isCollective && json.unitDirectory?.dongList?.length > 0) {
+          const firstDong = json.unitDirectory.dongList[0];
+          const firstUnit = json.unitDirectory.unitsByDong[firstDong]?.[0];
+          state.selectedDong = firstDong;
+          state.selectedHo = firstUnit ? firstUnit.hoNm : "";
+        } else {
+          state.selectedDong = "";
+          state.selectedHo = "";
+        }
+
+        // 체크리스트 초기화
+        state.checklist = {};
+        $("fieldMemo").value = "";
+
+        renderAll();
+        setViewState("result");
+      } catch (err) {
+        $("errorTitle").textContent = "공공데이터 조회 중 문제가 발생했습니다";
+        $("errorDesc").textContent = err.message || String(err);
+        setViewState("error");
+      }
+    }
+
+    async function handleUnitChange(dongKey, hoNm) {
+      const d = state.data;
+      if (!d || !d.unitDirectory) return;
+      state.selectedDong = dongKey;
+      state.selectedHo = hoNm;
+
+      const list = d.unitDirectory.unitsByDong[dongKey] || [];
+      const unitMeta = list.find((u) => u.hoNm === hoNm);
+      if (!unitMeta) return;
+
+      // 캐시된 상세가 있으면 0ms 즉시 반영
+      if (unitMeta.detail) {
+        state.selectedUnit = unitMeta.detail;
+        renderDynamicSections();
+        return;
+      }
+
+      // 대단지 등 미캐시 호실은 mode=unit API 호출
+      $("unitLoadingBadge").classList.remove("hidden");
+      try {
+        const q = d.query;
+        const qs = new URLSearchParams({
+          mode: "unit",
+          sigunguCd: q.sigunguCd,
+          bjdongCd: q.bjdongCd,
+          platGbCd: q.platGbCd || "0",
+          bun: q.bun,
+          ji: q.ji,
+          pnu: q.pnu,
+          dong: unitMeta.dongNm || "",
+          ho: unitMeta.hoNm,
+          isUnderground: unitMeta.isUnderground ? "Y" : "N",
+        });
+        const resp = await fetch(`${API_BASE}?${qs.toString()}`);
+        const json = await resp.json();
+        if (json.ok && json.selectedUnit) {
+          unitMeta.detail = json.selectedUnit;
+          state.selectedUnit = json.selectedUnit;
+          renderDynamicSections();
+        }
+      } catch (e) {
+        showToast("호실 상세 정보를 불러오지 못했습니다.");
+      } finally {
+        $("unitLoadingBadge").classList.add("hidden");
+      }
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // 클라이언트 동적 과태료 위험 판별 (동·호 변경 즉시 반영)
+    // ──────────────────────────────────────────────────────────────
+    function computeRiskRadar(d, u) {
+      const b = d.building;
+      const land = d.land;
+      const landUse = d.landUse;
+      const floors = d.floors || [];
+      const risks = [];
+
+      // 1. 위반건축물
+      const isViol = b?.violBldYn === "Y" || u?.violBldYn === "Y";
+      risks.push(
+        isViol
+          ? {
+              level: "danger",
+              badge: "위반건축물",
+              title: "위반건축물 등재 감지",
+              summary:
+                "건축물대장에 위반건축물 표기가 확인되었습니다. 계약 전 위반 내용·이행강제금·대출 제한 여부를 반드시 설명·기재하세요.",
+              guide: "① 위반건축물 여부 [위반] 체크 + 변동사항 위반내용 필수 기재",
+            }
+          : {
+              level: "safe",
+              badge: "위반 정상",
+              title: "위반건축물 미감지",
+              summary:
+                "공공 API 조회 기준 위반 표기가 없습니다. (단, 발급 원본 건축물대장 '변동사항'란 최종 대조 필수)",
+              guide: "원본 대장 최종 확인 후 [적법] 기재",
+            }
+      );
+
+      // 2. 용도 불일치 의심
+      const corpus = [
+        u?.mainPurps,
+        u?.etcPurps,
+        !d.isCollective ? b?.mainPurpsCdNm : "",
+        !d.isCollective ? b?.etcPurps : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const matchedNonRes = NON_RESIDENTIAL_KEYWORDS.filter((kw) => corpus.includes(kw));
+      const nonResFloors = !d.isCollective
+        ? floors.filter((f) =>
+            NON_RESIDENTIAL_KEYWORDS.some((kw) => `${f.mainPurps} ${f.etcPurps}`.includes(kw))
+          )
+        : [];
+
+      if (matchedNonRes.length > 0) {
+        risks.push({
+          level: "danger",
+          badge: "용도불일치 의심",
+          title: "주거용 용도 불일치(근생·비주거) 의심",
+          summary: `대장상 용도에 비주거 항목(${matchedNonRes.join(", ")})이 포함됨. 주거 사용 시 불법 용도변경·보증보험 불가·이행강제금 위험 필수 고지.`,
+          guide: "① 대장상 용도와 실제 이용용도 구분 기재 + 확인·설명서(Ⅱ) 여부 검토",
+        });
+      } else if (nonResFloors.length > 0) {
+        risks.push({
+          level: "warning",
+          badge: "근생층 혼재",
+          title: "건물 내 근린생활시설(비주거) 층 혼재",
+          summary: `${nonResFloors
+            .map((f) => `${f.flrNoNm}(${f.etcPurps || f.mainPurps})`)
+            .slice(0, 3)
+            .join(", ")}에 비주거 용도 존재. 거래 대상 층 확인 필요.`,
+          guide: "거래 층의 대장상 용도와 실제 주거 이용 일치 여부 확인",
+        });
+      } else {
+        risks.push({
+          level: "safe",
+          badge: "주거용도 정상",
+          title: "건축물대장상 주거용도 일치",
+          summary: `대장상 용도(${u?.mainPurps || b?.mainPurpsCdNm || "주택"})가 주거용 확인·설명서(Ⅰ) 대상과 일치합니다.`,
+          guide: "현장 방문 시 무단 방쪼개기·발코니 무단확장만 추가 확인",
+        });
+      }
+
+      // 3. 토지거래허가구역
+      if (landUse?.hasLandTradePermit) {
+        const cnflcStr = landUse.landTradePermit.map((x) => `${x.name}(${x.cnflc})`).join(", ");
+        risks.push({
+          level: "danger",
+          badge: "토지거래허가구역",
+          title: "토지거래허가구역 포함/저촉",
+          summary: `${cnflcStr} 해당. 매매 시 구청 사전 허가 및 실거주 의무(대지지분 기준 면적 여부 확인) 미안내 시 분쟁 위험 매우 높음.`,
+          guide: "② 토지거래허가구역 필수 표기 + 허가 조건·실거주 의무 특약 기재",
+        });
+      } else {
+        risks.push({
+          level: "safe",
+          badge: "허가구역 없음",
+          title: "토지거래허가구역 미해당",
+          summary: "토지이용계획 API 조회 기준 토지거래허가구역 지정 내역이 없습니다.",
+          guide: "최신 고시 변동만 토지이음(eum.go.kr)에서 최종 확인",
+        });
+      }
+
+      // 4. 내진설계
+      if (b?.seismicStatus === "not_applied") {
+        risks.push({
+          level: "warning",
+          badge: "내진 미적용",
+          title: "내진설계 미적용 건축물",
+          summary: `건축물대장 표제부상 내진설계 적용여부 '미적용(0)'${
+            b.aprYear ? ` (사용승인 ${b.aprYear}년)` : ""
+          }. 확인·설명서 필수 기재 항목입니다.`,
+          guide: "① 내진설계 적용여부 [미적용] 체크 (임의 공란 금지)",
+        });
+      } else if (b?.seismicStatus === "applied") {
+        risks.push({
+          level: "safe",
+          badge: "내진 적용",
+          title: "내진설계 적용 건축물",
+          summary: `건축물대장상 내진설계 '적용'${b.seismicAbility ? ` (내진능력: ${b.seismicAbility})` : ""}.`,
+          guide: `① 내진설계 적용여부 [적용]${b.seismicAbility ? `, 내진능력 '${b.seismicAbility}'` : ""} 기재`,
+        });
+      } else {
+        risks.push({
+          level: "warning",
+          badge: "내진 확인필요",
+          title: "내진설계 대장 미기재",
+          summary: "건축물대장 API에 내진설계 적용여부가 미기재 상태입니다. 원본 건축물대장을 확인하세요.",
+          guide: "원본 건축물대장 '내진설계 적용여부/내진능력' 확인 후 기재",
+        });
+      }
+
+      // 5. 토지대장 vs 건축물대장 면적 차이
+      if (land?.area && b?.platArea) {
+        const diff = Math.round(Math.abs(land.area - b.platArea) * 100) / 100;
+        if (diff >= 0.5) {
+          risks.push({
+            level: "warning",
+            badge: `면적차이 ${diff}㎡`,
+            title: `토지대장 vs 건축물대장 면적 차이 (${diff}㎡)`,
+            summary: `토지대장(${land.area}㎡)과 건축물대장 대지면적(${b.platArea}㎡)이 ${diff}㎡ 다릅니다. 도로후퇴(건축선)·분할 등이 원인일 수 있습니다.`,
+            guide: "① 토지 '면적'은 토지대장 기준 기재 + 대지면적 차이 설명 권장",
+          });
+        } else {
+          risks.push({
+            level: "safe",
+            badge: "면적 일치",
+            title: "토지·건축물 대지면적 일치",
+            summary: `토지대장(${land.area}㎡)과 건축물대장 대지면적(${b.platArea}㎡)이 일치합니다.`,
+            guide: "① 토지면적 정상 기재",
+          });
+        }
+      } else {
+        risks.push({
+          level: "info",
+          badge: "면적 확인필요",
+          title: "대지면적 교차대조 일부 누락",
+          summary: "토지대장 또는 건축물대장 대지면적 중 일부가 미기재(복수필지·총괄표제부 등)입니다.",
+          guide: "토지대장 발급본 기준 면적 확인 후 기재",
+        });
+      }
+
+      return risks;
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // 렌더링
+    // ──────────────────────────────────────────────────────────────
+    function makeFieldBox({ label, value, sub = "", copyVal = null, highlight = "" }) {
+      const actualCopy = copyVal !== null ? copyVal : value;
+      const canCopy = actualCopy && actualCopy !== "-";
+      return `
+        <div class="field-box ${highlight ? "highlight-" + highlight : ""}">
+          <div class="field-top">
+            <span class="field-label">${esc(label)}</span>
+            ${
+              canCopy
+                ? `<button type="button" class="copy-mini" data-copy="${esc(actualCopy)}">복사</button>`
+                : ""
+            }
+          </div>
+          <div class="field-val">${esc(value || "-")}</div>
+          ${sub ? `<div class="field-sub">${esc(sub)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const d = state.data;
+      if (!d) return;
+
+      // 동·호 드롭다운 구성 (집합건물)
+      const selectorCard = $("unitSelectorCard");
+      if (d.isCollective && d.unitDirectory?.dongList?.length > 0) {
+        selectorCard.classList.remove("hidden");
+        const dongSel = $("selectDong");
+        dongSel.innerHTML = d.unitDirectory.dongList
+          .map((dong) => `<option value="${esc(dong)}">${esc(dong)}</option>`)
+          .join("");
+        dongSel.value = state.selectedDong;
+        populateHoSelect(state.selectedDong, state.selectedHo);
+      } else {
+        selectorCard.classList.add("hidden");
+      }
+
+      renderChecklist();
+      renderDataDates();
+      renderDynamicSections();
+    }
+
+    function populateHoSelect(dongKey, targetHo = "") {
+      const d = state.data;
+      const units = d.unitDirectory?.unitsByDong?.[dongKey] || [];
+      const hoSel = $("selectHo");
+      hoSel.innerHTML = units
+        .map((u) => `<option value="${esc(u.hoNm)}">${esc(u.label)}</option>`)
+        .join("");
+      if (targetHo && units.some((u) => u.hoNm === targetHo)) {
+        hoSel.value = targetHo;
+      } else if (units.length > 0) {
+        hoSel.value = units[0].hoNm;
+        state.selectedHo = units[0].hoNm;
+      }
+    }
+
+    function renderDynamicSections() {
+      const d = state.data;
+      const b = d.building || {};
+      const land = d.land || {};
+      const lc = d.landChar || {};
+      const lu = d.landUse || {};
+      const lp = d.landPrice;
+      const u = state.selectedUnit;
+
+      // 상단 Sticky Bar
+      const jibunStr =
+        b.platPlc ||
+        (land.ldCodeNm ? `${land.ldCodeNm} ${land.mnnmSlno}` : "") ||
+        state.jibunAddress ||
+        state.lastQuery?.displayAddr ||
+        "";
+      const roadStr = b.newPlatPlc || state.roadAddress || "";
+      const unitTag = u ? ` · ${u.dongNm ? u.dongNm + " " : ""}${u.hoNm}${u.hoNm.endsWith("호") ? "" : "호"}` : "";
+      $("barAddrTitle").textContent = `${b.bldNm ? b.bldNm + " — " : ""}${jibunStr}${unitTag}`;
+      $("barTypeBadge").textContent = d.isCollective
+        ? `집합건물 (${b.mainPurpsCdNm || "공동주택"})`
+        : `일반건축물 (${b.mainPurpsCdNm || "단독/다가구"})`;
+      $("barAddrSub").textContent = `${roadStr ? "도로명: " + roadStr + "  |  " : ""}PNU: ${d.query.pnu}`;
+
+      // 집합건물 퀵 요약 배지
+      if (d.isCollective && u) {
+        const pills = [];
+        if (u.exclusiveArea) pills.push(`<span class="unit-stat-pill">전용 ${fmtArea(u.exclusiveArea, u.exclusivePyung)}</span>`);
+        if (u.supplyArea) pills.push(`<span class="unit-stat-pill">공급 ${fmtArea(u.supplyArea, u.supplyPyung)}</span>`);
+        if (u.landShare?.m2) pills.push(`<span class="unit-stat-pill">대지지분 ${fmtNum(u.landShare.m2)}㎡ (${fmtNum(u.landShare.pyung)}평)</span>`);
+        if (u.housingPrice?.price) pills.push(`<span class="unit-stat-pill">${u.housingPrice.stdrYear} 공시 ${fmtKrw(u.housingPrice.price)}</span>`);
+        $("unitQuickStats").innerHTML = pills.join("");
+      } else {
+        $("unitQuickStats").innerHTML = "";
+      }
+
+      // ── 과태료 예방 경고 레이더 ──
+      const risks = computeRiskRadar(d, u);
+      const dangerCnt = risks.filter((r) => r.level === "danger").length;
+      const warnCnt = risks.filter((r) => r.level === "warning").length;
+      const safeCnt = risks.filter((r) => r.level === "safe").length;
+
+      const radarCard = $("radarCard");
+      radarCard.classList.remove("has-danger", "has-warning");
+      if (dangerCnt > 0) radarCard.classList.add("has-danger");
+      else if (warnCnt > 0) radarCard.classList.add("has-warning");
+
+      $("radarSummaryBadges").innerHTML = [
+        dangerCnt > 0 ? `<span class="pill pill-danger">🚨 위험 ${dangerCnt}건</span>` : "",
+        warnCnt > 0 ? `<span class="pill pill-warning">⚠️ 주의 ${warnCnt}건</span>` : "",
+        `<span class="pill pill-safe">✓ 정상 ${safeCnt}건</span>`,
+      ].join("");
+
+      $("radarGrid").innerHTML = risks
+        .map(
+          (r) => `
+          <div class="radar-item level-${r.level}">
+            <div class="radar-item-head">
+              <span class="radar-item-badge">${esc(r.badge)}</span>
+            </div>
+            <div class="radar-item-title">${esc(r.title)}</div>
+            <div class="radar-item-desc">${esc(r.summary)}</div>
+            <div class="radar-item-guide">💡 ${esc(r.guide)}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      // ── ① 대상물건의 표시: 토지 ──
+      const areaDiff =
+        land.area && b.platArea
+          ? Math.round(Math.abs(land.area - b.platArea) * 100) / 100
+          : 0;
+      const landShareText = u?.landShare
+        ? `${u.landShare.raw} · ${fmtArea(u.landShare.m2, u.landShare.pyung)}`
+        : d.isCollective
+          ? "대지권 미조회 (등기부 확인)"
+          : "단독필지 (해당없음)";
+
+      const landFields = [
+        {
+          label: "소재지 (지번)",
+          value: jibunStr || "-",
+          sub: roadStr ? `도로명: ${roadStr}` : "",
+          copyVal: jibunStr,
+        },
+        {
+          label: "지목 (공부상)",
+          value: land.jimok || "-",
+          sub: land.posesnSeCodeNm ? `소유구분: ${land.posesnSeCodeNm} · 축척 ${land.scale || "-"}` : "",
+          copyVal: land.jimok || "",
+        },
+        {
+          label: "토지면적 (토지대장 기준)",
+          value: land.area ? fmtArea(land.area, land.areaPyung) : "-",
+          sub: b.platArea
+            ? `건축물대장 대지면적: ${fmtNum(b.platArea)}㎡${areaDiff >= 0.5 ? ` (차이 ${areaDiff}㎡ 주의)` : " (일치)"}`
+            : "",
+          copyVal: land.area ? `${land.area}㎡` : "",
+          highlight: areaDiff >= 0.5 ? "warning" : "",
+        },
+        {
+          label: "대지지분 (권리비율)",
+          value: landShareText,
+          sub: u?.landShare ? `호실 ${u.hoNm}${u.hoNm.endsWith("호") ? "" : "호"} 기준 (V-World 대지권등록부)` : "",
+          copyVal: u?.landShare ? `${u.landShare.raw} (${u.landShare.m2}㎡)` : "",
+          highlight: u?.landShare ? "primary" : "",
+        },
+      ];
+      $("sec1LandGrid").innerHTML = landFields.map(makeFieldBox).join("");
+
+      // ── ① 대상물건의 표시: 건축물 ──
+      const unitPurps = u?.mainPurps || b.mainPurpsCdNm || "-";
+      const unitEtcPurps = u?.etcPurps || b.etcPurps || "";
+      const isPurposeRisk = NON_RESIDENTIAL_KEYWORDS.some((kw) =>
+        `${unitPurps} ${unitEtcPurps}`.includes(kw)
+      );
+      const isViol = b.violBldYn === "Y" || u?.violBldYn === "Y";
+      const floorText = u?.floorDisplay
+        ? `${u.floorDisplay} / 지상 ${u.dongGrndFlrCnt || b.grndFlrCnt || "-"}층${
+            (u.dongUgrndFlrCnt ?? b.ugrndFlrCnt) > 0
+              ? ` (지하 ${u.dongUgrndFlrCnt ?? b.ugrndFlrCnt}층)`
+              : ""
+          }`
+        : `지상 ${b.grndFlrCnt || 0}층${b.ugrndFlrCnt > 0 ? ` / 지하 ${b.ugrndFlrCnt}층` : ""}`;
+
+      const bldgFields = [];
+      if (d.isCollective && u) {
+        bldgFields.push(
+          {
+            label: "전용면적",
+            value: u.exclusiveArea ? fmtArea(u.exclusiveArea, u.exclusivePyung) : "-",
+            sub: "전유부분 면적 합계",
+            copyVal: u.exclusiveArea ? `${u.exclusiveArea}㎡` : "",
+            highlight: "primary",
+          },
+          {
+            label: "공용면적 (주거공용 / 기타공용)",
+            value: u.totalCommonArea ? fmtArea(u.totalCommonArea) : "0㎡",
+            sub: `주거공용 ${fmtNum(u.residentialCommonArea)}㎡ · 기타공용 ${fmtNum(u.otherCommonArea)}㎡`,
+            copyVal: `${u.totalCommonArea}㎡ (주거공용 ${u.residentialCommonArea}㎡, 기타공용 ${u.otherCommonArea}㎡)`,
+          },
+          {
+            label: "공급면적 (전용 + 주거공용)",
+            value: u.supplyArea ? fmtArea(u.supplyArea, u.supplyPyung) : "-",
+            sub:
+              u.otherCommonArea > 0
+                ? `계약면적(기타공용 포함): ${fmtArea(u.contractArea, u.contractPyung)}`
+                : "전용 + 공용 합계",
+            copyVal: u.supplyArea ? `${u.supplyArea}㎡` : "",
+            highlight: "primary",
+          }
+        );
+      }
+
+      bldgFields.push(
+        {
+          label: "연면적 / 건축면적",
+          value: b.totArea ? `${fmtNum(b.totArea)}㎡` : "-",
+          sub: b.archArea ? `건축면적: ${fmtNum(b.archArea)}㎡ (${fmtNum(Math.round(b.archArea * 0.3025 * 100) / 100)}평)` : "",
+          copyVal: b.totArea ? `연면적 ${b.totArea}㎡ / 건축면적 ${b.archArea || "-"}㎡` : "",
+        },
+        {
+          label: "건축물대장상 용도",
+          value: unitPurps,
+          sub: unitEtcPurps && unitEtcPurps !== unitPurps ? `세부: ${unitEtcPurps}` : b.mainPurpsCdNm ? `표제부 주용도: ${b.mainPurpsCdNm}` : "",
+          copyVal: unitEtcPurps && unitEtcPurps !== unitPurps ? `${unitPurps} (${unitEtcPurps})` : unitPurps,
+          highlight: isPurposeRisk ? "danger" : "",
+        },
+        {
+          label: "주구조",
+          value: u?.strctCdNm || b.strctCdNm || "-",
+          sub: b.roofCdNm ? `지붕: ${b.roofCdNm}` : "",
+          copyVal: u?.strctCdNm || b.strctCdNm || "",
+        },
+        {
+          label: "사용승인일 (건축년도)",
+          value: b.useAprDay || "-",
+          sub: b.aprYear ? `${b.aprYear}년 준공${b.pmsDay ? ` (허가 ${b.pmsDay})` : ""}` : "",
+          copyVal: b.useAprDay || "",
+        },
+        {
+          label: d.isCollective ? "해당층 / 총층수" : "층수 (지상 / 지하)",
+          value: floorText,
+          sub: b.bldNm ? `건물명: ${b.bldNm}` : "",
+          copyVal: floorText,
+        },
+        {
+          label: "내진설계 적용여부",
+          value: b.seismicLabel || "미기재",
+          sub: b.seismicAbility ? `내진능력: ${b.seismicAbility}` : "건축물대장 표제부 기준",
+          copyVal: b.seismicAbility ? `${b.seismicLabel} (${b.seismicAbility})` : b.seismicLabel || "",
+          highlight: b.seismicStatus === "not_applied" || b.seismicStatus === "unknown" ? "warning" : "",
+        },
+        {
+          label: "위반건축물 여부",
+          value: isViol ? "위반건축물 해당 (주의)" : "적법 (위반 미감지)",
+          sub: "계약 전 원본 건축물대장 변동사항 최종 확인 필수",
+          copyVal: isViol ? "위반건축물" : "적법건축물",
+          highlight: isViol ? "danger" : "",
+        }
+      );
+
+      $("sec1BldgGrid").innerHTML = bldgFields.map(makeFieldBox).join("");
+
+      // 전유공용면적 세부 테이블 (집합건물)
+      const areaWrap = $("areaBreakdownWrap");
+      if (d.isCollective && u?.areaBreakdown?.length > 0) {
+        areaWrap.classList.remove("hidden");
+        $("areaBreakdownBody").innerHTML = u.areaBreakdown
+          .map(
+            (r) => `
+            <tr>
+              <td><strong>${esc(r.type)}</strong></td>
+              <td>${esc(r.mainAtch)}</td>
+              <td>${esc(r.floor)}</td>
+              <td>${esc(r.mainPurps)}</td>
+              <td>${esc(r.etcPurps)}</td>
+              <td style="text-align:right; font-weight:700;">${fmtNum(r.area)}</td>
+            </tr>
+          `
+          )
+          .join("");
+      } else {
+        areaWrap.classList.add("hidden");
+      }
+
+      // 층별개요 (일반건축물: 바로 표시 / 집합건물: 아코디언)
+      const floors = d.floors || [];
+      const genWrap = $("generalFloorsWrap");
+      const colWrap = $("collectiveFloorsWrap");
+      if (!d.isCollective && floors.length > 0) {
+        genWrap.classList.remove("hidden");
+        colWrap.classList.add("hidden");
+        $("generalFloorsBody").innerHTML = floors
+          .map((f) => {
+            const isNonRes = NON_RESIDENTIAL_KEYWORDS.some((kw) =>
+              `${f.mainPurps} ${f.etcPurps}`.includes(kw)
+            );
+            const rowCopy = `${f.flrNoNm} / ${f.strctCdNm} / ${f.mainPurps}${f.etcPurps ? "(" + f.etcPurps + ")" : ""} / ${f.area}㎡`;
+            return `
+              <tr class="${isNonRes ? "row-warn" : ""}">
+                <td><strong>${esc(f.flrNoNm)}</strong></td>
+                <td>${esc(f.strctCdNm)}</td>
+                <td>${esc(f.mainPurps)} ${isNonRes ? '<span class="pill pill-warning" style="padding:1px 6px; font-size:10.5px;">비주거</span>' : ""}</td>
+                <td>${esc(f.etcPurps)}</td>
+                <td style="text-align:right; font-weight:700;">${fmtArea(f.area)}</td>
+                <td style="text-align:center;"><button type="button" class="copy-mini" data-copy="${esc(rowCopy)}">복사</button></td>
+              </tr>
+            `;
+          })
+          .join("");
+      } else if (d.isCollective && floors.length > 0) {
+        genWrap.classList.add("hidden");
+        colWrap.classList.remove("hidden");
+        $("collectiveFloorsBody").innerHTML = floors
+          .map(
+            (f) => `
+            <tr>
+              <td>${esc(f.dongNm || "-")}</td>
+              <td><strong>${esc(f.flrNoNm)}</strong></td>
+              <td>${esc(f.strctCdNm)}</td>
+              <td>${esc(f.mainPurps)}</td>
+              <td>${esc(f.etcPurps)}</td>
+              <td style="text-align:right; font-weight:700;">${fmtNum(f.area)}</td>
+            </tr>
+          `
+          )
+          .join("");
+      } else {
+        genWrap.classList.add("hidden");
+        colWrap.classList.add("hidden");
+      }
+
+      // ── ② 공법상 이용제한 및 거래규제 ──
+      const zonesStr = lu.zones?.length
+        ? lu.zones.map((x) => x.name).join(", ")
+        : lc.prposArea1Nm || "-";
+      const districtsStr = lu.districts?.length
+        ? lu.districts.map((x) => `${x.name}(${x.cnflc})`).join(", ")
+        : "해당없음";
+      const areasStr = lu.areas?.length
+        ? lu.areas.map((x) => `${x.name}(${x.cnflc})`).join(", ")
+        : "해당없음";
+      const permitStr = lu.hasLandTradePermit
+        ? lu.landTradePermit.map((x) => `${x.name} (${x.cnflc})`).join(", ")
+        : "해당없음";
+
+      const sec2Fields = [
+        {
+          label: "용도지역",
+          value: zonesStr,
+          sub: lc.stdrYear ? `토지특성(${lc.stdrYear}년): ${lc.prposArea1Nm || "-"}` : "",
+          copyVal: zonesStr,
+          highlight: "primary",
+        },
+        {
+          label: "용도지구",
+          value: districtsStr,
+          sub: "토지이용계획 기준",
+          copyVal: districtsStr,
+        },
+        {
+          label: "용도구역 / 정비구역",
+          value: areasStr,
+          sub: "지구단위계획·정비·소규모주택정비 등 포함",
+          copyVal: areasStr,
+          highlight: lu.areas?.length ? "warning" : "",
+        },
+        {
+          label: "토지거래허가구역 여부",
+          value: lu.hasLandTradePermit ? "⚠️ 해당 (사전 허가 필요)" : "해당없음",
+          sub: permitStr,
+          copyVal: lu.hasLandTradePermit ? `토지거래허가구역 해당 (${permitStr})` : "토지거래허가구역 해당없음",
+          highlight: lu.hasLandTradePermit ? "danger" : "",
+        },
+        {
+          label: "건폐율 (현황 / 법정 상한 참고)",
+          value: b.bcRat ? `${fmtNum(b.bcRat)}%` : "-",
+          sub: lu.statutoryLimits
+            ? `${lu.primaryZoneName} 법정상한 ${lu.statutoryLimits.bcMax} (지자체 조례 별도 확인)`
+            : "지자체 도시계획조례 확인 필요",
+          copyVal: b.bcRat
+            ? `현황 ${b.bcRat}%${lu.statutoryLimits ? ` (법정상한 참고: ${lu.statutoryLimits.bcMax})` : ""}`
+            : "",
+        },
+        {
+          label: "용적률 (현황 / 법정 상한 참고)",
+          value: b.vlRat ? `${fmtNum(b.vlRat)}%` : "-",
+          sub: lu.statutoryLimits
+            ? `${lu.primaryZoneName} 법정상한 ${lu.statutoryLimits.vlMax} (지자체 조례 별도 확인)`
+            : "지자체 도시계획조례 확인 필요",
+          copyVal: b.vlRat
+            ? `현황 ${b.vlRat}%${lu.statutoryLimits ? ` (법정상한 참고: ${lu.statutoryLimits.vlMax})` : ""}`
+            : "",
+        },
+      ];
+      $("sec2Grid").innerHTML = sec2Fields.map(makeFieldBox).join("");
+
+      const allUseTags = [
+        ...(lu.landTradePermit || []).map((x) => ({ ...x, isPermit: true })),
+        ...(lu.zones || []),
+        ...(lu.districts || []),
+        ...(lu.areas || []),
+        ...(lu.others || []),
+      ];
+      $("sec2Tags").innerHTML = allUseTags.length
+        ? allUseTags
+            .map(
+              (t) =>
+                `<span class="use-tag ${t.isPermit ? "is-permit" : ""}">${esc(t.name)} <span class="cnflc">${esc(t.cnflc || "포함")}</span></span>`
+            )
+            .join("")
+        : `<span style="font-size:13px; color:var(--text-muted);">조회된 공법상 제한 항목이 없습니다.</span>`;
+
+      // ── ③ 입지 · 주차 · 승강기 · 공시가격 참고 ──
+      const pb = b.parkingBreakdown || {};
+      const parkingParts = [];
+      if (pb.indrAuto) parkingParts.push(`옥내자주식 ${pb.indrAuto}대`);
+      if (pb.indrMech) parkingParts.push(`옥내기계식 ${pb.indrMech}대`);
+      if (pb.oudrAuto) parkingParts.push(`옥외자주식 ${pb.oudrAuto}대`);
+      if (pb.oudrMech) parkingParts.push(`옥외기계식 ${pb.oudrMech}대`);
+      const parkPerHhld =
+        b.totalParking > 0 && b.households > 0
+          ? (b.totalParking / b.households).toFixed(2)
+          : null;
+
+      const housePrice = u?.housingPrice || d.indvdHousingPrice;
+      const housePriceText = housePrice?.price
+        ? `${fmtKrw(housePrice.price)} (${fmtNum(housePrice.price)}원)`
+        : "공시가격 미조회";
+      const housePriceSub = housePrice?.price
+        ? `${housePrice.stdrYear}년 ${housePrice.stdrMt}월 기준 · ${housePrice.type}${
+            housePrice.prvuseAr ? ` (전용 ${housePrice.prvuseAr}㎡)` : ""
+          }`
+        : d.isCollective
+          ? "해당 호실 공동주택 공시가격 없음"
+          : "개별주택 공시가격 미등재";
+
+      const landPriceText = lp?.pricePerM2
+        ? `${fmtNum(lp.pricePerM2)}원 / ㎡`
+        : "-";
+      const landPriceSub = lp?.pricePerM2
+        ? `${lp.stdrYear}년 기준 (공시 ${lp.pblntfDe || "-"})${
+            lp.totalLandValue ? ` · 필지환산 약 ${fmtKrw(lp.totalLandValue)}` : ""
+          }`
+        : "";
+
+      const sec3Fields = [
+        {
+          label: "도로접면 (입지)",
+          value: lc.roadSideCodeNm || "-",
+          sub: lc.ladUseSittnNm ? `토지이용상황: ${lc.ladUseSittnNm} (${lc.stdrYear}년)` : "",
+          copyVal: lc.roadSideCodeNm || "",
+        },
+        {
+          label: "지세 (지형고저 · 형상)",
+          value:
+            lc.tpgrphHgCodeNm || lc.tpgrphFrmCodeNm
+              ? `${lc.tpgrphHgCodeNm || "-"} · ${lc.tpgrphFrmCodeNm || "-"}`
+              : "-",
+          sub: lc.stdrYear ? `${lc.stdrYear}년 토지특성 기준` : "",
+          copyVal: `${lc.tpgrphHgCodeNm || ""} ${lc.tpgrphFrmCodeNm || ""}`.trim(),
+        },
+        {
+          label: "주차장 (총 주차대수)",
+          value: b.totalParking > 0 ? `총 ${fmtNum(b.totalParking)}대 (주차 가능)` : "0대 (주차장 없음/미기재)",
+          sub: [
+            parkPerHhld ? `세대당 ${parkPerHhld}대` : "",
+            parkingParts.join(", "),
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          copyVal:
+            b.totalParking > 0
+              ? `총 ${b.totalParking}대${parkPerHhld ? ` (세대당 ${parkPerHhld}대)` : ""}${parkingParts.length ? ` [${parkingParts.join(", ")}]` : ""}`
+              : "주차대수 0대",
+          highlight: b.totalParking === 0 ? "warning" : "",
+        },
+        {
+          label: "승강기 / 총 세대수",
+          value: `승강기 ${b.rideUseElvtCnt || 0}대${b.emgenUseElvtCnt > 0 ? ` (비상 ${b.emgenUseElvtCnt}대)` : ""} · ${b.households || 0}세대(가구)`,
+          sub: `승용 ${b.rideUseElvtCnt || 0}대 · 세대 ${b.hhldCnt || 0} / 가구 ${b.fmlyCnt || 0}`,
+          copyVal: `승강기 ${b.rideUseElvtCnt || 0}대, 총 ${b.households || 0}세대`,
+        },
+        {
+          label: `개별공시지가 (${lp?.stdrYear || "최신"}년)`,
+          value: landPriceText,
+          sub: landPriceSub,
+          copyVal: lp?.pricePerM2 ? `${lp.stdrYear}년 개별공시지가 ${fmtNum(lp.pricePerM2)}원/㎡` : "",
+        },
+        {
+          label: `${housePrice?.type || "주택"} 공시가격 (${housePrice?.stdrYear || "최신"}년)`,
+          value: housePriceText,
+          sub: housePriceSub,
+          copyVal: housePrice?.price
+            ? `${housePrice.stdrYear}년 ${housePrice.type} 공시가격 ${fmtNum(housePrice.price)}원 (${fmtKrw(housePrice.price)})`
+            : "",
+          highlight: housePrice?.price ? "primary" : "",
+        },
+      ];
+      $("sec3Grid").innerHTML = sec3Fields.map(makeFieldBox).join("");
+    }
+
+    function renderChecklist() {
+      const root = $("checklistRoot");
+      root.innerHTML = CHECKLIST_ITEMS.map((item) => {
+        const checked = Boolean(state.checklist[item.id]);
+        return `
+          <label class="check-item ${checked ? "checked" : ""}">
+            <input type="checkbox" data-check-id="${item.id}" ${checked ? "checked" : ""} />
+            <div>
+              <div class="check-item-title">${esc(item.title)}</div>
+              <div class="check-item-sub">${esc(item.sub)}</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+      updateChecklistProgress();
+    }
+
+    function updateChecklistProgress() {
+      const done = CHECKLIST_ITEMS.filter((it) => state.checklist[it.id]).length;
+      const total = CHECKLIST_ITEMS.length;
+      $("checkProgressText").textContent = `${done} / ${total} 확인 완료`;
+      $("checkProgressFill").style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function renderDataDates() {
+      const dt = state.data?.dataDates || {};
+      const items = [
+        ["조회시각", dt.queriedAt ? new Date(dt.queriedAt).toLocaleString("ko-KR") : "-"],
+        ["건축물대장 생성일", dt.buildingCrtnDay || "-"],
+        ["토지대장 갱신일", dt.landLedgerUpdt || "-"],
+        ["토지이용계획 갱신일", dt.landUseUpdt || "-"],
+        ["대지권등록부 갱신일", dt.landShareUpdt || "-"],
+        ["토지특성 기준년도", dt.landCharYear ? `${dt.landCharYear}년` : "-"],
+        ["공시지가 기준년도", dt.landPriceYear ? `${dt.landPriceYear}년` : "-"],
+        ["주택공시가격 기준년도", (dt.apartPriceYear || dt.indvdHouseYear) ? `${dt.apartPriceYear || dt.indvdHouseYear}년` : "-"],
+      ];
+      $("dataDatePills").innerHTML = items
+        .map(([k, v]) => `<span class="date-pill">${esc(k)}: <strong>${esc(v)}</strong></span>`)
+        .join("");
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // 섹션별 & 전체 요약 복붙 텍스트 생성
+    // ──────────────────────────────────────────────────────────────
+    function buildSec1Text() {
+      const d = state.data;
+      const b = d.building || {};
+      const land = d.land || {};
+      const u = state.selectedUnit;
+      const jibun = b.platPlc || (land.ldCodeNm ? `${land.ldCodeNm} ${land.mnnmSlno}` : state.jibunAddress);
+      const road = b.newPlatPlc || state.roadAddress || "";
+      const lines = [
+        "[① 대상물건의 표시]",
+        `- 소재지(지번): ${jibun || "-"}`,
+      ];
+      if (road) lines.push(`- 도로명주소: ${road}`);
+      lines.push(`- 지목 / 토지면적: ${land.jimok || "-"} / ${land.area ? fmtArea(land.area, land.areaPyung) : "-"}`);
+      if (u?.landShare) {
+        lines.push(`- 대지지분: ${u.landShare.raw} (${fmtArea(u.landShare.m2, u.landShare.pyung)})`);
+      }
+      if (b.bldNm) lines.push(`- 건물명: ${b.bldNm}`);
+      if (d.isCollective && u) {
+        lines.push(`- 동/호수: ${u.dongNm ? u.dongNm + " " : ""}${u.hoNm}${u.hoNm.endsWith("호") ? "" : "호"} (${u.floorDisplay || "-"} / 총 ${u.dongGrndFlrCnt || b.grndFlrCnt || "-"}층)`);
+        lines.push(`- 전용면적: ${fmtArea(u.exclusiveArea, u.exclusivePyung)}`);
+        lines.push(`- 공용면적: ${fmtArea(u.totalCommonArea)} (주거공용 ${u.residentialCommonArea}㎡ / 기타공용 ${u.otherCommonArea}㎡)`);
+        lines.push(`- 공급면적: ${fmtArea(u.supplyArea, u.supplyPyung)}`);
+      } else {
+        lines.push(`- 층수: 지상 ${b.grndFlrCnt || 0}층${b.ugrndFlrCnt > 0 ? ` / 지하 ${b.ugrndFlrCnt}층` : ""}`);
+      }
+      lines.push(`- 연면적 / 건축면적: ${b.totArea ? b.totArea + "㎡" : "-"} / ${b.archArea ? b.archArea + "㎡" : "-"}`);
+      lines.push(`- 용도(대장상): ${u?.mainPurps || b.mainPurpsCdNm || "-"}${(u?.etcPurps || b.etcPurps) ? ` (${u?.etcPurps || b.etcPurps})` : ""}`);
+      lines.push(`- 주구조: ${u?.strctCdNm || b.strctCdNm || "-"}`);
+      lines.push(`- 사용승인일: ${b.useAprDay || "-"}`);
+      lines.push(`- 내진설계: ${b.seismicLabel || "-"}${b.seismicAbility ? ` (${b.seismicAbility})` : ""}`);
+      lines.push(`- 위반건축물 여부: ${b.violBldYn === "Y" || u?.violBldYn === "Y" ? "위반건축물 해당" : "적법 (원본 대장 최종확인)"}`);
+      return lines.join("\n");
+    }
+
+    function buildSec2Text() {
+      const d = state.data;
+      const b = d.building || {};
+      const lu = d.landUse || {};
+      const lc = d.landChar || {};
+      const zones = lu.zones?.length ? lu.zones.map((x) => x.name).join(", ") : lc.prposArea1Nm || "-";
+      const districts = lu.districts?.length ? lu.districts.map((x) => `${x.name}(${x.cnflc})`).join(", ") : "해당없음";
+      const areas = lu.areas?.length ? lu.areas.map((x) => `${x.name}(${x.cnflc})`).join(", ") : "해당없음";
+      const permit = lu.hasLandTradePermit
+        ? `해당 (${lu.landTradePermit.map((x) => `${x.name}/${x.cnflc}`).join(", ")})`
+        : "해당없음";
+      const others = lu.others?.length ? lu.others.map((x) => `${x.name}(${x.cnflc})`).join(", ") : "해당없음";
+
+      return [
+        "[② 공법상 이용제한 및 거래규제]",
+        `- 용도지역: ${zones}`,
+        `- 용도지구: ${districts}`,
+        `- 용도구역/정비구역: ${areas}`,
+        `- 토지거래허가구역: ${permit}`,
+        `- 건폐율 / 용적률: 현황 ${b.bcRat || "-"}% / ${b.vlRat || "-"}%${
+          lu.statutoryLimits ? ` (법정상한 참고: 건폐율 ${lu.statutoryLimits.bcMax}, 용적률 ${lu.statutoryLimits.vlMax})` : ""
+        }`,
+        `- 기타 이용제한: ${others}`,
+      ].join("\n");
+    }
+
+    function buildSec3Text() {
+      const d = state.data;
+      const b = d.building || {};
+      const lc = d.landChar || {};
+      const lp = d.landPrice;
+      const u = state.selectedUnit;
+      const hp = u?.housingPrice || d.indvdHousingPrice;
+      const parkPer = b.totalParking > 0 && b.households > 0 ? ` (세대당 ${(b.totalParking / b.households).toFixed(2)}대)` : "";
+
+      return [
+        "[③ 입지 · 주차 · 공시가격 참고]",
+        `- 도로접면 / 지세: ${lc.roadSideCodeNm || "-"} / ${lc.tpgrphHgCodeNm || "-"} · ${lc.tpgrphFrmCodeNm || "-"}`,
+        `- 주차대수: 총 ${b.totalParking || 0}대${parkPer}`,
+        `- 승강기 / 총 세대수: 승용 ${b.rideUseElvtCnt || 0}대 / 총 ${b.households || 0}세대`,
+        `- 개별공시지가: ${lp?.pricePerM2 ? `${fmtNum(lp.pricePerM2)}원/㎡ (${lp.stdrYear}년 기준)` : "-"}`,
+        `- ${hp?.type || "주택"} 공시가격: ${hp?.price ? `${fmtKrw(hp.price)} (${fmtNum(hp.price)}원, ${hp.stdrYear}년 기준)` : "미조회"}`,
+      ].join("\n");
+    }
+
+    function buildFullSummaryText() {
+      const d = state.data;
+      const u = state.selectedUnit;
+      const risks = computeRiskRadar(d, u);
+      const alertLines = risks
+        .filter((r) => r.level === "danger" || r.level === "warning")
+        .map((r) => `- [${r.level === "danger" ? "위험" : "주의"}] ${r.title}: ${r.guide}`);
+
+      const memo = $("fieldMemo").value.trim();
+      const checkedCount = CHECKLIST_ITEMS.filter((it) => state.checklist[it.id]).length;
+
+      const sections = [
+        "=== 주거용 중개대상물 확인·설명서(Ⅰ) 공공데이터 요약 (reuni.kr/korealtor) ===",
+        `조회일시: ${new Date().toLocaleString("ko-KR")} | PNU: ${d.query.pnu}`,
+        "",
+        "[과태료 예방 경고 요약]",
+        alertLines.length ? alertLines.join("\n") : "- 주요 자동 판별 위험요소 미감지 (원본 대장 최종 확인 필수)",
+        "",
+        buildSec1Text(),
+        "",
+        buildSec2Text(),
+        "",
+        buildSec3Text(),
+        "",
+        `[④ 현장확인 체크리스트] ${checkedCount}/${CHECKLIST_ITEMS.length}건 확인 완료`,
+      ];
+      if (memo) sections.push(`- 현장확인 메모: ${memo}`);
+      sections.push("");
+      sections.push("※ 본 요약은 공공 API 자동 취합 자료로, 계약 전 반드시 발급 원본 장부와 최종 대조하시기 바랍니다.");
+      return sections.join("\n");
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // 이벤트 바인딩
+    // ──────────────────────────────────────────────────────────────
+    $("btnOpenSearch").addEventListener("click", openPostcodeModal);
+    $("addressDisplay").addEventListener("click", openPostcodeModal);
+    $("addressDisplay").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openPostcodeModal();
+      }
+    });
+    $("btnEmptySearch").addEventListener("click", openPostcodeModal);
+    $("btnCloseModal").addEventListener("click", () => $("postcodeModal").classList.remove("open"));
+    $("postcodeModal").addEventListener("click", (e) => {
+      if (e.target === $("postcodeModal")) $("postcodeModal").classList.remove("open");
+    });
+
+    $("btnToggleManual").addEventListener("click", () => {
+      $("manualBox").classList.toggle("open");
+    });
+
+    function runSampleSeongsan() {
+      state.jibunAddress = "서울특별시 마포구 성산동 200-104";
+      state.roadAddress = "서울특별시 마포구 새터산14길 12 (성산동)";
+      $("mBcode").value = "1144012500";
+      $("mMountain").value = "N";
+      $("mBun").value = "200";
+      $("mJi").value = "104";
+      $("mAddrLabel").value = "서울특별시 마포구 성산동 200-104";
+      fetchPropertyData({
+        sigunguCd: "11440",
+        bjdongCd: "12500",
+        bun: "200",
+        ji: "104",
+        mountain: "N",
+        displayAddr: "서울특별시 마포구 성산동 200-104",
+        roadAddr: "서울특별시 마포구 새터산14길 12 (성산동)",
+      });
+    }
+
+    $("btnSampleSeongsan").addEventListener("click", runSampleSeongsan);
+    $("btnEmptySample").addEventListener("click", runSampleSeongsan);
+
+    $("btnManualSearch").addEventListener("click", () => {
+      const bcode = $("mBcode").value.replace(/[^0-9]/g, "");
+      const bun = $("mBun").value.replace(/[^0-9]/g, "");
+      const ji = $("mJi").value.replace(/[^0-9]/g, "") || "0";
+      const mountain = $("mMountain").value;
+      const label = $("mAddrLabel").value.trim();
+
+      if (bcode.length !== 10 || !bun) {
+        showToast("법정동코드 10자리와 지번 본번을 정확히 입력해 주세요.");
+        return;
+      }
+      state.jibunAddress = label;
+      state.roadAddress = "";
+      fetchPropertyData({
+        sigunguCd: bcode.slice(0, 5),
+        bjdongCd: bcode.slice(5, 10),
+        bun,
+        ji,
+        mountain,
+        displayAddr: label || `${bcode} ${mountain === "Y" ? "산 " : ""}${bun}${ji !== "0" ? "-" + ji : ""}`,
+      });
+    });
+
+    $("btnRetry").addEventListener("click", () => {
+      if (state.lastQuery) fetchPropertyData(state.lastQuery);
+    });
+
+    $("selectDong").addEventListener("change", (e) => {
+      const dong = e.target.value;
+      populateHoSelect(dong);
+      handleUnitChange(dong, $("selectHo").value);
+    });
+
+    $("selectHo").addEventListener("change", (e) => {
+      handleUnitChange($("selectDong").value, e.target.value);
+    });
+
+    // 개별 [복사] 버튼 이벤트 위임
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".copy-mini");
+      if (!btn) return;
+      const val = btn.getAttribute("data-copy");
+      copyText(val, btn, `복사됨: ${val.length > 32 ? val.slice(0, 32) + "…" : val}`);
+    });
+
+    // 섹션별 & 전체 복사
+    $("btnCopySec1").addEventListener("click", (e) =>
+      copyText(buildSec1Text(), e.currentTarget, "① 대상물건의 표시 항목이 복사되었습니다")
+    );
+    $("btnCopySec2").addEventListener("click", (e) =>
+      copyText(buildSec2Text(), e.currentTarget, "② 공법상 이용제한 항목이 복사되었습니다")
+    );
+    $("btnCopySec3").addEventListener("click", (e) =>
+      copyText(buildSec3Text(), e.currentTarget, "③ 입지·주차·공시가격 항목이 복사되었습니다")
+    );
+    $("btnCopyAll").addEventListener("click", (e) =>
+      copyText(buildFullSummaryText(), e.currentTarget, "전체 확인·설명서 요약이 복사되었습니다")
+    );
+    $("btnCopyAllBottom").addEventListener("click", (e) =>
+      copyText(buildFullSummaryText(), e.currentTarget, "전체 확인·설명서 요약이 복사되었습니다")
+    );
+    $("btnPrint").addEventListener("click", () => window.print());
+
+    // 체크리스트 이벤트 위임
+    $("checklistRoot").addEventListener("change", (e) => {
+      const cb = e.target.closest('input[type="checkbox"]');
+      if (!cb) return;
+      const id = cb.getAttribute("data-check-id");
+      state.checklist[id] = cb.checked;
+      cb.closest(".check-item").classList.toggle("checked", cb.checked);
+      updateChecklistProgress();
+    });
+  </script>
+</body>
+</html>
