@@ -3555,23 +3555,57 @@
           }`
         : "";
 
+      function explainRoadSide(raw) {
+        const s = String(raw || "").trim();
+        if (!s || s === "-") return { text: "-", level: "" };
+        if (s.includes("맹지")) return { text: "맹지 (도로 미접 · 접근성 주의)", level: "danger" };
+        if (s.includes("(불)")) {
+          return {
+            text: s.includes("각")
+              ? "폭 8m 미만 코너 골목 · 차량 불가"
+              : "폭 8m 미만 골목 · 차량 불가",
+            level: "warning",
+          };
+        }
+        if (s.includes("세로")) {
+          return {
+            text: s.includes("각")
+              ? "폭 8m 미만 코너(2면) · 차량 가능"
+              : "폭 8m 미만 도로 · 차량 가능",
+            level: "",
+          };
+        }
+        if (s.includes("소로")) {
+          return {
+            text: s.includes("각") ? "폭 8~12m 도로 · 코너(2면)" : "폭 8~12m 도로 접함",
+            level: "",
+          };
+        }
+        if (s.includes("중로")) {
+          return {
+            text: s.includes("각") ? "폭 12~25m 도로 · 코너(2면)" : "폭 12~25m 도로 접함",
+            level: "",
+          };
+        }
+        if (s.includes("광대")) {
+          return {
+            text: s.includes("각") ? "폭 25m 이상 대로 · 코너(2면)" : "폭 25m 이상 대로 접함",
+            level: "",
+          };
+        }
+        return { text: s, level: "" };
+      }
+      const roadInfo = explainRoadSide(lc.roadSideCodeNm);
+
       const sec3Fields = [
         {
-          label: "[5번] 도로접면 (입지)",
-          value: lc.roadSideCodeNm || "-",
-          sub: lc.ladUseSittnNm ? `토지이용상황: ${lc.ladUseSittnNm} (${lc.stdrYear}년)` : "",
-          copyKey: "sec3_road",
-          copyVal: lc.roadSideCodeNm || "",
-        },
-        {
-          label: "[5번] 지세 (지형고저 · 형상)",
-          value:
-            lc.tpgrphHgCodeNm || lc.tpgrphFrmCodeNm
-              ? `${lc.tpgrphHgCodeNm || "-"} · ${lc.tpgrphFrmCodeNm || "-"}`
-              : "-",
-          sub: lc.stdrYear ? `${lc.stdrYear}년 토지특성 기준` : "",
-          copyKey: "sec3_topo",
-          copyVal: `${lc.tpgrphHgCodeNm || ""} ${lc.tpgrphFrmCodeNm || ""}`.trim(),
+          label: "[5번] 도로와의 관계 (참고)",
+          value: roadInfo.text,
+          sub: lc.roadSideCodeNm
+            ? `정확한 도로 폭(m)·포장 여부는 지도·현장 확인 (원문: ${lc.roadSideCodeNm})`
+            : "정확한 도로 폭(m)·포장 여부는 지도·현장 확인",
+          copyVal: "",
+          highlight: roadInfo.level,
         },
         {
           label: "[5번] 주차장 (총 주차대수)",
@@ -3675,7 +3709,6 @@
       if (b.vlRat) pushQ("sec2_vl", "3번 공법", "용적률 (현황)", hm ? String(b.vlRat) : `${b.vlRat}%`);
       if (hm && vlMaxNum) pushQ("sec2_vl_max", "3번 공법", "용적률 (법정상한)", vlMaxNum);
 
-      if (lc.roadSideCodeNm) pushQ("sec3_road", "5번 입지", "도로접면", lc.roadSideCodeNm);
       pushQ("sec3_parking", "5번 주차", "총 주차대수", hm ? String(b.totalParking || 0) : `총 ${b.totalParking || 0}대`);
       if (lp?.pricePerM2) pushQ("sec3_land_price", "8번 가격", "개별공시지가", hm ? String(lp.pricePerM2) : `${fmtNum(lp.pricePerM2)}원/㎡`);
       if (housePrice?.price) pushQ("sec3_house_price", "8번 가격", "주택공시가격", hm ? String(housePrice.price) : `${fmtNum(housePrice.price)}원`);
@@ -3803,7 +3836,7 @@
 
       return [
         "[⑤·⑧ 입지 · 주차 · 승강기(⑪) · 공시가격 참고]",
-        `- 도로접면 / 지세: ${lc.roadSideCodeNm || "-"} / ${lc.tpgrphHgCodeNm || "-"} · ${lc.tpgrphFrmCodeNm || "-"}`,
+        `- 도로와의 관계(참고): ${lc.roadSideCodeNm || "-"} (정확한 도로 폭 m은 현장·지도 확인)`,
         `- 주차대수: 총 ${b.totalParking || 0}대${parkPer}`,
         `- 승강기 / 총 세대수: 승용 ${b.rideUseElvtCnt || 0}대 / 총 ${b.households || 0}세대`,
         `- 개별공시지가: ${lp?.pricePerM2 ? `${fmtNum(lp.pricePerM2)}원/㎡ (${lp.stdrYear}년 기준)` : "-"}`,
