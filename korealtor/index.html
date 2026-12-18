@@ -110,10 +110,38 @@
       color: #cbd5e1;
       margin-top: 2px;
     }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
     .header-meta {
       font-size: 12px;
       color: #94a3b8;
       text-align: right;
+    }
+    .btn-guide {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.16));
+      border: 1px solid rgba(252, 211, 77, 0.45);
+      color: #fef3c7;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+    .btn-guide:hover {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.34), rgba(245, 158, 11, 0.28));
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
     }
 
     /* ── Search Box ── */
@@ -484,6 +512,32 @@
       max-width: 1120px;
       margin: 0 auto;
       padding: 20px;
+    }
+
+    /* ── Public Data Verification Notice Banner ── */
+    .public-data-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--warning-bg);
+      border: 1px solid #f59e0b;
+      border-left: 4px solid #d97706;
+      border-radius: var(--radius-sm);
+      padding: 11px 15px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #78350f;
+      box-shadow: var(--shadow);
+    }
+    .public-data-notice-icon {
+      flex-shrink: 0;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .public-data-notice strong {
+      color: #92400e;
+      font-weight: 800;
     }
 
     /* ── Empty / Loading / Error States ── */
@@ -1784,7 +1838,349 @@
       height: 460px;
     }
 
+    /* ── 2인 1조 실무 사용설명서 카드 & 모달 ── */
+    .duo-guide {
+      margin-top: 26px;
+      text-align: left;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid #dbeafe;
+      border-radius: 16px;
+      padding: 22px 22px 20px;
+      box-shadow: 0 6px 20px rgba(30, 58, 138, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .duo-guide::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #3b82f6 0%, #10b981 50%, #f59e0b 100%);
+    }
+    .duo-guide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .duo-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+    .duo-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+    }
+    .duo-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .duo-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .duo-compare-box {
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 12.6px;
+      line-height: 1.5;
+    }
+    .duo-compare-box.before {
+      background: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+      color: #64748b;
+    }
+    .duo-compare-box.after {
+      background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+    }
+    .duo-compare-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+    .duo-compare-box.before .duo-compare-label {
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .duo-compare-box.after .duo-compare-label {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+    .duo-compare-box strong {
+      color: inherit;
+      font-weight: 800;
+    }
+    .duo-compare-box.before .duo-flow-strike {
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+    .duo-split {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .duo-role-card {
+      border-radius: 13px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .duo-role-card.role-a {
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+      border: 1.5px solid #bfdbfe;
+    }
+    .duo-role-card.role-b {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+      border: 1.5px solid #a7f3d0;
+    }
+    .duo-role-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .duo-avatar {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .role-a .duo-avatar { color: #1e40af; }
+    .role-b .duo-avatar { color: #065f46; }
+    .duo-avatar-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .duo-tool-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+    .role-a .duo-tool-pill { color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .role-b .duo-tool-pill { color: #047857; border: 1px solid #a7f3d0; }
+    .duo-role-heading {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .duo-role-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.8px;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .duo-role-list li {
+      padding-left: 16px;
+      position: relative;
+    }
+    .duo-role-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      font-weight: 800;
+    }
+    .role-a .duo-role-list li::before { color: #2563eb; }
+    .role-b .duo-role-list li::before { color: #059669; }
+    .duo-vs-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .duo-sync-badge {
+      background: var(--navy);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 10px;
+      text-align: center;
+      line-height: 1.25;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+      white-space: nowrap;
+    }
+    .duo-merge-arrow {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .duo-merge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff7ed;
+      border: 1px dashed #f59e0b;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+    .duo-crosscheck {
+      background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 100%);
+      border: 1.5px solid #fcd34d;
+      border-radius: 13px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .duo-crosscheck-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #92400e;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .duo-crosscheck-desc {
+      font-size: 13px;
+      color: #451a03;
+      line-height: 1.55;
+    }
+    .duo-benefits {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .duo-benefit-chip {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.2px;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .duo-benefit-chip strong {
+      display: block;
+      color: var(--navy);
+      font-size: 12.8px;
+      margin-bottom: 2px;
+    }
+
+    /* Guide Modal */
+    .guide-modal-box {
+      max-width: 780px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .guide-modal-body {
+      padding: 20px 22px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: #f8fafc;
+    }
+    .guide-section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .guide-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .guide-step-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .guide-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .guide-step-card strong {
+      display: block;
+      color: var(--navy);
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    .guide-solo-tip {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 12.8px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .guide-solo-tip strong { color: var(--navy); }
+
     .hidden { display: none !important; }
+
+    @media (max-width: 720px) {
+      .duo-compare { grid-template-columns: 1fr; }
+      .duo-split { grid-template-columns: 1fr; }
+      .duo-vs-col { padding: 2px 0; }
+      .duo-benefits { grid-template-columns: 1fr; }
+      .guide-steps-grid { grid-template-columns: 1fr; }
+    }
 
     @media (max-width: 640px) {
       .topbar-inner { padding: 16px 14px 20px; }
@@ -1794,11 +2190,12 @@
       .radar-grid { grid-template-columns: 1fr; }
       .hanbang-list { grid-template-columns: 1fr; }
       .hanbang-next-val { max-width: 190px; }
+      .duo-guide { padding: 16px 14px; }
     }
 
     @media print {
       body { background: #fff; padding-bottom: 0; }
-      .topbar, .action-bar, .copy-mini, .btn-sec-copy, .modal-backdrop, .toast, .unit-selector-card select, .hanbang-panel, .support-side-banner, .support-fab-wrap, .footer-support-bar { display: none !important; }
+      .topbar, .action-bar, .copy-mini, .btn-sec-copy, .modal-backdrop, .toast, .unit-selector-card select, .hanbang-panel, .support-side-banner, .support-fab-wrap, .footer-support-bar, .duo-guide { display: none !important; }
       .section-card, .radar-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
@@ -1818,9 +2215,14 @@
             <div class="brand-sub">주소 입력만으로 공공데이터 11종 자동 취합 · 과태료 예방 경고 · 원클릭 복붙</div>
           </div>
         </div>
-        <div class="header-meta">
-          reuni.kr/korealtor<br />
-          국토교통부 건축물대장 · V-World 실시간 연동
+        <div class="header-right">
+          <button type="button" id="btnOpenGuide" class="btn-guide" title="2인 1조 계약 준비 꿀팁 &amp; 사용설명서 보기">
+            📖 사용설명서 · 2인 1조 꿀팁
+          </button>
+          <div class="header-meta">
+            reuni.kr/korealtor<br />
+            국토교통부 건축물대장 · V-World 실시간 연동
+          </div>
         </div>
       </div>
 
@@ -1883,6 +2285,15 @@
   </header>
 
   <main class="container">
+    <!-- Public Data vs Actual Ledger Warning Banner -->
+    <div class="public-data-notice" role="note" aria-label="공공데이터 원본 대조 주의 안내">
+      <span class="public-data-notice-icon" aria-hidden="true">⚠️</span>
+      <div>
+        <strong>공공데이터와 실제 대장은 다를 수 있습니다.</strong>
+        본 조회 결과는 참고용이며, 확인·설명서 작성 및 계약 체결 전 반드시 <strong>발급받은 실제 건축물대장·토지대장 원본</strong>과 대조 확인하시기 바랍니다.
+      </div>
+    </div>
+
     <!-- Hanbang PDF Audit Report Card (Visible with or without property lookup) -->
     <section id="pdfReviewCard" class="pdf-review-card hidden" aria-label="한방 확인·설명서 PDF 자동 검수 결과">
       <div class="pdf-review-head">
@@ -1954,6 +2365,95 @@
         <div class="pdf-drop-title">📄 이미 작성한 한방 확인·설명서 PDF가 있나요? 여기에 끌어다 놓으세요!</div>
         <div class="pdf-drop-sub">
           누락된 체크박스·소유자 불일치·최우선변제금 0원·중개보수 계산 오류·공공데이터(대장) 불일치를 1초 만에 자동 검수합니다 (개인정보 서버 미전송)
+        </div>
+      </div>
+
+      <!-- 2인 1조 환상의 호흡! 일석양조 실무 사용설명서 -->
+      <div class="duo-guide" aria-label="부동산 2인 1조 실무 사용설명서">
+        <div class="duo-guide-head">
+          <div>
+            <span class="duo-kicker">✨ 일석양조(一石兩鳥) 실무 꿀팁</span>
+            <div class="duo-title">🤝 둘이 근무할 땐 이렇게! 환상의 2인 1조 계약 준비법</div>
+            <div class="duo-sub">예전처럼 공부 나올 때까지 기다렸다 작성하지 마세요! 동시에 달리고 마지막에 딱 맞추면 <strong>오타 ZERO · 시간은 절반</strong>입니다.</div>
+          </div>
+          <button type="button" class="btn btn-outline" id="btnEmptyGuide" style="padding:7px 12px; font-size:12.5px;">📖 전체 사용설명서 보기</button>
+        </div>
+
+        <div class="duo-compare">
+          <div class="duo-compare-box before">
+            <span class="duo-compare-label">😫 BEFORE · 예전 방식</span>
+            <div>
+              <span class="duo-flow-strike">공부 발급 끝날 때까지 대기</span> → 서류 넘겨받고 나서야 확인·설명서 작성 시작 → 급하게 입력하다 오타·누락 걱정 💦
+            </div>
+          </div>
+          <div class="duo-compare-box after">
+            <span class="duo-compare-label">🚀 AFTER · Korealtor 2인 1조</span>
+            <div>
+              <strong>기다림 ZERO!</strong> 한 분은 Korealtor로 바로 작성 ⚡ 한 분은 동시에 공부 발급 → 마지막에 양쪽 딱 대조하면 끝! 🎉
+            </div>
+          </div>
+        </div>
+
+        <div class="duo-split">
+          <div class="duo-role-card role-a">
+            <div class="duo-role-top">
+              <div class="duo-avatar">
+                <span class="duo-avatar-icon" aria-hidden="true">🧑‍💻</span>
+                <span>A 담당 (스피드 작성러)</span>
+              </div>
+              <span class="duo-tool-pill">Korealtor + 한방</span>
+            </div>
+            <div class="duo-role-heading">확인·설명서 초스피드 작성</div>
+            <ul class="duo-role-list">
+              <li>Korealtor에서 주소 검색 후 <strong>⚡ 한방 퀵 복붙</strong>으로 슥슥 입력</li>
+              <li>위반건축물·근생빌라·토지거래허가 등 <strong>과태료 위험요소</strong> 먼저 체크!</li>
+            </ul>
+          </div>
+
+          <div class="duo-vs-col" aria-hidden="true">
+            <div class="duo-sync-badge">⚡ 동시<br />진행!</div>
+          </div>
+
+          <div class="duo-role-card role-b">
+            <div class="duo-role-top">
+              <div class="duo-avatar">
+                <span class="duo-avatar-icon" aria-hidden="true">🗂️</span>
+                <span>B 담당 (공부 발급러)</span>
+              </div>
+              <span class="duo-tool-pill">정부24 · 세움터 · 등기소</span>
+            </div>
+            <div class="duo-role-heading">작성과 상관없이 실제 공부 발급</div>
+            <ul class="duo-role-list">
+              <li>A의 작성 순서 기다리지 말고 <strong>실제 원본 공부</strong>를 바로 발급·출력</li>
+              <li>건축물대장 · 토지대장 · 등기부등본 · 토지이용계획확인원 4종 챙기기!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="duo-merge-arrow" aria-hidden="true">
+          <span class="duo-merge-pill">⬇️ 합체! 마지막 1분 크로스체크</span>
+        </div>
+
+        <div class="duo-crosscheck">
+          <div class="duo-crosscheck-title">🎯 A가 작성한 확인·설명서 🆚 B가 뗀 실제 공부 원본, 양쪽 딱! 대조하기</div>
+          <div class="duo-crosscheck-desc">
+            완성된 확인·설명서와 B가 발급해 둔 <strong>실제 대장 원본</strong>을 나란히 비교하면 끝!
+            한방에서 뽑은 PDF를 <strong>📄 한방 PDF 검수</strong>에 한 번 더 올려주시면 누락 체크박스·중개보수 계산 실수까지 1초 만에 2중 차단됩니다.
+          </div>
+          <div class="duo-benefits">
+            <div class="duo-benefit-chip">
+              <strong>🛡️ 공공데이터 오차 적발</strong>
+              가끔 다른 공공API와 실제 대장 차이를 즉시 발견!
+            </div>
+            <div class="duo-benefit-chip">
+              <strong>✍️ 오타·누락 원천 봉쇄</strong>
+              교차 확인으로 실수·과태료 걱정 끝!
+            </div>
+            <div class="duo-benefit-chip">
+              <strong>⏱️ 준비 시간 2배 절약</strong>
+              발급 대기 시간 ZERO, 바로 일석양조!
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -2293,6 +2793,137 @@
         <button type="button" class="modal-close" id="btnCloseModal" aria-label="닫기">&times;</button>
       </div>
       <div id="postcodeContainer"></div>
+    </div>
+  </div>
+
+  <!-- User Guide Modal (사용설명서 & 2인 1조 꿀팁) -->
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-box guide-modal-box">
+      <div class="modal-head">
+        <span id="guideModalTitle">📖 Korealtor 사용설명서 · 2인 1조 일석양조 실무법</span>
+        <button type="button" class="modal-close" id="btnCloseGuideModal" aria-label="닫기">&times;</button>
+      </div>
+      <div class="guide-modal-body">
+        <div>
+          <div class="guide-section-title">🚀 3단계로 끝내는 기본 사용법</div>
+          <div class="guide-steps-grid">
+            <div class="guide-step-card">
+              <span class="guide-step-num">1</span>
+              <strong>주소 검색 (또는 복붙 검색)</strong>
+              도로명·지번 주소를 검색하거나, 한방에서 복사한 주소를 <b>📋 복사한 주소 검색</b>으로 바로 불러오세요.
+            </div>
+            <div class="guide-step-card">
+              <span class="guide-step-num">2</span>
+              <strong>과태료 레이더 &amp; 퀵 복붙</strong>
+              위반건축물·토지거래허가구역 경고를 먼저 보고, <b>⚡ 한방 퀵 복붙</b>으로 항목을 순서대로 1클릭 복사하세요.
+            </div>
+            <div class="guide-step-card">
+              <span class="guide-step-num">3</span>
+              <strong>PDF 검수 + 실제 대장 대조</strong>
+              작성한 한방 PDF를 올려 1초 자동 검수하고, <b>실제 발급한 공부 원본</b>과 최종 비교하면 완벽합니다!
+            </div>
+          </div>
+        </div>
+
+        <div class="duo-guide" style="margin-top:0;">
+          <div class="duo-guide-head" style="margin-bottom:14px;">
+            <div>
+              <span class="duo-kicker">✨ 일석양조(一石兩鳥) 추천 워크플로우</span>
+              <div class="duo-title">🤝 둘이 근무할 땐 이렇게! 환상의 2인 1조 팀플레이</div>
+              <div class="duo-sub">예전처럼 공부 나오기를 기다렸다가 받아서 작성하던 시대는 끝! 동시에 돌리고 마지막에 교차 비교하세요.</div>
+            </div>
+          </div>
+
+          <div class="duo-compare">
+            <div class="duo-compare-box before">
+              <span class="duo-compare-label">😫 BEFORE · 예전 방식</span>
+              <div>
+                <span class="duo-flow-strike">공부 나올 때까지 기다림</span> → 서류 받아서 확인·설명서 작성 → 시간은 2배 걸리고 오타 걱정 💦
+              </div>
+            </div>
+            <div class="duo-compare-box after">
+              <span class="duo-compare-label">🚀 AFTER · Korealtor 2인 1조</span>
+              <div>
+                <strong>기다림 ZERO!</strong> 작성과 공부 발급을 동시에 진행 → 마지막에 양쪽 비교해서 오타 방지 + 시간 절약 🎉
+              </div>
+            </div>
+          </div>
+
+          <div class="duo-split">
+            <div class="duo-role-card role-a">
+              <div class="duo-role-top">
+                <div class="duo-avatar">
+                  <span class="duo-avatar-icon" aria-hidden="true">🧑‍💻</span>
+                  <span>A 담당 (작성)</span>
+                </div>
+                <span class="duo-tool-pill">Korealtor + 한방</span>
+              </div>
+              <div class="duo-role-heading">화면 보며 확인·설명서 작성</div>
+              <ul class="duo-role-list">
+                <li>Korealtor 조회 결과로 한방 확인·설명서를 초스피드 입력</li>
+                <li>위반건축물·대지지분·공시가격 사각지대 미리 파악</li>
+              </ul>
+            </div>
+
+            <div class="duo-vs-col" aria-hidden="true">
+              <div class="duo-sync-badge">⚡ 동시<br />진행!</div>
+            </div>
+
+            <div class="duo-role-card role-b">
+              <div class="duo-role-top">
+                <div class="duo-avatar">
+                  <span class="duo-avatar-icon" aria-hidden="true">🗂️</span>
+                  <span>B 담당 (공부 발급)</span>
+                </div>
+                <span class="duo-tool-pill">정부24 · 세움터 · 등기소</span>
+              </div>
+              <div class="duo-role-heading">별도로 실제 공부 챙기기</div>
+              <ul class="duo-role-list">
+                <li>작성과 상관없이 실제 건축물대장·토지대장·등기부등본 발급</li>
+                <li>계약서 첨부용 원본 서류 세트를 동시에 준비 완료!</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="duo-merge-arrow" aria-hidden="true">
+            <span class="duo-merge-pill">⬇️ 마지막 1분, 양쪽 나란히 대조!</span>
+          </div>
+
+          <div class="duo-crosscheck">
+            <div class="duo-crosscheck-title">🎯 양쪽 비교하면 오타 방지 + 시간 절약, 말 그대로 일석양조!</div>
+            <div class="duo-crosscheck-desc">
+              A가 작성한 확인·설명서와 B가 뗀 실제 공부를 대조하면 <strong>① 공공데이터와 실제 대장의 간헐적 불일치</strong>도 바로 잡아내고, <strong>② 사람 손 오타·누락</strong>도 싹 걸러낼 수 있습니다.
+            </div>
+            <div class="duo-benefits">
+              <div class="duo-benefit-chip">
+                <strong>🛡️ 공공데이터 오차 적발</strong>
+                실제 대장 기준으로 최종 확정!
+              </div>
+              <div class="duo-benefit-chip">
+                <strong>✍️ 오타·누락 원천 차단</strong>
+                두 눈으로 크로스체크 완료!
+              </div>
+              <div class="duo-benefit-chip">
+                <strong>⏱️ 계약 준비 시간 절반</strong>
+                기다림 없는 동시 작업!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-solo-tip">
+          <strong>💡 혼자 근무하실 때도 이렇게 쓰세요!</strong><br />
+          Korealtor로 1분 만에 확인·설명서 초안을 먼저 잡아두고, 실제 공부를 발급받아 숫자와 용도만 빠르게 대조해 보세요. 처음부터 눈으로 보고 타이핑할 때보다 훨씬 빠르고 오타도 줄어듭니다.
+        </div>
+
+        <div class="public-data-notice" style="margin-bottom:0;">
+          <span class="public-data-notice-icon" aria-hidden="true">⚠️</span>
+          <div>
+            <strong>공공데이터와 실제 대장은 다를 수 있습니다.</strong>
+            본 조회 결과는 참고용이며, 확인·설명서 작성 및 계약 체결 전 반드시 <strong>발급받은 실제 건축물대장·토지대장 원본</strong>과 대조 확인하시기 바랍니다.
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3892,6 +4523,25 @@
     $("btnCloseModal").addEventListener("click", () => $("postcodeModal").classList.remove("open"));
     $("postcodeModal").addEventListener("click", (e) => {
       if (e.target === $("postcodeModal")) $("postcodeModal").classList.remove("open");
+    });
+
+    function openGuideModal() {
+      $("guideModal").classList.add("open");
+    }
+    function closeGuideModal() {
+      $("guideModal").classList.remove("open");
+    }
+    $("btnOpenGuide").addEventListener("click", openGuideModal);
+    $("btnEmptyGuide").addEventListener("click", openGuideModal);
+    $("btnCloseGuideModal").addEventListener("click", closeGuideModal);
+    $("guideModal").addEventListener("click", (e) => {
+      if (e.target === $("guideModal")) closeGuideModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        $("postcodeModal").classList.remove("open");
+        closeGuideModal();
+      }
     });
 
     $("btnToggleManual").addEventListener("click", () => {
