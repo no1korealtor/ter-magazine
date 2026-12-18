@@ -475,6 +475,53 @@
     }
     .chip-btn:hover { background: rgba(59, 130, 246, 0.4); border-color: #93c5fd; }
 
+    .search-privacy-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .privacy-notice-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .privacy-notice-text strong {
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+    .query-counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      color: #d1fae5;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .query-counter-pill strong {
+      color: #ffffff;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .query-counter-pill.pulse {
+      transform: scale(1.06);
+      background: rgba(16, 185, 129, 0.32);
+    }
+
     /* Manual Jibun Drawer */
     .manual-box {
       margin-top: 12px;
@@ -2257,6 +2304,15 @@
           <span id="pnuBadge" style="font-family:monospace; opacity:0.8;"></span>
         </div>
 
+        <div class="search-privacy-row">
+          <span class="privacy-notice-text">
+            🔒 <strong>입력하신 주소·호실 정보는 서버에 일체 저장되지 않습니다.</strong> (공공데이터 누적 조회 건수만 단순 집계)
+          </span>
+          <span id="queryCounterPill" class="query-counter-pill hidden" title="공공데이터 정상 조회 누적 건수 (주소 정보 미저장)">
+            📊 누적 조회 <strong id="totalQueryCount">0</strong>건
+          </span>
+        </div>
+
         <!-- 법정동코드/지번 직접 입력 (보조) -->
         <div id="manualBox" class="manual-box">
           <div class="manual-grid">
@@ -3264,6 +3320,9 @@
           mountain: params.mountain || "N",
           pnu,
         });
+        if (params.isSample) {
+          qs.set("sample", "1");
+        }
         const resp = await fetch(`${API_BASE}?${qs.toString()}`);
         const json = await resp.json();
 
@@ -3272,6 +3331,10 @@
         }
         if (!json.building && !json.land) {
           throw new Error("해당 지번의 건축물대장 및 토지대장 정보를 찾을 수 없습니다. 지번을 다시 확인해 주세요.");
+        }
+
+        if (json.stats) {
+          updateQueryStatsUI(json.stats, true);
         }
 
         state.data = json;
@@ -4592,6 +4655,7 @@
         mountain: "N",
         displayAddr: "서울특별시 마포구 성산동 200-104",
         roadAddr: "서울특별시 마포구 새터산14길 12 (성산동)",
+        isSample: true,
       });
     }
 
@@ -6058,6 +6122,37 @@
         );
       });
     })();
+
+    // ──────────────────────────────────────────────────────────────
+    // 공공데이터 누적 조회 건수 표시 (주소 정보 일체 미저장)
+    // ──────────────────────────────────────────────────────────────
+    function updateQueryStatsUI(stats, animate = false) {
+      if (!stats || typeof stats.totalCount !== "number") return;
+      const pill = $("queryCounterPill");
+      const numEl = $("totalQueryCount");
+      if (!pill || !numEl) return;
+      numEl.textContent = Number(stats.totalCount).toLocaleString("ko-KR");
+      pill.classList.remove("hidden");
+      if (animate) {
+        pill.classList.remove("pulse");
+        void pill.offsetWidth;
+        pill.classList.add("pulse");
+        setTimeout(() => pill.classList.remove("pulse"), 350);
+      }
+    }
+
+    async function loadQueryStats() {
+      try {
+        const resp = await fetch(`${API_BASE}?mode=stats`);
+        if (!resp.ok) return;
+        const json = await resp.json();
+        if (json?.ok && json.stats) {
+          updateQueryStatsUI(json.stats, false);
+        }
+      } catch {}
+    }
+
+    loadQueryStats();
   </script>
 </body>
 </html>
