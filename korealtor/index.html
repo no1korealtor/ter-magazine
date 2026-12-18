@@ -3338,14 +3338,34 @@
           dong: unitMeta.dongNm || "",
           ho: unitMeta.hoNm,
           isUnderground: unitMeta.isUnderground ? "Y" : "N",
+          flrNo: unitMeta.flrNo || "",
+          flrGbCdNm: unitMeta.flrGbCdNm || "",
+          mgmBldrgstPk: unitMeta.mgmBldrgstPk || "",
+          violBldYn: unitMeta.violBldYn || "N",
         });
         const resp = await fetch(`${API_BASE}?${qs.toString()}`);
         const json = await resp.json();
         if (json.ok && json.selectedUnit) {
-          unitMeta.detail = json.selectedUnit;
-          state.selectedUnit = json.selectedUnit;
-          state.copiedKeys = new Set();
-          renderDynamicSections();
+          const u = json.selectedUnit;
+          // 동 표제부의 동별 층수·위반여부 보완
+          const dongTitles = d.building?.dongTitles || [];
+          const normDong = (s) => String(s || "").replace(/\s+/g, "").replace(/동$/g, "");
+          const matchedDong =
+            dongTitles.find(
+              (dt) => normDong(dt.dongNm) && normDong(dt.dongNm) === normDong(unitMeta.dongNm)
+            ) || dongTitles[0];
+          if (matchedDong) {
+            if (u.dongGrndFlrCnt == null) u.dongGrndFlrCnt = matchedDong.grndFlrCnt ?? null;
+            if (u.dongUgrndFlrCnt == null) u.dongUgrndFlrCnt = matchedDong.ugrndFlrCnt ?? null;
+            if (matchedDong.violBldYn === "Y") u.violBldYn = "Y";
+          }
+          unitMeta.detail = u;
+          // 요청 도중 사용자가 다른 동·호로 바꿨다면 최신 선택 유지
+          if (state.selectedDong === dongKey && state.selectedHo === hoNm) {
+            state.selectedUnit = u;
+            state.copiedKeys = new Set();
+            renderDynamicSections();
+          }
         }
       } catch (e) {
         showToast("호실 상세 정보를 불러오지 못했습니다.");
