@@ -2110,13 +2110,21 @@
       display: flex;
       flex-direction: column;
     }
+    .guide-modal-box .modal-head {
+      flex-shrink: 0;
+    }
     .guide-modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
       padding: 20px 22px 24px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 18px;
       background: #f8fafc;
+    }
+    .guide-modal-body > * {
+      flex-shrink: 0;
     }
     .guide-section-title {
       font-size: 14.5px;
