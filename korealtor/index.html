@@ -772,7 +772,7 @@
       color: var(--navy);
     }
 
-    /* ── Section Cards (확인·설명서 순서) ── */
+    /* ── Section Cards (확인·설명서 법정 번호 연동) ── */
     .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -782,32 +782,67 @@
       overflow: hidden;
     }
     .section-head {
-      background: var(--surface-subtle);
-      border-bottom: 1px solid var(--border);
-      padding: 13px 18px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border-bottom: 1px solid #dbeafe;
+      border-left: 5px solid #1d4ed8;
+      padding: 14px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
+    .section-head.is-check-head {
+      background: linear-gradient(135deg, #f8fafc 0%, #ecfdf5 100%);
+      border-bottom-color: #d1fae5;
+      border-left-color: #059669;
+    }
     .section-title {
-      font-size: 15.5px;
+      font-size: 16.5px;
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
     }
     .sec-num {
-      display: inline-grid;
-      place-items: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
       color: #fff;
-      font-size: 12.5px;
-      font-weight: 800;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28);
+      flex-shrink: 0;
+    }
+    .sec-num.multi {
+      font-size: 16.5px;
+      padding: 0 13px;
+    }
+    .sec-num.check {
+      background: linear-gradient(135deg, #059669 0%, #065f46 100%);
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+      font-size: 20px;
+    }
+    .sec-title-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sec-form-ref {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e40af;
+      opacity: 0.88;
+    }
+    .section-head.is-check-head .sec-form-ref {
+      color: #047857;
     }
     .section-body {
       padding: 16px 18px;
@@ -1180,12 +1215,13 @@
       gap: 5px;
     }
     .hq-sec-tag {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
-      color: #1e40af;
+      color: #1e3a8a;
       background: #dbeafe;
-      padding: 0 5px;
-      border-radius: 4px;
+      border: 1px solid #bfdbfe;
+      padding: 1px 6px;
+      border-radius: 5px;
     }
     .hq-val {
       font-size: 13.5px;
@@ -2013,12 +2049,15 @@
         <div id="radarGrid" class="radar-grid"></div>
       </section>
 
-      <!-- Section 1: 대상물건의 표시 -->
+      <!-- Section 1: ① 대상물건의 표시 -->
       <section class="section-card">
         <div class="section-head">
           <div class="section-title">
-            <span class="sec-num">①</span>
-            <span>대상물건의 표시 (토지 · 건축물)</span>
+            <span class="sec-num" aria-label="확인·설명서 1번 항목">①</span>
+            <div class="sec-title-text">
+              <span>대상물건의 표시 (토지 · 건축물)</span>
+              <span class="sec-form-ref">확인·설명서[Ⅰ] 1쪽 ①번 항목</span>
+            </div>
           </div>
           <button type="button" class="btn btn-sec-copy" id="btnCopySec1" title="① 대상물건의 표시 전체 항목을 요약 목록 텍스트로 한 번에 복사">📋 ① 요약 전체복사</button>
         </div>
@@ -2090,14 +2129,17 @@
         </div>
       </section>
 
-      <!-- Section 2: 공법상 이용제한 및 거래규제 -->
+      <!-- Section 2: ③ 토지이용계획 · 공법상 이용제한 및 거래규제 -->
       <section class="section-card">
         <div class="section-head">
           <div class="section-title">
-            <span class="sec-num">②</span>
-            <span>공법상 이용제한 및 거래규제에 관한 사항</span>
+            <span class="sec-num" aria-label="확인·설명서 3번 항목">③</span>
+            <div class="sec-title-text">
+              <span>토지이용계획 · 공법상 이용제한 및 거래규제</span>
+              <span class="sec-form-ref">확인·설명서[Ⅰ] 1쪽 ③번 항목 · ※ ② 권리관계는 등기부등본 직접 확인</span>
+            </div>
           </div>
-          <button type="button" class="btn btn-sec-copy" id="btnCopySec2" title="② 공법상 이용제한 전체 항목을 요약 목록 텍스트로 한 번에 복사">📋 ② 요약 전체복사</button>
+          <button type="button" class="btn btn-sec-copy" id="btnCopySec2" title="③ 토지이용계획·공법상 이용제한 전체 항목을 요약 목록 텍스트로 한 번에 복사">📋 ③ 요약 전체복사</button>
         </div>
         <div class="section-body">
           <div id="sec2Grid" class="field-grid"></div>
@@ -2108,14 +2150,17 @@
         </div>
       </section>
 
-      <!-- Section 3: 입지·주차·공시가격 참고 -->
+      <!-- Section 3: ⑤ 입지·주차 · ⑧ 공시가격 · ⑪ 승강기 -->
       <section class="section-card">
         <div class="section-head">
           <div class="section-title">
-            <span class="sec-num">③</span>
-            <span>입지조건 · 주차 · 승강기 · 공시가격 참고</span>
+            <span class="sec-num multi" aria-label="확인·설명서 5번, 8번 항목">⑤·⑧</span>
+            <div class="sec-title-text">
+              <span>입지조건 · 주차 · 승강기(⑪) · 공시가격 참고</span>
+              <span class="sec-form-ref">확인·설명서[Ⅰ] 2쪽 ⑤ 입지·주차 · ⑧ 공시가격 · 3쪽 ⑪ 승강기</span>
+            </div>
           </div>
-          <button type="button" class="btn btn-sec-copy" id="btnCopySec3" title="③ 입지·주차·공시가격 전체 항목을 요약 목록 텍스트로 한 번에 복사">📋 ③ 요약 전체복사</button>
+          <button type="button" class="btn btn-sec-copy" id="btnCopySec3" title="⑤·⑧ 입지·주차·공시가격 전체 항목을 요약 목록 텍스트로 한 번에 복사">📋 ⑤·⑧ 요약 전체복사</button>
         </div>
         <div class="section-body">
           <div id="sec3Grid" class="field-grid"></div>
@@ -2124,10 +2169,13 @@
 
       <!-- Section 4: 현장확인 필수 누락방지 체크리스트 -->
       <section class="section-card">
-        <div class="section-head">
+        <div class="section-head is-check-head">
           <div class="section-title">
-            <span class="sec-num">④</span>
-            <span>현장확인 필수 누락방지 체크리스트 (공공 API 미제공 항목)</span>
+            <span class="sec-num check" aria-label="직접 확인 체크리스트">✓</span>
+            <div class="sec-title-text">
+              <span>현장확인 필수 누락방지 체크리스트 (공공 API 미제공)</span>
+              <span class="sec-form-ref">확인·설명서[Ⅰ] 직접 확인 항목 (② 권리 · ④ 임대차 · ⑥ 관리비 · ⑪~⑬ 시설·상태)</span>
+            </div>
           </div>
           <div class="checklist-progress">
             <span id="checkProgressText">0 / 7 확인 완료</span>
@@ -2750,7 +2798,7 @@
           badge: "토지거래허가구역",
           title: "토지거래허가구역 포함/저촉",
           summary: `${cnflcStr} 해당. 매매 시 구청 사전 허가 및 실거주 의무(대지지분 기준 면적 여부 확인) 미안내 시 분쟁 위험 매우 높음.`,
-          guide: "② 토지거래허가구역 필수 표기 + 허가 조건·실거주 의무 특약 기재",
+          guide: "③ 토지거래허가구역 필수 표기 + 허가 조건·실거주 의무 특약 기재",
         });
       } else {
         risks.push({
@@ -3507,14 +3555,14 @@
 
       const sec3Fields = [
         {
-          label: "도로접면 (입지)",
+          label: "⑤ 도로접면 (입지)",
           value: lc.roadSideCodeNm || "-",
           sub: lc.ladUseSittnNm ? `토지이용상황: ${lc.ladUseSittnNm} (${lc.stdrYear}년)` : "",
           copyKey: "sec3_road",
           copyVal: lc.roadSideCodeNm || "",
         },
         {
-          label: "지세 (지형고저 · 형상)",
+          label: "⑤ 지세 (지형고저 · 형상)",
           value:
             lc.tpgrphHgCodeNm || lc.tpgrphFrmCodeNm
               ? `${lc.tpgrphHgCodeNm || "-"} · ${lc.tpgrphFrmCodeNm || "-"}`
@@ -3524,7 +3572,7 @@
           copyVal: `${lc.tpgrphHgCodeNm || ""} ${lc.tpgrphFrmCodeNm || ""}`.trim(),
         },
         {
-          label: "주차장 (총 주차대수)",
+          label: "⑤ 주차장 (총 주차대수)",
           value: b.totalParking > 0 ? `총 ${fmtNum(b.totalParking)}대 (주차 가능)` : "0대 (주차장 없음/미기재)",
           sub: [
             parkPerHhld ? `세대당 ${parkPerHhld}대` : "",
@@ -3541,7 +3589,7 @@
           highlight: b.totalParking === 0 ? "warning" : "",
         },
         {
-          label: "승강기 / 총 세대수",
+          label: "⑪ 승강기 / 총 세대수",
           value: `승강기 ${b.rideUseElvtCnt || 0}대${b.emgenUseElvtCnt > 0 ? ` (비상 ${b.emgenUseElvtCnt}대)` : ""} · ${b.households || 0}세대(가구)`,
           sub: `승용 ${b.rideUseElvtCnt || 0}대 · 세대 ${b.hhldCnt || 0} / 가구 ${b.fmlyCnt || 0}`,
           copyButtons: hm
@@ -3552,7 +3600,7 @@
             : [{ key: "sec3_elvt", label: "복사", val: `승강기 ${b.rideUseElvtCnt || 0}대, 총 ${b.households || 0}세대` }],
         },
         {
-          label: `개별공시지가 (${lp?.stdrYear || "최신"}년)`,
+          label: `⑧ 개별공시지가 (${lp?.stdrYear || "최신"}년)`,
           value: landPriceText,
           sub: landPriceSub,
           copyKey: "sec3_land_price",
@@ -3563,7 +3611,7 @@
             : "",
         },
         {
-          label: `${housePrice?.type || "주택"} 공시가격 (${housePrice?.stdrYear || "최신"}년)`,
+          label: `⑧ ${housePrice?.type || "주택"} 공시가격 (${housePrice?.stdrYear || "최신"}년)`,
           value: housePriceText,
           sub: housePriceSub,
           copyKey: "sec3_house_price",
@@ -3617,18 +3665,18 @@
       if (hm && b.seismicAbility) pushQ("bldg_seismic_ability", "① 건축물", "내진능력", b.seismicAbility);
       pushQ("bldg_viol", "① 건축물", "위반건축물 여부", isViol ? "위반건축물" : "적법건축물");
 
-      pushQ("sec2_zone", "② 공법", "용도지역", zonesStr);
-      if (districtsStr !== "해당없음") pushQ("sec2_district", "② 공법", "용도지구", districtsStr);
-      if (areasStr !== "해당없음") pushQ("sec2_area", "② 공법", "용도구역", areasStr);
-      if (b.bcRat) pushQ("sec2_bc", "② 공법", "건폐율 (현황)", hm ? String(b.bcRat) : `${b.bcRat}%`);
-      if (hm && bcMaxNum) pushQ("sec2_bc_max", "② 공법", "건폐율 (법정상한)", bcMaxNum);
-      if (b.vlRat) pushQ("sec2_vl", "② 공법", "용적률 (현황)", hm ? String(b.vlRat) : `${b.vlRat}%`);
-      if (hm && vlMaxNum) pushQ("sec2_vl_max", "② 공법", "용적률 (법정상한)", vlMaxNum);
+      pushQ("sec2_zone", "③ 공법", "용도지역", zonesStr);
+      if (districtsStr !== "해당없음") pushQ("sec2_district", "③ 공법", "용도지구", districtsStr);
+      if (areasStr !== "해당없음") pushQ("sec2_area", "③ 공법", "용도구역", areasStr);
+      if (b.bcRat) pushQ("sec2_bc", "③ 공법", "건폐율 (현황)", hm ? String(b.bcRat) : `${b.bcRat}%`);
+      if (hm && bcMaxNum) pushQ("sec2_bc_max", "③ 공법", "건폐율 (법정상한)", bcMaxNum);
+      if (b.vlRat) pushQ("sec2_vl", "③ 공법", "용적률 (현황)", hm ? String(b.vlRat) : `${b.vlRat}%`);
+      if (hm && vlMaxNum) pushQ("sec2_vl_max", "③ 공법", "용적률 (법정상한)", vlMaxNum);
 
-      if (lc.roadSideCodeNm) pushQ("sec3_road", "③ 입지", "도로접면", lc.roadSideCodeNm);
-      pushQ("sec3_parking", "③ 주차", "총 주차대수", hm ? String(b.totalParking || 0) : `총 ${b.totalParking || 0}대`);
-      if (lp?.pricePerM2) pushQ("sec3_land_price", "③ 가격", "개별공시지가", hm ? String(lp.pricePerM2) : `${fmtNum(lp.pricePerM2)}원/㎡`);
-      if (housePrice?.price) pushQ("sec3_house_price", "③ 가격", "주택공시가격", hm ? String(housePrice.price) : `${fmtNum(housePrice.price)}원`);
+      if (lc.roadSideCodeNm) pushQ("sec3_road", "⑤ 입지", "도로접면", lc.roadSideCodeNm);
+      pushQ("sec3_parking", "⑤ 주차", "총 주차대수", hm ? String(b.totalParking || 0) : `총 ${b.totalParking || 0}대`);
+      if (lp?.pricePerM2) pushQ("sec3_land_price", "⑧ 가격", "개별공시지가", hm ? String(lp.pricePerM2) : `${fmtNum(lp.pricePerM2)}원/㎡`);
+      if (housePrice?.price) pushQ("sec3_house_price", "⑧ 가격", "주택공시가격", hm ? String(housePrice.price) : `${fmtNum(housePrice.price)}원`);
 
       state.quickItems = qItems;
       updateHanbangModeUI();
@@ -3730,7 +3778,7 @@
       const others = lu.others?.length ? lu.others.map((x) => `${x.name}(${x.cnflc})`).join(", ") : "해당없음";
 
       return [
-        "[② 공법상 이용제한 및 거래규제]",
+        "[③ 토지이용계획 · 공법상 이용제한 및 거래규제]",
         `- 용도지역: ${zones}`,
         `- 용도지구: ${districts}`,
         `- 용도구역/정비구역: ${areas}`,
@@ -3752,7 +3800,7 @@
       const parkPer = b.totalParking > 0 && b.households > 0 ? ` (세대당 ${(b.totalParking / b.households).toFixed(2)}대)` : "";
 
       return [
-        "[③ 입지 · 주차 · 공시가격 참고]",
+        "[⑤·⑧ 입지 · 주차 · 승강기(⑪) · 공시가격 참고]",
         `- 도로접면 / 지세: ${lc.roadSideCodeNm || "-"} / ${lc.tpgrphHgCodeNm || "-"} · ${lc.tpgrphFrmCodeNm || "-"}`,
         `- 주차대수: 총 ${b.totalParking || 0}대${parkPer}`,
         `- 승강기 / 총 세대수: 승용 ${b.rideUseElvtCnt || 0}대 / 총 ${b.households || 0}세대`,
@@ -3785,7 +3833,7 @@
         "",
         buildSec3Text(),
         "",
-        `[④ 현장확인 체크리스트] ${checkedCount}/${CHECKLIST_ITEMS.length}건 확인 완료`,
+        `[현장확인 체크리스트] ${checkedCount}/${CHECKLIST_ITEMS.length}건 확인 완료`,
       ];
       if (memo) sections.push(`- 현장확인 메모: ${memo}`);
       sections.push("");
@@ -3964,10 +4012,10 @@
       copyText(buildSec1Text(), e.currentTarget, "① 대상물건의 표시 요약이 복사되었습니다")
     );
     $("btnCopySec2").addEventListener("click", (e) =>
-      copyText(buildSec2Text(), e.currentTarget, "② 공법상 이용제한 요약이 복사되었습니다")
+      copyText(buildSec2Text(), e.currentTarget, "③ 토지이용계획·공법상 이용제한 요약이 복사되었습니다")
     );
     $("btnCopySec3").addEventListener("click", (e) =>
-      copyText(buildSec3Text(), e.currentTarget, "③ 입지·주차·공시가격 요약이 복사되었습니다")
+      copyText(buildSec3Text(), e.currentTarget, "⑤·⑧ 입지·주차·공시가격 요약이 복사되었습니다")
     );
     $("btnCopyAll").addEventListener("click", (e) =>
       copyText(buildFullSummaryText(), e.currentTarget, "전체 확인·설명서 요약이 복사되었습니다")
