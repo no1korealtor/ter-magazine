@@ -143,6 +143,37 @@
       transform: translateY(-1px);
       box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
     }
+    .btn-shield-app {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(59, 130, 246, 0.24));
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      color: #e0f2fe;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+    .btn-shield-app:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(59, 130, 246, 0.38));
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+    }
+    .btn-shield-free {
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #10b981;
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      letter-spacing: -0.01em;
+    }
 
     /* ── Search Box ── */
     .search-panel {
@@ -559,6 +590,153 @@
       max-width: 1120px;
       margin: 0 auto;
       padding: 20px;
+    }
+
+    /* ── Korealtor Shield PRO Top Promo Banner ── */
+    .shield-promo-banner {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 54%, #1e3a8a 100%);
+      border: 1px solid rgba(96, 165, 250, 0.38);
+      border-radius: var(--radius);
+      padding: 13px 40px 13px 16px;
+      margin-bottom: 14px;
+      color: #f8fafc;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+    }
+    .shield-promo-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, #38bdf8 0%, #10b981 100%);
+    }
+    .shield-promo-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 420px;
+    }
+    .shield-promo-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+    }
+    .shield-promo-copy {
+      min-width: 0;
+    }
+    .shield-promo-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .shield-badge-win {
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #bae6fd;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .shield-badge-free {
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      color: #a7f3d0;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .shield-promo-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .shield-promo-title span {
+      color: #7dd3fc;
+    }
+    .shield-promo-points {
+      display: flex;
+      align-items: center;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .shield-promo-points strong {
+      color: #f1f5f9;
+      font-weight: 700;
+    }
+    .shield-promo-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .shield-promo-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .shield-promo-cta:hover {
+      background: #eff6ff;
+      color: #1e3a8a;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    .shield-promo-close {
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #cbd5e1;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .shield-promo-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
     }
 
     /* ── Public Data Verification Notice Banner ── */
@@ -1579,6 +1757,14 @@
     .footer-links a:hover {
       background: #dbeafe;
     }
+    .footer-links a.footer-link-shield {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #e0f2fe;
+      border-color: #3b82f6;
+    }
+    .footer-links a.footer-link-shield:hover {
+      background: linear-gradient(135deg, #1e293b, #1d4ed8);
+    }
     .footer-biz-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -2360,6 +2546,10 @@
     @media (max-width: 640px) {
       .topbar-inner { padding: 16px 14px 20px; }
       .container { padding: 14px; }
+      .shield-promo-banner { padding: 12px 34px 12px 14px; }
+      .shield-promo-icon { width: 36px; height: 36px; font-size: 18px; }
+      .shield-promo-right { width: 100%; }
+      .shield-promo-cta { width: 100%; }
       .action-bar { position: static; }
       .field-grid { grid-template-columns: 1fr; }
       .radar-grid { grid-template-columns: 1fr; }
@@ -2370,7 +2560,7 @@
 
     @media print {
       body { background: #fff; padding-bottom: 0; }
-      .topbar, .action-bar, .copy-mini, .btn-sec-copy, .modal-backdrop, .toast, .unit-selector-card select, .hanbang-panel, .support-side-banner, .support-fab-wrap, .ter-side-banner, .ter-fab-wrap, .footer-support-bar, .duo-guide { display: none !important; }
+      .topbar, .shield-promo-banner, .action-bar, .copy-mini, .btn-sec-copy, .modal-backdrop, .toast, .unit-selector-card select, .hanbang-panel, .support-side-banner, .support-fab-wrap, .ter-side-banner, .ter-fab-wrap, .footer-support-bar, .duo-guide { display: none !important; }
       .section-card, .radar-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
@@ -2391,6 +2581,9 @@
           </div>
         </div>
         <div class="header-right">
+          <a href="https://apps.microsoft.com/detail/9n63dk8qwmhg?hl=ko-KR&gl=KR" target="_blank" rel="noopener noreferrer" class="btn-shield-app" title="Korealtor Shield PRO — 노출 광고매물 과태료 1초 전수 검증 · 신규매물 1초 자동등록 (Microsoft Store 무료 설치)">
+            🛡️ Shield PRO 앱 <span class="btn-shield-free">PC 무료</span>
+          </a>
           <button type="button" id="btnOpenGuide" class="btn-guide" title="2인 1조 계약 준비 꿀팁 &amp; 사용설명서 보기">
             📖 사용설명서 · 2인 1조 꿀팁
           </button>
@@ -2469,6 +2662,38 @@
   </header>
 
   <main class="container">
+    <!-- Korealtor Shield PRO Desktop App Promo Banner -->
+    <aside id="shieldPromoBanner" class="shield-promo-banner" aria-label="Korealtor Shield PRO Windows 앱 안내">
+      <button type="button" class="shield-promo-close" id="btnCloseShieldBanner" aria-label="배너 닫기" title="이번 세션에서 숨기기">&times;</button>
+      <div class="shield-promo-left">
+        <div class="shield-promo-icon" aria-hidden="true">🛡️</div>
+        <div class="shield-promo-copy">
+          <div class="shield-promo-badges">
+            <span class="shield-badge-win">Windows 공식 데스크톱 앱</span>
+            <span class="shield-badge-free">Microsoft Store 무료 설치</span>
+          </div>
+          <div class="shield-promo-title">
+            광고 매물 과태료 방어까지 한 번에 — <span>Korealtor Shield PRO</span>
+          </div>
+          <div class="shield-promo-points">
+            <span>✓ <strong>노출 매물 과태료 1초 전수 검증</strong> (6대 항목 3색 신호등)</span>
+            <span>✓ <strong>신규 매물 공공데이터 1초 자동등록</strong> (대장·대지권 자동 주입)</span>
+          </div>
+        </div>
+      </div>
+      <div class="shield-promo-right">
+        <a href="https://apps.microsoft.com/detail/9n63dk8qwmhg?hl=ko-KR&gl=KR" target="_blank" rel="noopener noreferrer" class="shield-promo-cta">
+          <svg width="15" height="15" viewBox="0 0 21 21" aria-hidden="true" focusable="false">
+            <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+            <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+            <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+            <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+          </svg>
+          <span>Microsoft Store 무료 다운로드 ↗</span>
+        </a>
+      </div>
+    </aside>
+
     <!-- Public Data vs Actual Ledger Warning Banner -->
     <div class="public-data-notice" role="note" aria-label="공공데이터 원본 대조 주의 안내">
       <span class="public-data-notice-icon" aria-hidden="true">⚠️</span>
@@ -2903,6 +3128,7 @@
           <span class="type-badge">reuni.kr/korealtor</span>
         </div>
         <div class="footer-links">
+          <a href="https://apps.microsoft.com/detail/9n63dk8qwmhg?hl=ko-KR&gl=KR" target="_blank" rel="noopener noreferrer" class="footer-link-shield">🛡️ Korealtor Shield PRO (PC 무료) ↗</a>
           <a href="https://reuni.kr/" target="_blank" rel="noopener">📰 공인중개사 소식지 터 ↗</a>
           <a href="https://no1korealtor.github.io/realtor-card/" target="_blank" rel="noopener">👤 조항준 모바일 명함 ↗</a>
         </div>
@@ -6246,6 +6472,19 @@
         terFabWrap?.classList.add("force-show");
         try {
           sessionStorage.setItem("korealtor_ter_dismissed", "1");
+        } catch {}
+      });
+
+      const shieldPromoBanner = $("shieldPromoBanner");
+      try {
+        if (sessionStorage.getItem("korealtor_shield_dismissed") === "1") {
+          shieldPromoBanner?.classList.add("hidden");
+        }
+      } catch {}
+      $("btnCloseShieldBanner")?.addEventListener("click", () => {
+        shieldPromoBanner?.classList.add("hidden");
+        try {
+          sessionStorage.setItem("korealtor_shield_dismissed", "1");
         } catch {}
       });
 
