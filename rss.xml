@@ -6,7 +6,15 @@
     <atom:link href="https://reuni.kr/rss.xml" rel="self" type="application/rss+xml" />
     <description>개업공인중개사의 안전한 계약과 권익을 지키는 실전 부동산 판례·행정처분·국토부 질의회신 매거진</description>
     <language>ko</language>
-    <lastBuildDate>Sat, 12 Dec 2026 01:36:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <item>
+      <title><![CDATA[주소만 입력하면 확인·설명서(Ⅰ) 공공데이터 11종을 1초 만에 — 무료 실무 웹도구 「Korealtor」 공개]]></title>
+      <link>https://reuni.kr/articles/art-tool-korealtor.html</link>
+      <guid isPermaLink="true">https://reuni.kr/articles/art-tool-korealtor.html</guid>
+      <pubDate>Thu, 24 Dec 2026 07:00:00 GMT</pubDate>
+      <category><![CDATA[실무도구·서비스]]></category>
+      <description><![CDATA[건축물대장·V-World 실시간 자동 취합부터 과태료 예방 경고 레이더, 한방 25항목 퀵 복붙, 한방 PDF 자동 검수까지 현업 공인중개사를 위해 직접 만든 무료 웹도구 Korealtor(reuni.kr/korealtor)를 소개합니다.]]></description>
+    </item>
     <item>
       <title><![CDATA[등기 수수료 400원 인상보다 더 시급한 우리의 과제]]></title>
       <link>https://reuni.kr/articles/art-voice-1797041500.html</link>

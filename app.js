@@ -116,6 +116,8 @@ function getFilteredArticles() {
       if (art.docType !== '질의회신') return false;
     } else if (state.currentCategory === '현장의목소리') {
       if (art.docType !== '현장의목소리' && art.category !== '현장의 목소리') return false;
+    } else if (state.currentCategory === '서비스소개') {
+      if (art.docType !== '서비스소개' && art.category !== '실무도구·서비스') return false;
     } else if (state.currentCategory !== 'ALL' && state.currentCategory !== 'INDEX') {
       if (art.category !== state.currentCategory) return false;
     }
@@ -162,7 +164,8 @@ function renderHomeAutoToc() {
               <div class="toc-entry-badge-row">
                 ${art.docType === '질의회신' ? `<span class="toc-entry-cat" style="background:#2563EB; color:#FFF;">💡 질의회신</span>` : ''}
                 ${art.docType === '현장의목소리' ? `<span class="toc-entry-cat" style="background:#9A3412; color:#FFF;">🗣️ 현장의 목소리</span>` : ''}
-                ${art.docType !== '현장의목소리' || art.category !== '현장의 목소리' ? `<span class="toc-entry-cat">${escapeHtml(art.category)}</span>` : ''}
+                ${art.docType === '서비스소개' ? `<span class="toc-entry-cat" style="background:#0F766E; color:#FFF;">🛠️ 실무 도구 · 서비스</span>` : ''}
+                ${(art.docType !== '현장의목소리' || art.category !== '현장의 목소리') && (art.docType !== '서비스소개' || art.category !== '실무도구·서비스') ? `<span class="toc-entry-cat">${escapeHtml(art.category)}</span>` : ''}
                 ${art.caseNumber ? `<span class="toc-entry-casenum">${escapeHtml(art.caseNumber)}</span>` : ''}
               </div>
               <div class="toc-entry-text">${escapeHtml(art.title)}</div>
@@ -170,7 +173,7 @@ function renderHomeAutoToc() {
             </div>
           </div>
           <div class="toc-entry-bottom-bar">
-            <span>기사 읽기</span>
+            <span>${art.docType === '서비스소개' ? '서비스 소개 &amp; 화면 보기' : '기사 읽기'}</span>
             <span class="arrow-sym">→</span>
           </div>
         </a>
@@ -199,15 +202,24 @@ function renderFeaturedAndFeed() {
   if (featured) {
     const featSafeId = String(featured.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
     const isFeatVoice = featured.docType === '현장의목소리';
+    const isFeatService = featured.docType === '서비스소개';
+    const featBadgeBg = isFeatVoice ? 'background:#9A3412;' : (isFeatService ? 'background:#0F766E;' : '');
+    const featBadgeText = isFeatVoice
+      ? '🗣️ 이번 호 대표 현장의 목소리'
+      : (isFeatService ? '🛠️ 이번 호 커버스토리 · 무료 실무 도구 특집' : `🌟 이번 호 대표 커버스토리 · ${escapeHtml(featured.category)}`);
+    const featThumbsHtml = (isFeatService && Array.isArray(featured.showcaseImages) && featured.showcaseImages.length > 0)
+      ? `<div class="featured-showcase-thumbs">${featured.showcaseImages.slice(0, 4).map(img => `<img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.title || '')}" loading="lazy" />`).join('')}</div>`
+      : '';
     featContainer.innerHTML = `
-      <div class="featured-magazine-card" data-id="${featured.id}">
+      <div class="featured-magazine-card ${isFeatService ? 'featured-service-card' : ''}" data-id="${featured.id}">
         <a href="./articles/${featSafeId}.html" style="text-decoration:none; color:inherit; display:block;">
-          <div class="featured-badge" ${isFeatVoice ? 'style="background:#9A3412;"' : ''}>${isFeatVoice ? '🗣️ 이번 호 대표 현장의 목소리' : `🌟 이번 호 대표 커버스토리 · ${escapeHtml(featured.category)}`}</div>
+          <div class="featured-badge" ${featBadgeBg ? `style="${featBadgeBg}"` : ''}>${featBadgeText}</div>
           <h2 class="featured-headline">${escapeHtml(featured.title)}</h2>
           <p class="featured-lead">${escapeHtml(featured.subtitle || '')}</p>
+          ${featThumbsHtml}
           <div class="featured-bottom">
-            <span>${isFeatVoice ? '✍️' : '📌'} ${escapeHtml(featured.caseNumber || (isFeatVoice ? '현장의 목소리 · 칼럼' : '실무 판례 브리핑'))}</span>
-            <span class="featured-cta">${isFeatVoice ? '칼럼 전문 읽기 →' : '전문 및 실무 특약 읽기 →'}</span>
+            <span>${isFeatVoice ? '✍️' : (isFeatService ? '🚀' : '📌')} ${escapeHtml(featured.caseNumber || (isFeatVoice ? '현장의 목소리 · 칼럼' : (isFeatService ? '실무 도구 특집' : '실무 판례 브리핑')))}</span>
+            <span class="featured-cta">${isFeatVoice ? '칼럼 전문 읽기 →' : (isFeatService ? '실제 화면 &amp; 사용법 보기 →' : '전문 및 실무 특약 읽기 →')}</span>
           </div>
         </a>
       </div>
@@ -233,22 +245,27 @@ function renderFeaturedAndFeed() {
   feedEl.innerHTML = filtered.map((art) => {
     const isBm = state.bookmarks.includes(art.id);
     const isVoice = art.docType === '현장의목소리';
+    const isService = art.docType === '서비스소개';
     const firstB = (art.summaryBullets && art.summaryBullets.length > 0) ? art.summaryBullets[0] : '';
     const headings = extractHeadings(art.contentMarkdown);
     const safeId = String(art.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    const imgCount = Array.isArray(art.showcaseImages) ? art.showcaseImages.length : 0;
 
     const previewBubbleHtml = isVoice && art.pullQuote
       ? `<div class="card-quote-bubble">“${escapeHtml(art.pullQuote)}”</div>`
-      : (firstB ? `<div class="card-summary-bubble">💡 <strong>핵심 요약:</strong> ${escapeHtml(firstB)}</div>` : '');
+      : (isService && art.serviceInfo && art.serviceInfo.tagline
+        ? `<div class="card-service-bubble">🛠️ <strong>무료 실무 도구:</strong> ${escapeHtml(art.serviceInfo.tagline)}</div>`
+        : (firstB ? `<div class="card-summary-bubble">💡 <strong>핵심 요약:</strong> ${escapeHtml(firstB)}</div>` : ''));
 
     return `
-      <article class="article-item-card ${isVoice ? 'article-item-voice' : ''}" data-id="${art.id}">
+      <article class="article-item-card ${isVoice ? 'article-item-voice' : ''} ${isService ? 'article-item-service' : ''}" data-id="${art.id}">
         <a href="./articles/${safeId}.html" style="text-decoration:none; color:inherit; display:block;">
           <div class="card-meta-line">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               ${art.docType === '질의회신' ? `<span class="badge-category" style="background:#2563EB; color:#FFF;">💡 질의회신</span>` : ''}
               ${isVoice ? `<span class="badge-category" style="background:#9A3412; color:#FFF;">🗣️ 현장의 목소리</span>` : ''}
-              ${!isVoice || art.category !== '현장의 목소리' ? `<span class="badge-category">${escapeHtml(art.category)}</span>` : ''}
+              ${isService ? `<span class="badge-category" style="background:#0F766E; color:#FFF;">🛠️ 실무 도구 · 서비스</span>` : ''}
+              ${(!isVoice || art.category !== '현장의 목소리') && (!isService || art.category !== '실무도구·서비스') ? `<span class="badge-category">${escapeHtml(art.category)}</span>` : ''}
             </div>
             <span class="badge-casenum">${escapeHtml(art.caseNumber || art.publishedAt)}</span>
           </div>
@@ -256,11 +273,11 @@ function renderFeaturedAndFeed() {
           ${art.subtitle ? `<p class="card-sub-lead">${escapeHtml(art.subtitle)}</p>` : ''}
           ${previewBubbleHtml}
           <div class="card-meta-tags-line">
-            <span>${isVoice ? '✍️ 현장 칼럼 · 의견 제언' : `📑 본문 소제목 ${headings.length}개`}</span>
+            <span>${isVoice ? '✍️ 현장 칼럼 · 의견 제언' : (isService ? `📸 실제 화면 갈무리 ${imgCount}장 · 바로가기 포함` : `📑 본문 소제목 ${headings.length}개`)}</span>
             ${isBm ? `<span>· ⭐ 스크랩 보관됨</span>` : ''}
           </div>
           <div class="card-read-action-bar">
-            <span>${isVoice ? '현장의 목소리 읽기' : '기사 전문 읽기'}</span>
+            <span>${isVoice ? '현장의 목소리 읽기' : (isService ? '실제 화면 &amp; 소개 보기' : '기사 전문 읽기')}</span>
             <span class="action-arrow">→</span>
           </div>
         </a>
@@ -320,6 +337,7 @@ function openArticle(id) {
   updateBookmarkButton();
 
   const isVoice = art.docType === '현장의목소리';
+  const isService = art.docType === '서비스소개';
   const headings = extractHeadings(art.contentMarkdown);
   const bodyHtml = renderMarkdown(art.contentMarkdown, isVoice);
 
@@ -340,11 +358,56 @@ function openArticle(id) {
 
   const bulletsHtml = (art.summaryBullets && art.summaryBullets.length > 0) ? `
     <div class="box-three-bullets">
-      <div class="three-bullets-title">${art.docType === '질의회신' ? '💡 바쁜 소장님을 위한 질의회신 3초 요약 (Q&A)' : (isVoice ? '🗣️ 이 글의 핵심 요점' : '⚡ 바쁜 소장님을 위한 3줄 핵심 요약')}</div>
+      <div class="three-bullets-title">${art.docType === '질의회신' ? '💡 바쁜 소장님을 위한 질의회신 3초 요약 (Q&A)' : (isVoice ? '🗣️ 이 글의 핵심 요점' : (isService ? '✨ 바쁜 소장님을 위한 3줄 핵심 장점' : '⚡ 바쁜 소장님을 위한 3줄 핵심 요약'))}</div>
       <ul class="three-bullets-list">
         ${art.summaryBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
       </ul>
     </div>
+  ` : '';
+
+  const svc = art.serviceInfo;
+  const serviceCtaHtml = (svc && svc.url) ? `
+    <div class="service-cta-card">
+      <div class="service-cta-top">
+        ${svc.badge ? `<span class="service-cta-badge">${escapeHtml(svc.badge)}</span>` : ''}
+        <div class="service-cta-name">${escapeHtml(svc.name || art.title)}</div>
+        ${svc.tagline ? `<p class="service-cta-tagline">${escapeHtml(svc.tagline)}</p>` : ''}
+      </div>
+      <div class="service-cta-bottom">
+        <span class="service-cta-url">${escapeHtml(svc.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</span>
+        <a href="${escapeHtml(svc.url)}" target="_blank" rel="noopener noreferrer" class="service-cta-btn">
+          ${escapeHtml(svc.ctaLabel || '서비스 바로 열기 ↗')}
+        </a>
+      </div>
+    </div>
+  ` : '';
+
+  const showcaseImgs = Array.isArray(art.showcaseImages) ? art.showcaseImages.filter(i => i && i.url) : [];
+  const showcaseHtml = showcaseImgs.length > 0 ? `
+    <section class="showcase-gallery-section" aria-label="실제 화면 미리보기">
+      <div class="showcase-section-head">
+        <div>
+          <span class="showcase-eyebrow">APP SCREENSHOT SHOWCASE</span>
+          <h3 class="showcase-heading">📸 실제 화면 갈무리 미리보기 (${showcaseImgs.length}장)</h3>
+        </div>
+        <span class="showcase-swipe-hint">← 좌우 스와이프 · 터치 시 확대 →</span>
+      </div>
+      <div class="showcase-track">
+        ${showcaseImgs.map((img, i) => `
+          <figure class="showcase-slide" data-img="${escapeHtml(img.url)}" data-title="${escapeHtml(img.title || `화면 ${i + 1}`)}" data-caption="${escapeHtml(img.caption || '')}">
+            <div class="showcase-slide-copy">
+              ${img.badge ? `<span class="showcase-step-badge">${escapeHtml(img.badge)}</span>` : `<span class="showcase-step-badge">SCREEN 0${i + 1}</span>`}
+              <div class="showcase-slide-title">${escapeHtml(img.title || '')}</div>
+              ${img.caption ? `<p class="showcase-slide-caption">${escapeHtml(img.caption)}</p>` : ''}
+            </div>
+            <div class="showcase-phone-bezel">
+              <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.title || img.caption || '서비스 화면')}" loading="lazy" />
+              <span class="showcase-zoom-pill">🔍 크게 보기</span>
+            </div>
+          </figure>
+        `).join('')}
+      </div>
+    </section>
   ` : '';
 
   const pullQuoteHtml = (isVoice && art.pullQuote) ? `
@@ -354,7 +417,7 @@ function openArticle(id) {
     </blockquote>
   ` : '';
 
-  const govInfoHtml = (!isVoice && (art.docType === '질의회신' || art.govDept || art.govPhone)) ? `
+  const govInfoHtml = (!isVoice && !isService && (art.docType === '질의회신' || art.govDept || art.govPhone)) ? `
     <div class="box-gov-info" style="background:#EFF6FF; border:1.5px solid #BFDBFE; border-left:5px solid #2563EB; border-radius:10px; padding:15px 18px; margin: 20px 0; font-family:var(--font-sans); box-shadow:0 2px 8px rgba(37,99,235,0.06);">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #DBEAFE; padding-bottom:8px;">
         <div style="display:flex; align-items:center; gap:6px; font-weight:800; color:#1D4ED8; font-size:0.95rem;">
@@ -375,30 +438,30 @@ function openArticle(id) {
   ` : '';
 
   const editorNoteHtml = (!isVoice && art.editorNote) ? `
-    <div class="box-editor-note" style="background:#F0FDF4; border:1.5px solid #86EFAC; border-left:5px solid #059669; border-radius:10px; padding:14px 16px; margin: 18px 0; font-family:var(--font-sans);">
-      <div style="display:flex; align-items:center; gap:6px; font-weight:800; color:#047857; font-size:0.95rem; margin-bottom:8px;">
-        <span>💡</span> <span>[편집자의 시선] 왜 이 ${art.docType === '질의회신' ? '유권해석' : (isVoice ? '현장의 목소리' : '판례')}에 주목해야 하는가</span>
+    <div class="box-editor-note" style="background:${isService ? '#F0FDFA' : '#F0FDF4'}; border:1.5px solid ${isService ? '#99F6E4' : '#86EFAC'}; border-left:5px solid ${isService ? '#0F766E' : '#059669'}; border-radius:10px; padding:14px 16px; margin: 18px 0; font-family:var(--font-sans);">
+      <div style="display:flex; align-items:center; gap:6px; font-weight:800; color:${isService ? '#0F766E' : '#047857'}; font-size:0.95rem; margin-bottom:8px;">
+        <span>💡</span> <span>${isService ? '[제작자 · 편집자의 한마디] 왜 이 도구를 만들었는가' : `[편집자의 시선] 왜 이 ${art.docType === '질의회신' ? '유권해석' : '판례'}에 주목해야 하는가`}</span>
       </div>
       <div style="font-size:0.92rem; color:#1F2937; line-height:1.65; white-space:pre-wrap; word-break:keep-all;">${escapeHtml(art.editorNote)}</div>
     </div>
   ` : '';
 
-
-
-
   const docTypeBadgeHtml = art.docType === '질의회신'
     ? `<span style="background:#2563EB; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">💡 행정청 질의회신</span>`
     : (isVoice
       ? `<span style="background:#9A3412; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">🗣️ 현장의 목소리</span>`
-      : `<span style="background:#15803D; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">⚖️ 법원 판례</span>`);
+      : (isService
+        ? `<span style="background:#0F766E; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">🛠️ 실무 도구 · 서비스 소개</span>`
+        : `<span style="background:#15803D; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">⚖️ 법원 판례</span>`));
 
   const detailEl = document.getElementById('articleDetailBody');
   detailEl.classList.toggle('detail-voice-paper', isVoice);
+  detailEl.classList.toggle('detail-service-paper', isService);
   detailEl.innerHTML = `
-    <header class="article-head ${isVoice ? 'article-head-voice' : ''}">
+    <header class="article-head ${isVoice ? 'article-head-voice' : ''} ${isService ? 'article-head-service' : ''}">
       <div class="article-head-badges">
         ${docTypeBadgeHtml}
-        ${!isVoice || art.category !== '현장의 목소리' ? `<span class="badge-category">${escapeHtml(art.category)}</span>` : ''}
+        ${(!isVoice || art.category !== '현장의 목소리') && (!isService || art.category !== '실무도구·서비스') ? `<span class="badge-category">${escapeHtml(art.category)}</span>` : ''}
         <span class="badge-casenum">${escapeHtml(art.caseNumber || '')}</span>
       </div>
       <h1 class="article-headline">${escapeHtml(art.title)}</h1>
@@ -410,7 +473,9 @@ function openArticle(id) {
     </header>
 
     ${pullQuoteHtml}
+    ${serviceCtaHtml}
     ${bulletsHtml}
+    ${showcaseHtml}
     ${govInfoHtml}
     ${editorNoteHtml}
     ${tocHtml}
@@ -419,21 +484,36 @@ function openArticle(id) {
       ${bodyHtml}
     </div>
 
+    ${serviceCtaHtml}
     ${govInfoHtml}
 
-    <!-- 현장 중개 실무 연계: 중개노트 소개 카드 배너 -->
-    <div style="margin: 28px 0 18px; padding: 16px 18px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <span style="font-size: 1.7rem; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">🏡</span>
-        <div>
-          <div style="font-size: 0.76rem; font-weight: 800; color: #2563EB; letter-spacing: -0.2px;">현장 공인중개사 실무 필수 도구</div>
-          <div style="font-size: 0.95rem; font-weight: 800; color: #0F172A; margin-top: 2px;">안내부터 매물 현황 정리까지 한 번에 — 중개노트</div>
-          <div style="font-size: 0.78rem; color: #64748B; margin-top: 2px; line-height: 1.35;">바쁜 현장에서 깜빡하기 쉬운 매물 상태와 손님 브리핑을 1초 만에 관리하세요.</div>
+    <!-- 현장 중개 실무 연계: 터 무료 실무 도구 2종 허브 배너 -->
+    <div class="tools-hub-box">
+      <div class="tools-hub-header">🧰 현장 공인중개사 무료 실무 도구 (소식지 터 운영진 제작)</div>
+      <div class="tools-hub-list">
+        <div class="tool-hub-item tool-hub-korealtor">
+          <div class="tool-hub-left">
+            <span class="tool-hub-icon" style="background:#DBEAFE; border-color:#93C5FD;">🛡️</span>
+            <div>
+              <div class="tool-hub-eyebrow" style="color:#1D4ED8;">확인·설명서(Ⅰ) 공공데이터 11종 1초 취합</div>
+              <div class="tool-hub-title">Korealtor — 과태료 경고 · 한방 퀵 복붙 · PDF 검수</div>
+              <div class="tool-hub-desc">주소만 입력하면 대장·토지이용계획 자동 정리, 서버 미저장 무료 웹 도구</div>
+            </div>
+          </div>
+          <a href="https://reuni.kr/korealtor/" target="_blank" rel="noopener noreferrer" class="tool-hub-btn" style="background:#1D4ED8;">열기 ↗</a>
+        </div>
+        <div class="tool-hub-item">
+          <div class="tool-hub-left">
+            <span class="tool-hub-icon" style="background:#EFF6FF; border-color:#BFDBFE;">🏡</span>
+            <div>
+              <div class="tool-hub-eyebrow" style="color:#2563EB;">매물 안내 · 손님 브리핑 1초 관리</div>
+              <div class="tool-hub-title">안내부터 매물 현황 정리까지 한 번에 — 중개노트</div>
+              <div class="tool-hub-desc">바쁜 현장에서 깜빡하기 쉬운 매물 상태와 손님 브리핑을 깔끔하게 기록</div>
+            </div>
+          </div>
+          <a href="https://no1korealtor.github.io/showing-note/" target="_blank" rel="noopener noreferrer" class="tool-hub-btn">열기 ↗</a>
         </div>
       </div>
-      <a href="https://no1korealtor.github.io/showing-note/" target="_blank" rel="noopener noreferrer" style="white-space: nowrap; background: #1E293B; color: #FFFFFF; font-size: 0.82rem; font-weight: 800; padding: 10px 14px; border-radius: 8px; text-decoration: none; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-        열기 ↗
-      </a>
     </div>
 
     <div class="article-share-box">
@@ -444,6 +524,16 @@ function openArticle(id) {
     </div>
 
   `;
+
+  // 갈무리 스크린샷 클릭 시 확대 라이트박스 열기
+  detailEl.querySelectorAll('.showcase-slide, .prose-figure').forEach(el => {
+    el.addEventListener('click', () => {
+      const imgUrl = el.dataset.img || (el.querySelector('img') ? el.querySelector('img').getAttribute('src') : '');
+      const imgTitle = el.dataset.title || '실제 화면 미리보기';
+      const imgCaption = el.dataset.caption || '';
+      if (imgUrl) openImageLightbox(imgUrl, imgTitle, imgCaption);
+    });
+  });
 
   // 내부 목차 스크롤
   detailEl.querySelectorAll('.in-toc-link').forEach(link => {
@@ -475,6 +565,12 @@ function extractHeadings(md) {
     .map(line => line.replace(/^##\s+/, '').trim());
 }
 
+function formatInlineMarkdown(rawLine) {
+  return escapeHtml(rawLine)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="prose-link">$1 ↗</a>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
 function renderMarkdown(md, isVoice = false) {
   if (!md) return '';
   // 줄바꿈 정리: 연속된 공백 및 줄바꿈 정돈
@@ -491,33 +587,56 @@ function renderMarkdown(md, isVoice = false) {
       continue;
     }
 
+    const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (imgMatch) {
+      if (inList) { html += '</ul>'; inList = false; }
+      const altTxt = escapeHtml(imgMatch[1] || '화면 미리보기');
+      const imgSrc = escapeHtml(imgMatch[2]);
+      html += `<figure class="prose-figure" data-img="${imgSrc}" data-title="${altTxt}" data-caption="${altTxt}"><img src="${imgSrc}" alt="${altTxt}" loading="lazy" />${imgMatch[1] ? `<figcaption>${altTxt}</figcaption>` : ''}</figure>`;
+      continue;
+    }
+
     if (line.startsWith('## ')) {
       if (inList) { html += '</ul>'; inList = false; }
       html += `<h2 id="sec-${secIdx}">${escapeHtml(line.replace(/^##\s+/, ''))}</h2>`;
       secIdx++;
     } else if (line.startsWith('> ')) {
       if (inList) { html += '</ul>'; inList = false; }
-      const qTxt = escapeHtml(line.replace(/^>\s+/, '')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      const qTxt = formatInlineMarkdown(line.replace(/^>\s+/, ''));
       html += `<blockquote class="prose-inline-quote">${qTxt}</blockquote>`;
     } else if (line.startsWith('- ') || line.startsWith('* ')) {
       if (!inList) { html += '<ul style="margin:8px 0 16px 20px; line-height:1.8;">'; inList = true; }
-      const txt = escapeHtml(line.replace(/^[-*]\s+/, '')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      const txt = formatInlineMarkdown(line.replace(/^[-*]\s+/, ''));
       html += `<li style="margin-bottom:8px;">${txt}</li>`;
     } else {
       if (inList) { html += '</ul>'; inList = false; }
-      // 일반 본문: 줄바꿈과 문단 구분 처리
-      let txt = escapeHtml(line).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      
-      // 판결문 특유의 ' 가. ', ' 나. ', ' 다. ' 또는 ' 1. ', ' 2. ' 패턴은 판례/질의회신에서만 자동 분리
+      let txt = formatInlineMarkdown(line);
       if (!isVoice) {
         txt = txt.replace(/\s+([가-하]\.|\d+\.)\s+/g, '<br/><br/><strong>$1</strong> ');
       }
-      
       html += `<p style="margin-bottom:${isVoice ? '22px' : '18px'}; line-height:${isVoice ? '1.95' : '1.85'}; font-size:1.02rem; word-break:keep-all; color:#22252A;">${txt}</p>`;
     }
   }
   if (inList) html += '</ul>';
   return html;
+}
+
+function openImageLightbox(url, title, caption) {
+  const modal = document.getElementById('modalImageLightbox');
+  const img = document.getElementById('lightboxImg');
+  const tEl = document.getElementById('lightboxTitle');
+  const cEl = document.getElementById('lightboxCaption');
+  if (!modal || !img) return;
+  img.src = url;
+  img.alt = title || '화면 미리보기';
+  if (tEl) tEl.textContent = title || '실제 화면 미리보기';
+  if (cEl) cEl.textContent = caption || '';
+  modal.classList.remove('hidden');
+}
+
+function closeImageLightbox() {
+  const modal = document.getElementById('modalImageLightbox');
+  if (modal) modal.classList.add('hidden');
 }
 
 function bindEvents() {
@@ -620,6 +739,20 @@ function bindEvents() {
   document.getElementById('btnCloseTocDrawer').addEventListener('click', () => {
     document.getElementById('modalTocDrawer').classList.add('hidden');
   });
+
+  const btnCloseLightbox = document.getElementById('btnCloseLightbox');
+  if (btnCloseLightbox) {
+    btnCloseLightbox.addEventListener('click', closeImageLightbox);
+  }
+  const modalLightbox = document.getElementById('modalImageLightbox');
+  if (modalLightbox) {
+    modalLightbox.addEventListener('click', (e) => {
+      if (e.target === modalLightbox) closeImageLightbox();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeImageLightbox();
+  });
 }
 
 function updateCategoryTabUI() {
@@ -637,7 +770,7 @@ function updateBookmarkButton() {
 
 function renderDrawerToc() {
   const body = document.getElementById('drawerTocBody');
-  const cats = ['현장의 목소리', '행정처분', '과태료', '가계약', '상가·권리금', '주택임대차', '중개책임·보수', '계약·실무소식'];
+  const cats = ['실무도구·서비스', '현장의 목소리', '행정처분', '과태료', '가계약', '상가·권리금', '주택임대차', '중개책임·보수', '계약·실무소식'];
 
   body.innerHTML = cats.map(cat => {
     const list = state.articles.filter(a => a.category === cat);
@@ -696,8 +829,72 @@ function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
-// 4편의 기본 수록 판례
+// 기본 수록 기사 (오프라인 폴백 포함)
 const INITIAL_ARTICLES = [
+  {
+    "id": "art-tool-korealtor",
+    "docType": "서비스소개",
+    "category": "실무도구·서비스",
+    "issueVol": "2026. 12 실무도구 특집",
+    "caseNumber": "무료 실무 웹도구 · reuni.kr/korealtor",
+    "isFeatured": true,
+    "publishedAt": "2026-12-24",
+    "title": "주소만 입력하면 확인·설명서(Ⅰ) 공공데이터 11종을 1초 만에 — 무료 실무 웹도구 「Korealtor」 공개",
+    "subtitle": "건축물대장·V-World 실시간 자동 취합부터 과태료 예방 경고 레이더, 한방 25항목 퀵 복붙, 한방 PDF 자동 검수까지 현업 공인중개사를 위해 직접 만들었습니다",
+    "editorNote": "계약서 한 건을 쓸 때마다 건축물대장, 토지대장, 토지이용계획확인원, 공시가격 사이트를 오가며 숫자를 옮겨 적고, 혹시 토지거래허가구역이나 위반건축물을 놓쳐 과태료를 맞지 않을까 긴장하는 현장의 피로를 누구보다 잘 압니다. 소식지 터 발행인이 현업 사무실에서 직접 쓰기 위해 개발해 무료로 공개한 「Korealtor」가 바쁜 계약 현장에서 소장님들의 시간과 안전을 지키는 든든한 실무 비서가 되길 바랍니다.",
+    "summaryBullets": [
+      "주소 검색 한 번으로 국토교통부 건축물대장 5종과 V-World 6종 등 총 11종 공공데이터를 실시간 취합해 확인·설명서(Ⅰ) 필수 항목을 자동 정리합니다.",
+      "위반건축물·주거용도·토지거래허가구역·투기과열지구·내진설계 등을 「과태료 예방 경고 레이더」로 즉시 표시하고, 한방 입력 순서대로 25개 항목 원클릭 복붙과 한방 PDF 검수를 지원합니다.",
+      "별도 회원가입이나 프로그램 설치 없이 무료로 바로 쓸 수 있으며, 입력한 주소·호실 정보와 검수 PDF는 서버에 일체 저장되지 않습니다."
+    ],
+    "serviceInfo": {
+      "name": "Korealtor — 주거용 확인·설명서(Ⅰ) 자동 취합",
+      "url": "https://reuni.kr/korealtor/",
+      "badge": "개업공인중개사 무료 웹 도구 · 서버 미저장",
+      "ctaLabel": "Korealtor 무료로 바로 쓰기 ↗",
+      "tagline": "주소 입력만으로 공공데이터 11종 자동 취합 · 과태료 예방 경고 · 한방 25항목 퀵 복붙 · 한방 PDF 검수"
+    },
+    "showcaseImages": [
+      {
+        "url": "images/korealtor/01-main.png",
+        "badge": "STEP 01 · 1초 자동 취합",
+        "title": "주소 검색부터 한방 PDF 검수까지 한 화면에",
+        "caption": "도로명·지번 검색, 복사한 주소 바로 검색, 한방 PDF 검수, 서버 미저장 안심 설계와 샘플 체험"
+      },
+      {
+        "url": "images/korealtor/02-warning-radar.png",
+        "badge": "STEP 02 · 과태료 예방",
+        "title": "위험·주의 항목을 먼저 잡는 경고 레이더",
+        "caption": "동·호수별 대지지분·공시가격 확인과 함께 위반건축물·주거용도·토지거래허가구역·투기과열지구 실시간 경고"
+      },
+      {
+        "url": "images/korealtor/03-hanbang-quickcopy.png",
+        "badge": "STEP 03 · 25항목 퀵 복붙",
+        "title": "한방 확인·설명서(Ⅰ) 순서대로 원클릭 복사",
+        "caption": "'한방 입력용(값만)' 토글을 켜고 01번부터 25번까지 순서대로 클릭하며 완료 표시와 함께 빠르게 입력"
+      },
+      {
+        "url": "images/korealtor/04-item3-regulations.png",
+        "badge": "STEP 04 · 공법상 규제",
+        "title": "3번 토지이용계획·거래규제 자동 정리",
+        "caption": "임대차 생략 가능 안내와 용도지역·정비구역·토지거래허가구역·투기과열지구·건폐율/용적률 원클릭 복사"
+      },
+      {
+        "url": "images/korealtor/05-checklist.png",
+        "badge": "STEP 05 · 현장 누락방지",
+        "title": "공공 API 미제공 7가지 현장확인 체크리스트",
+        "caption": "등기부 갑구·을구, 무단증축·방쪼개기, 선순위 보증금, 시설물·누수, 관리비, 방향까지 계약 전 최종 점검"
+      }
+    ],
+    "contentMarkdown": "## 1. 왜 만들었는가: 확인·설명서 작성 부담과 과태료 불안, 이제 도구가 덜어드립니다\n주거용 중개대상물 확인·설명서(Ⅰ)는 개업공인중개사가 계약 때마다 반드시 작성해야 하는 핵심 법정 서류입니다. 하지만 실제 현장에서는 건축물대장, 토지대장, 토지이용계획, 공동주택 공시가격 등 여러 사이트를 오가며 숫자를 하나씩 옮겨 적어야 하고, 자칫 토지거래허가구역이나 투기과열지구, 위반건축물 표기를 놓치면 수백만 원의 과태료나 분쟁 위험으로 이어집니다.\n\n**「Korealtor(코리얼터)」**는 이러한 현장의 반복 작업과 기재 누락 스트레스를 줄이기 위해 신대림공인중개사사무소(소식지 터 운영진)가 현업 실무 관점에서 직접 개발해 **무료로 공개한 웹 도구**입니다. 별도 프로그램 설치나 회원가입 없이 [reuni.kr/korealtor](https://reuni.kr/korealtor/)에 접속해 주소만 입력하면 즉시 사용할 수 있습니다.\n\n## 2. 주소 한 번에 공공데이터 11종 1초 취합 & 과태료 예방 경고 레이더\nKorealtor는 주소를 검색하는 순간 국토교통부의 공식 공공 API를 실시간으로 연동해 **11종의 핵심 공부 데이터를 한 화면에 정리**해 줍니다.\n- **국토교통부 건축물대장 허브 API (5종):** 표제부, 총괄표제부, 전유부, 전유공용면적, 층별개요\n- **국토교통부 브이월드(V-World) API (6종):** 토지대장, 토지이용계획, 토지특성, 대지권등록부, 개별공시지가, 주택공시가격\n\n집합건물의 경우 **동·호수 선택 드롭다운**에서 해당 호실을 고르면 호실별 대지지분과 공시가격까지 바로 반영됩니다. 특히 조회 결과 최상단에 뜨는 **「🛡️ 과태료 예방 경고 레이더」**가 실무자의 눈을 대신해 위험·주의 신호를 먼저 짚어줍니다.\n- **위반건축물 여부 및 주거용도 일치 여부** 자동 점검\n- **토지거래허가구역 포함/저촉** 및 **투기과열지구 지정** 실시간 감지\n- **내진설계 적용 여부** 및 토지대장·건축물대장 간 **면적 차이** 경고\n\n## 3. 한방 25항목 순서대로 ‘퀵 복붙’ & 한방 PDF 자동 검수\n조회만 편한 것이 아니라, 실제 **한방(부동산거래정보망) 확인·설명서(Ⅰ) 입력 속도**까지 극대화했습니다.\n- **한방 확인·설명서(Ⅰ) 순서대로 빠른 복붙 (0/25):** 「한방 입력용 (값만)」 토글을 켠 상태에서 01번 소재지(지번)부터 25번 항목까지 한방 서식 순서 그대로 클릭 한 번에 복사하고 체크 표시를 남길 수 있습니다. 모니터를 반반 띄워놓고 붙여넣기만 하면 오타 없이 몇 분 만에 작성이 끝납니다.\n- **항목별·전체 요약 복사 및 인쇄/PDF:** ① 대상물건의 표시, ③ 토지이용계획·공법상 규제(임대차 생략 가능 안내 포함), ⑤·⑧ 입지조건·주차·승강기·공시가격을 섹션별 또는 전체로 한 번에 복사할 수 있습니다.\n- **한방 PDF 자동 검수:** 작성을 마친 한방 확인·설명서 PDF를 끌어다 놓으면 누락된 체크박스, 소유자 불일치, 최우선변제금 0원, 중개보수 계산 오류, 공부 데이터 불일치 여부를 브라우저 안에서 즉시 점검해 줍니다.\n\n## 4. 사무실 실무 속도를 2배로 높이는 ‘2인 1조 일석양조 실무법’과 현장 체크리스트\nKorealtor 상단의 **「📖 사용설명서 · 2인 1조 꿀팁」**에는 계약 직전 바쁜 사무실에서 활용할 수 있는 실전 협업법도 담겨 있습니다.\n- **병렬 작업으로 시간 단축:** A 담당자가 Korealtor 조회값으로 한방 확인·설명서를 초고속 작성하는 동안, B 담당자가 등기부등본과 원본 건축물대장·토지대장을 발급하고, 마지막 1분 동안 원본과 교차 대조하면 속도와 정확도를 동시에 잡을 수 있습니다.\n- **현장확인 필수 누락방지 7종 체크리스트:** 공공 API로 제공되지 않는 등기부 갑구·을구, 무단증축·방쪼개기, 임대차 선순위 보증금, 내·외부 시설물 상태, 누수·결로, 관리비 세부내역, 방향(거실/안방 기준)까지 빠짐없이 체크할 수 있습니다.\n- **PC 무료 「Shield PRO」 앱 연계:** 상단 버튼을 통해 PC 환경에서 더욱 강력하게 활용할 수 있는 무료 Shield PRO 앱도 함께 이용할 수 있습니다.\n\n## 5. 개인정보 보호 원칙 및 계약 전 꼭 지켜야 할 사항\n현장 중개사들이 가장 민감하게 여기는 보안 문제 역시 원천적으로 설계에 반영했습니다.\n> 입력하신 주소·호실 정보와 검수용 한방 PDF는 **서버에 일체 저장되지 않으며**, 모든 PDF 검수는 사용자 브라우저 안에서만 처리됩니다.\n\n다만 공공데이터 API는 지자체 전산 반영 시차 등으로 실제 발급 대장과 일부 차이가 있을 수 있으므로, **계약 체결 전에는 반드시 발급받은 실제 등기사항증명서·건축물대장·토지대장 원본과 최종 대조 확인**하시기 바랍니다. 지금 바로 [Korealtor (reuni.kr/korealtor)](https://reuni.kr/korealtor/)에서 성산동 샘플 버튼으로 1초 체험을 시작해 보세요!",
+    "specialClause": "",
+    "relatedLinks": [
+      {
+        "url": "https://reuni.kr/korealtor/",
+        "title": "Korealtor — 확인·설명서(Ⅰ) 공공데이터 11종 자동 취합 바로가기"
+      }
+    ]
+  },
   {
     "id": "art-1792999861072",
     "title": "[과태료] 거래완료 매물 미삭제로 과태료 125만 원? 법원, “국토부 고시 개정 비추어 과태료 부과 취소!” (2026라242 결정/판결)",
@@ -733,7 +930,7 @@ const INITIAL_ARTICLES = [
     "issueVol": "2026. 10 창간호 · Vol.01",
     "subtitle": "지자체(구청)의 업무정지 처분에 맞선 개업공인중개사의 재량권 일탈·남용 및 감경 법리 심층 분석",
     "caseNumber": "서울행정법원 2025구단53704 판결",
-    "isFeatured": true,
+    "isFeatured": false,
     "publishedAt": "2026-10-23",
     "rawJudgment": "서울행정법원 2025구단53704 업무정지처분취소 판결 요지",
     "relatedLinks": [
@@ -833,7 +1030,7 @@ const INITIAL_ARTICLES = [
     "issueVol": "2026. 10 창간호 (Vol.01)",
     "subtitle": "임대인이 정당한 사유 없이 신규 임차인과의 계약 체결을 거절할 뜻을 확정적으로 표시한 경우의 법리",
     "caseNumber": "대법원 2023다289142 판결",
-    "isFeatured": true,
+    "isFeatured": false,
     "publishedAt": "2026-10-21",
     "rawJudgment": "대법원 2023다289142 판결",
     "relatedLinks": [
@@ -893,6 +1090,8 @@ async function shareToPlatform(platform) {
 
   const isVoice = art.docType === '현장의목소리';
   const isInquiry = art.docType === '질의회신';
+  const isService = art.docType === '서비스소개';
+  const svcUrl = (art.serviceInfo && art.serviceInfo.url) ? art.serviceInfo.url : '';
 
   if (platform === 'threads') {
     // 🧵 Threads: 웹 인텐트에서 이모지/기호(🚨, 📖, ▶, ✔ 등)가 물음표()로 깨지는 현상 원천 차단 (순수 한글+ASCII만 사용)
@@ -903,6 +1102,8 @@ async function shareToPlatform(platform) {
     let threadsText = '';
     if (isVoice) {
       threadsText = `[현장의 목소리] ${art.title}\n\n${summaryText}\n\n[현장의 목소리 전문 읽기]\n${shareUrl}\n\n#현장의목소리 #공인중개사 #소식지터`;
+    } else if (isService) {
+      threadsText = `[공인중개사 무료 실무도구 소개] ${art.title}\n\n${summaryText}\n\n[실제 화면 & 사용법 보기]\n${shareUrl}${svcUrl ? `\n[바로 써보기] ${svcUrl}` : ''}\n\n#공인중개사 #확인설명서 #Korealtor #중개실무 #소식지터`;
     } else if (isInquiry) {
       threadsText = `[행정청 질의회신] ${art.title}\n\n${summaryText}\n\n[공식 질의회신 전문 및 문의처 확인]\n${shareUrl}\n\n#공인중개사 #질의회신 #소식지터`;
     } else {
@@ -951,6 +1152,8 @@ async function shareToPlatform(platform) {
     let shareText = '';
     if (isVoice) {
       shareText = `[공인중개사 소식지 터 · 현장의 목소리]\n필자: ${art.caseNumber || '현장 제언'}\n\n"${art.title}"${bullets}\n\n▶ 현장의 목소리 전문 읽기:\n${shareUrl}`;
+    } else if (isService) {
+      shareText = `[공인중개사 소식지 터 · 무료 실무 도구 소개]\n"${art.title}"${bullets}\n\n▶ 실제 화면 & 사용법 보기:\n${shareUrl}${svcUrl ? `\n\n▶ 지금 바로 무료로 써보기:\n${svcUrl}` : ''}`;
     } else if (isInquiry) {
       shareText = `[공인중개사 소식지 터 · 질의회신]\n${art.category}${art.caseNumber ? ' | ' + art.caseNumber : ''}\n\n"${art.title}"${bullets}\n\n▶ 공식 질의회신 전문 읽기:\n${shareUrl}`;
     } else {
@@ -1027,13 +1230,16 @@ async function copyRichHtmlToClipboard(html, plainText) {
 function buildNaverBlogPayloadFromArticle(art, articleUrl) {
   const isVoice = art.docType === '현장의목소리';
   const isInquiry = art.docType === '질의회신';
+  const isService = art.docType === '서비스소개';
   const catClean = (art.category || '').replace(/[^가-힣a-zA-Z0-9]/g, '');
-  const typeLabel = isVoice ? '현장의 목소리' : (isInquiry ? '행정청 질의회신 · 유권해석' : `부동산 실전 판례 · ${art.category || ''}`);
+  const typeLabel = isVoice ? '현장의 목소리' : (isService ? '실무 도구 · 서비스 소개' : (isInquiry ? '행정청 질의회신 · 유권해석' : `부동산 실전 판례 · ${art.category || ''}`));
   const tags = isVoice
     ? '#공인중개사 #현장의목소리 #공인중개사소식지터 #부동산실무 #개업공인중개사'
-    : (isInquiry
-      ? `#공인중개사 #질의회신 #유권해석 ${catClean ? '#' + catClean : ''} #공인중개사소식지터`
-      : `#공인중개사 #부동산판례 ${catClean ? '#' + catClean : ''} #중개실무 #공인중개사소식지터`);
+    : (isService
+      ? '#공인중개사 #중개실무도구 #확인설명서 #Korealtor #공인중개사소식지터 #개업공인중개사'
+      : (isInquiry
+        ? `#공인중개사 #질의회신 #유권해석 ${catClean ? '#' + catClean : ''} #공인중개사소식지터`
+        : `#공인중개사 #부동산판례 ${catClean ? '#' + catClean : ''} #중개실무 #공인중개사소식지터`));
 
   const htmlParts = [];
   const textParts = [];
@@ -1044,6 +1250,11 @@ function buildNaverBlogPayloadFromArticle(art, articleUrl) {
   if (art.subtitle) {
     htmlParts.push(`<p style="font-size:16px; color:#555555;"><strong>${escapeHtml(art.subtitle)}</strong></p><p><br></p>`);
     textParts.push(art.subtitle, '');
+  }
+
+  if (isService && art.serviceInfo && art.serviceInfo.url) {
+    htmlParts.push(`<blockquote style="border-left:4px solid #0F766E; padding:12px 16px; background:#F0FDFA; margin:16px 0;"><p style="font-size:15px; font-weight:700; color:#115E59;">🛠️ ${escapeHtml(art.serviceInfo.name || art.title)}</p>${art.serviceInfo.tagline ? `<p style="font-size:14px; color:#334155;">${escapeHtml(art.serviceInfo.tagline)}</p>` : ''}<p style="font-size:14px;"><a href="${escapeHtml(art.serviceInfo.url)}" target="_blank">${escapeHtml(art.serviceInfo.url)}</a></p></blockquote><p><br></p>`);
+    textParts.push(`[바로가기] ${art.serviceInfo.name || art.title}: ${art.serviceInfo.url}`, '');
   }
 
   if (isVoice && art.pullQuote) {
@@ -1057,9 +1268,23 @@ function buildNaverBlogPayloadFromArticle(art, articleUrl) {
     textParts.push('[핵심 요약]', ...art.summaryBullets.map(b => `- ${b}`), '');
   }
 
+  if (Array.isArray(art.showcaseImages) && art.showcaseImages.length > 0) {
+    htmlParts.push(`<p style="font-size:15px; font-weight:700; color:#0F766E;">[실제 화면 미리보기]</p>`);
+    art.showcaseImages.forEach(img => {
+      if (!img || !img.url) return;
+      const fullImgUrl = /^https?:\/\//i.test(img.url) ? img.url : `https://reuni.kr/${img.url.replace(/^\.?\//, '')}`;
+      htmlParts.push(`<p><img src="${escapeHtml(fullImgUrl)}" alt="${escapeHtml(img.title || '')}" style="max-width:420px; width:100%; border-radius:10px; border:1px solid #CBD5E1;" /></p>`);
+      if (img.title || img.caption) {
+        htmlParts.push(`<p style="font-size:13px; color:#475569;"><strong>${escapeHtml(img.title || '')}</strong>${img.caption ? ` — ${escapeHtml(img.caption)}` : ''}</p><p><br></p>`);
+      }
+      textParts.push(`[화면] ${img.title || ''} (${fullImgUrl})`);
+    });
+  }
+
   if (!isVoice && art.editorNote) {
-    htmlParts.push(`<blockquote style="border-left:4px solid #2E6B4D; padding:12px 16px; background:#F0FDF4; margin:16px 0;"><p><strong>[편집자의 시선]</strong></p><p>${escapeHtml(art.editorNote).replace(/\n/g, '<br>')}</p></blockquote><p><br></p>`);
-    textParts.push('[편집자의 시선]', art.editorNote, '');
+    const noteTitle = isService ? '[제작자 · 편집자의 한마디]' : '[편집자의 시선]';
+    htmlParts.push(`<blockquote style="border-left:4px solid #2E6B4D; padding:12px 16px; background:#F0FDF4; margin:16px 0;"><p><strong>${noteTitle}</strong></p><p>${escapeHtml(art.editorNote).replace(/\n/g, '<br>')}</p></blockquote><p><br></p>`);
+    textParts.push(noteTitle, art.editorNote, '');
   }
 
   const lines = (art.contentMarkdown || '').replace(/\r\n/g, '\n').split('\n');
@@ -1087,9 +1312,11 @@ function buildNaverBlogPayloadFromArticle(art, articleUrl) {
       textParts.push(`- ${line.replace(/^[-*]\s+/, '').replace(/\*\*/g, '')}`);
     } else {
       if (inList) { htmlParts.push('</ul>'); inList = false; }
-      const p = escapeHtml(line).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      const p = escapeHtml(line)
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" style="color:#0F766E; font-weight:700;">$1</a>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
       htmlParts.push(`<p style="line-height:1.85; font-size:15px;">${p}</p><p><br></p>`);
-      textParts.push(line.replace(/\*\*/g, ''), '');
+      textParts.push(line.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1 ($2)').replace(/\*\*/g, ''), '');
     }
   }
   if (inList) htmlParts.push('</ul>');

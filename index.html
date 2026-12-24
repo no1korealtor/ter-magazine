@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1797040000" />
+  <link rel="stylesheet" href="style.css?v=1797044000" />
 
   <!-- 검색엔진 구조화 데이터 (JSON-LD) -->
   <script type="application/ld+json">
@@ -98,6 +98,7 @@
       <nav class="category-bar" id="categoryTabs">
         <button class="tab-btn active" data-cat="ALL">전체 호수</button>
         <button class="tab-btn" data-cat="INDEX">📑 자동목차</button>
+        <button class="tab-btn" data-cat="서비스소개" style="color:#0F766E; font-weight:800;">🛠️ 실무 도구·서비스</button>
         <button class="tab-btn" data-cat="현장의목소리" style="color:#9A3412; font-weight:800;">🗣️ 현장의 목소리</button>
         <button class="tab-btn" data-cat="질의회신" style="color:#1D4ED8; font-weight:800;">💡 질의회신·유권해석</button>
         <button class="tab-btn" data-cat="행정처분" style="color:#B91C1C; font-weight:800;">🚨 행정처분</button>
@@ -122,15 +123,34 @@
               <span class="toc-eyebrow">CONTENTS INDEX</span>
               <h2 class="toc-title">이번 호 소식지 <span style="color:var(--gold-700)">자동 목차</span></h2>
             </div>
-            <span class="toc-count-badge" id="totalArticleCount">27건 수록</span>
+            <span class="toc-count-badge" id="totalArticleCount">28건 수록</span>
           </div>
           <p class="toc-subtext">제목을 터치하면 해당 기사로 즉시 이동합니다.</p>
           <ol class="auto-toc-entries" id="homeAutoTocList">
           <!-- SEO_STATIC_TOC_START -->
+            <li class="auto-toc-entry" data-id="art-tool-korealtor">
+              <a href="./articles/art-tool-korealtor.html" style="text-decoration:none; color:inherit; display:block;">
+                <div class="toc-entry-top">
+                  <span class="toc-entry-num">01</span>
+                  <div class="toc-entry-content-col">
+                    <div class="toc-entry-badge-row">
+                      <span class="toc-entry-cat" style="background:#0F766E; color:#FFF;">🛠️ 실무 도구 · 서비스</span>
+                      <span class="toc-entry-casenum">무료 실무 웹도구 · reuni.kr/korealtor</span>
+                    </div>
+                    <div class="toc-entry-text">주소만 입력하면 확인·설명서(Ⅰ) 공공데이터 11종을 1초 만에 — 무료 실무 웹도구 「Korealtor」 공개</div>
+                    <div class="toc-entry-subtext">건축물대장·V-World 실시간 자동 취합부터 과태료 예방 경고 레이더, 한방 25항목 퀵 복붙, 한방 PDF 자동 검수까지 현업 공인중개사를 위해 직접 만들었습니다</div>
+                  </div>
+                </div>
+                <div class="toc-entry-bottom-bar">
+                  <span>서비스 소개 &amp; 화면 보기</span>
+                  <span class="arrow-sym">→</span>
+                </div>
+              </a>
+            </li>
             <li class="auto-toc-entry" data-id="art-voice-1797041500">
               <a href="./articles/art-voice-1797041500.html" style="text-decoration:none; color:inherit; display:block;">
                 <div class="toc-entry-top">
-                  <span class="toc-entry-num">01</span>
+                  <span class="toc-entry-num">02</span>
                   <div class="toc-entry-content-col">
                     <div class="toc-entry-badge-row">
                       <span class="toc-entry-cat" style="background:#9A3412; color:#FFF;">🗣️ 현장의 목소리</span>
@@ -818,8 +838,22 @@
     </div>
   </div>
 
+  <!-- 🔍 갈무리 스크린샷 크게 보기 라이트박스 -->
+  <div class="lightbox-backdrop hidden" id="modalImageLightbox" role="dialog" aria-modal="true" aria-label="화면 크게 보기">
+    <div class="lightbox-inner">
+      <div class="lightbox-header">
+        <div class="lightbox-title" id="lightboxTitle">실제 화면 미리보기</div>
+        <button type="button" class="lightbox-close" id="btnCloseLightbox" aria-label="닫기">✕</button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="확대 화면" />
+      </div>
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
   <div id="toastContainer" class="toast-container"></div>
 
-  <script src="app.js?v=1797043000"></script>
+  <script src="app.js?v=1797044000"></script>
 </body>
 </html>
