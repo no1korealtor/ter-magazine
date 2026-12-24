@@ -982,6 +982,37 @@
       padding: 16px 18px;
     }
 
+    .sec-rental-notice {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      margin-bottom: 14px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #1e3a8a;
+    }
+    .sec-rental-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .sec-rental-text {
+      flex: 1;
+      min-width: 220px;
+    }
+
     .subhead {
       font-size: 12.5px;
       font-weight: 800;
@@ -2902,12 +2933,18 @@
             <span class="sec-num" aria-label="확인·설명서 3번 항목">3</span>
             <div class="sec-title-text">
               <span>토지이용계획 · 공법상 이용제한 및 거래규제</span>
-              <span class="sec-form-ref">확인·설명서[Ⅰ] 1쪽 3번 항목 · ※ 2번 권리관계는 등기부등본 직접 확인</span>
+              <span class="sec-form-ref">확인·설명서[Ⅰ] 1쪽 3번 항목 (임대차는 ③ 생략 가능) · ※ 2번 권리관계는 등기부등본 직접 확인</span>
             </div>
           </div>
           <button type="button" class="btn btn-sec-copy" id="btnCopySec2" title="3번 토지이용계획·공법상 이용제한 전체 항목을 요약 목록 텍스트로 한 번에 복사">📋 ③ 요약 전체복사</button>
         </div>
         <div class="section-body">
+          <div class="sec-rental-notice" role="note">
+            <span class="sec-rental-badge">※ 임대차 계약 시 ③ 생략 가능</span>
+            <span class="sec-rental-text">
+              <strong>전·월세(임대차)</strong> 계약은 법정 서식상 ③ 토지이용계획·공법상 이용제한 및 거래규제 기재를 생략(한방 <strong>「생략처리(임대차)」</strong>)할 수 있습니다. <strong>매매·교환</strong> 계약은 아래 조회값을 기준으로 필수 기재하세요.
+            </span>
+          </div>
           <div id="sec2Grid" class="field-grid"></div>
           <div id="sec2OtherWrap" style="margin-top:14px;">
             <div class="field-label" style="margin-bottom:4px;">그 밖의 공법상 이용제한 · 지역 · 지구 · 구역 전체 (토지이용계획)</div>
@@ -3761,7 +3798,7 @@
           badge: "토지거래허가구역",
           title: "토지거래허가구역 포함/저촉",
           summary: `${cnflcStr} 해당. 매매 시 구청 사전 허가 및 실거주 의무(4개월 내 전입·2년 실거주, 대지지분 기준 면적 여부 확인) 미안내 시 분쟁 위험 매우 높음.`,
-          guide: "③ '허가·신고 구역 여부' [토지거래허가구역] 체크 + 허가 조건·실거주 의무 특약 기재",
+          guide: "③ '허가·신고 구역 여부' [토지거래허가구역] 체크 + 허가 조건·실거주 의무 특약 기재 (매매·교환 필수 · 임대차는 ③ 생략 가능)",
         });
       } else if (broadPermit?.inRegion && broadPermit?.isMultiFamily) {
         risks.push({
@@ -3790,7 +3827,7 @@
           badge: spec.checkedLabels.join("·"),
           title: `${labelStr} 지정 지역`,
           summary: `${spec.regionLabel} 소재로 ${labelStr}에 해당합니다 (${spec.updatedAt} 고시 반영). 분양권 전매제한·재건축/재개발 조합원 지위 양도제한 및 대출 규제가 적용됩니다.`,
-          guide: `③ '투기지역 여부' [${labelStr}] 필수 체크 (토지·주택투기지역은 전국 해제 상태)`,
+          guide: `③ '투기지역 여부' [${labelStr}] 체크 (매매·교환 필수 · 임대차는 ③ 생략 가능 / 토지·주택투기지역은 전국 해제 상태)`,
         });
       } else if (spec) {
         risks.push({
@@ -3798,7 +3835,7 @@
           badge: "투기지역 없음",
           title: "투기지역·투기과열지구 미해당",
           summary: `${spec.updatedAt} 고시 기준 토지투기지역·주택투기지역·투기과열지구 지정 내역이 없습니다.`,
-          guide: "③ '투기지역 여부' 해당없음 (정부 고시 변동 시 국토부 공고 확인)",
+          guide: "③ '투기지역 여부' 해당없음 (임대차는 ③ 생략 가능 · 정부 고시 변동 시 국토부 공고 확인)",
         });
       }
 
@@ -4848,7 +4885,7 @@
       const others = lu.others?.length ? lu.others.map((x) => `${x.name}(${x.cnflc})`).join(", ") : "해당없음";
 
       return [
-        "[③ 토지이용계획 · 공법상 이용제한 및 거래규제]",
+        "[③ 토지이용계획 · 공법상 이용제한 및 거래규제] ※ 임대차 계약 시 ③ 생략 가능",
         `- 용도지역: ${zones}`,
         `- 용도지구: ${districts}`,
         `- 용도구역/정비구역: ${areas}`,
@@ -5742,14 +5779,15 @@
         );
       }
 
-      // 5. 용도지역 공란 / 해당 없음
+      // 5. 용도지역 공란 / 해당 없음 (임대차 계약은 ③ 토지이용계획·거래규제 전체 생략 가능)
+      const isRentalDeal = p.dealType === "임대";
       const zoneClean = (p.useZone || "").replace(/\s+/g, "");
-      if (!zoneClean || zoneClean === "해당없음" || zoneClean === "없음" || zoneClean === "-") {
+      if (!isRentalDeal && (!zoneClean || zoneClean === "해당없음" || zoneClean === "없음" || zoneClean === "-" || /생략/.test(zoneClean))) {
         add(
           "danger",
           "1쪽 ③",
           `용도지역이 '${p.useZone || "공란"}'으로 기재되어 있습니다`,
-          "임대차에서 건폐율·용적률 상한은 생략 가능하지만, '용도지역'(예: 제2종일반주거지역)은 토지이용계획 기준 기재 대상입니다."
+          "매매·교환 계약에서는 '용도지역'(예: 제2종일반주거지역)을 토지이용계획 기준으로 필수 기재해야 합니다. (※ 임대차 계약일 경우 ③ 항목 생략 가능)"
         );
       }
 
@@ -5996,13 +6034,19 @@
       }
       pushRow("위반건축물 여부", p.violationStatus, govViolLabel, violStatus, violNote);
 
-      // 9. 용도지역
+      // 9. 용도지역 (임대차 계약은 ③ 항목 생략 가능)
+      const isRentalCross = p.dealType === "임대";
       const govZone = lu.zones?.length ? lu.zones.map((x) => x.name).join(", ") : lc.prposArea1Nm || "";
       if (govZone) {
         const pClean = (p.useZone || "").replace(/\s+/g, "");
         const gClean = govZone.replace(/\s+/g, "");
-        const ok = pClean && pClean !== "해당없음" && (pClean.includes(gClean) || gClean.includes(pClean));
-        pushRow("용도지역", p.useZone, govZone, ok ? "ok" : "err", ok ? "일치" : "기재 수정 필요");
+        const isOmitted = !pClean || /생략|해당없음|없음|-/.test(pClean);
+        if (isRentalCross && isOmitted) {
+          pushRow("용도지역", p.useZone || "생략(임대차)", govZone, "ok", "임대차 생략 가능");
+        } else {
+          const ok = pClean && !isOmitted && (pClean.includes(gClean) || gClean.includes(pClean));
+          pushRow("용도지역", p.useZone, govZone, ok ? "ok" : "err", ok ? "일치" : "기재 수정 필요");
+        }
       }
 
       // 10. 토지거래허가구역
@@ -6010,8 +6054,13 @@
       let permitStatus = "ok";
       let permitNote = "일치";
       if (lu.hasLandTradePermit && p.landTradePermit !== "해당") {
-        permitStatus = "err";
-        permitNote = "🚨 허가구역 누락!";
+        if (isRentalCross) {
+          permitStatus = "ok";
+          permitNote = "임대차 생략 가능 (매매 시 필수)";
+        } else {
+          permitStatus = "err";
+          permitNote = "🚨 허가구역 누락!";
+        }
       } else if (!lu.hasLandTradePermit && p.landTradePermit === "해당") {
         permitStatus = "warn";
         permitNote = "표기 재확인";
@@ -6027,7 +6076,10 @@
           : `해당없음 (${govSpec.updatedAt} 고시)`;
         let specStatus = "ok";
         let specNote = "일치";
-        if (!pdfSpec.found) {
+        if (isRentalCross && !pdfSpec.speculationOverheated && !pdfSpec.landSpeculation && !pdfSpec.housingSpeculation) {
+          specStatus = "ok";
+          specNote = govSpec.checkedLabels?.length ? "임대차 생략 가능 (매매 시 필수)" : "일치";
+        } else if (!pdfSpec.found) {
           specStatus = govSpec.checkedLabels?.length ? "warn" : "ok";
           specNote = govSpec.checkedLabels?.length ? "PDF 표기 확인 필요" : "해당없음";
         } else if (govSpec.speculationOverheated && !pdfSpec.speculationOverheated) {
