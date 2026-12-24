@@ -3752,23 +3752,53 @@
         });
       }
 
-      // 3. 토지거래허가구역
+      // 3. 토지거래허가구역 (V-World 필지 + 광역 아파트 지정 교차 판별)
+      const broadPermit = landUse?.broadAptPermit;
       if (landUse?.hasLandTradePermit) {
         const cnflcStr = landUse.landTradePermit.map((x) => `${x.name}(${x.cnflc})`).join(", ");
         risks.push({
           level: "danger",
           badge: "토지거래허가구역",
           title: "토지거래허가구역 포함/저촉",
-          summary: `${cnflcStr} 해당. 매매 시 구청 사전 허가 및 실거주 의무(대지지분 기준 면적 여부 확인) 미안내 시 분쟁 위험 매우 높음.`,
-          guide: "③ 토지거래허가구역 필수 표기 + 허가 조건·실거주 의무 특약 기재",
+          summary: `${cnflcStr} 해당. 매매 시 구청 사전 허가 및 실거주 의무(4개월 내 전입·2년 실거주, 대지지분 기준 면적 여부 확인) 미안내 시 분쟁 위험 매우 높음.`,
+          guide: "③ '허가·신고 구역 여부' [토지거래허가구역] 체크 + 허가 조건·실거주 의무 특약 기재",
+        });
+      } else if (broadPermit?.inRegion && broadPermit?.isMultiFamily) {
+        risks.push({
+          level: "safe",
+          badge: "비아파트 확인",
+          title: "토지거래허가구역 미감지 (비아파트 추가 확인)",
+          summary: `${broadPermit.regionLabel}은 아파트 광역 허가구역이나 본 물건은 연립·다세대입니다. 동일 단지 내 아파트 포함·신통기획·재개발 등 개별 지정 여부를 확인하세요.`,
+          guide: "토지이음(eum.go.kr)에서 지번별 개별 허가구역 지정 여부만 최종 확인",
         });
       } else {
         risks.push({
           level: "safe",
           badge: "허가구역 없음",
           title: "토지거래허가구역 미해당",
-          summary: "토지이용계획 API 조회 기준 토지거래허가구역 지정 내역이 없습니다.",
+          summary: "토지이용계획 API 및 광역 아파트 지정 기준 토지거래허가구역 해당 내역이 없습니다.",
           guide: "최신 고시 변동만 토지이음(eum.go.kr)에서 최종 확인",
+        });
+      }
+
+      // 3-2. 투기지역 여부 (토지투기지역 / 주택투기지역 / 투기과열지구)
+      const spec = landUse?.speculation;
+      if (spec?.checkedLabels?.length > 0) {
+        const labelStr = spec.checkedLabels.join(", ");
+        risks.push({
+          level: "warning",
+          badge: spec.checkedLabels.join("·"),
+          title: `${labelStr} 지정 지역`,
+          summary: `${spec.regionLabel} 소재로 ${labelStr}에 해당합니다 (${spec.updatedAt} 고시 반영). 분양권 전매제한·재건축/재개발 조합원 지위 양도제한 및 대출 규제가 적용됩니다.`,
+          guide: `③ '투기지역 여부' [${labelStr}] 필수 체크 (토지·주택투기지역은 전국 해제 상태)`,
+        });
+      } else if (spec) {
+        risks.push({
+          level: "safe",
+          badge: "투기지역 없음",
+          title: "투기지역·투기과열지구 미해당",
+          summary: `${spec.updatedAt} 고시 기준 토지투기지역·주택투기지역·투기과열지구 지정 내역이 없습니다.`,
+          guide: "③ '투기지역 여부' 해당없음 (정부 고시 변동 시 국토부 공고 확인)",
         });
       }
 
@@ -4374,7 +4404,21 @@
         : "해당없음";
       const permitStr = lu.hasLandTradePermit
         ? lu.landTradePermit.map((x) => `${x.name} (${x.cnflc})`).join(", ")
-        : "해당없음";
+        : lu.broadAptPermit?.inRegion && lu.broadAptPermit?.isMultiFamily
+          ? `해당없음 (비아파트 · 동일단지 아파트 포함/개별 고시 여부 토지이음 확인)`
+          : "해당없음 (최신 고시는 토지이음 확인)";
+
+      const spec = lu.speculation || {
+        landSpeculation: false,
+        housingSpeculation: false,
+        speculationOverheated: false,
+        regionLabel: "",
+        checkedLabels: [],
+        summaryText: "해당없음",
+        updatedAt: "",
+      };
+      const specCheckPreview = `${spec.landSpeculation ? "☑" : "☐"} 토지투기지역 · ${spec.housingSpeculation ? "☑" : "☐"} 주택투기지역 · ${spec.speculationOverheated ? "☑" : "☐"} 투기과열지구`;
+      const specSub = `${specCheckPreview}${spec.regionLabel ? ` (${spec.regionLabel}` : " ("}${spec.updatedAt ? ` · ${spec.updatedAt} 고시 반영)` : " 고시 기준)"}`;
 
       const bcMaxNum = lu.statutoryLimits?.bcMax
         ? lu.statutoryLimits.bcMax.replace(/[^0-9.]/g, "")
@@ -4408,18 +4452,32 @@
           highlight: lu.areas?.length ? "warning" : "",
         },
         {
-          label: "토지거래허가구역 여부",
-          value: lu.hasLandTradePermit ? "⚠️ 해당 (사전 허가 필요)" : "해당없음",
+          label: "허가·신고 구역 여부 (토지거래허가구역)",
+          value: lu.hasLandTradePermit ? "☑ 토지거래허가구역 해당 (사전 허가 필요)" : "☐ 해당없음",
           sub: permitStr,
           copyKey: "sec2_permit",
           copyVal: hm
             ? lu.hasLandTradePermit
-              ? permitStr
+              ? "토지거래허가구역"
               : "해당없음"
             : lu.hasLandTradePermit
               ? `토지거래허가구역 해당 (${permitStr})`
               : "토지거래허가구역 해당없음",
           highlight: lu.hasLandTradePermit ? "danger" : "",
+        },
+        {
+          label: "투기지역 여부",
+          value: spec.checkedLabels?.length
+            ? `⚠️ ${spec.checkedLabels.join(", ")} 해당`
+            : "해당없음",
+          sub: specSub,
+          copyKey: "sec2_speculation",
+          copyVal: hm
+            ? spec.summaryText || "해당없음"
+            : spec.checkedLabels?.length
+              ? `투기지역 여부: ${spec.checkedLabels.join(", ")} 해당 (${spec.regionLabel || "고시 기준"})`
+              : "투기지역 여부: 해당없음",
+          highlight: spec.checkedLabels?.length ? "warning" : "",
         },
         {
           label: "건폐율 (현황 / 법정 상한 참고)",
@@ -4664,6 +4722,18 @@
       pushQ("sec2_zone", "3번 공법", "용도지역", zonesStr);
       if (districtsStr !== "해당없음") pushQ("sec2_district", "3번 공법", "용도지구", districtsStr);
       if (areasStr !== "해당없음") pushQ("sec2_area", "3번 공법", "용도구역", areasStr);
+      pushQ(
+        "sec2_permit",
+        "3번 공법",
+        "허가·신고 구역",
+        lu.hasLandTradePermit ? "토지거래허가구역" : "해당없음"
+      );
+      pushQ(
+        "sec2_speculation",
+        "3번 공법",
+        "투기지역 여부",
+        spec.summaryText || "해당없음"
+      );
       if (b.bcRat) pushQ("sec2_bc", "3번 공법", "건폐율 (현황)", hm ? String(b.bcRat) : `${b.bcRat}%`);
       if (hm && bcMaxNum) pushQ("sec2_bc_max", "3번 공법", "건폐율 (법정상한)", bcMaxNum);
       if (b.vlRat) pushQ("sec2_vl", "3번 공법", "용적률 (현황)", hm ? String(b.vlRat) : `${b.vlRat}%`);
@@ -4712,6 +4782,7 @@
         ["건축물대장 생성일", dt.buildingCrtnDay || "-"],
         ["토지대장 갱신일", dt.landLedgerUpdt || "-"],
         ["토지이용계획 갱신일", dt.landUseUpdt || "-"],
+        ["규제지역 고시 반영일", dt.regulationUpdatedAt || "-"],
         ["대지권등록부 갱신일", dt.landShareUpdt || "-"],
         ["토지특성 기준년도", dt.landCharYear ? `${dt.landCharYear}년` : "-"],
         ["공시지가 기준년도", dt.landPriceYear ? `${dt.landPriceYear}년` : "-"],
@@ -4770,6 +4841,10 @@
       const permit = lu.hasLandTradePermit
         ? `해당 (${lu.landTradePermit.map((x) => `${x.name}/${x.cnflc}`).join(", ")})`
         : "해당없음";
+      const spec = lu.speculation;
+      const specText = spec?.checkedLabels?.length
+        ? `${spec.checkedLabels.join(", ")} 해당 (${spec.regionLabel || ""}${spec.updatedAt ? `, ${spec.updatedAt} 고시 기준` : ""})`
+        : `해당없음${spec?.updatedAt ? ` (${spec.updatedAt} 고시 기준)` : ""}`;
       const others = lu.others?.length ? lu.others.map((x) => `${x.name}(${x.cnflc})`).join(", ") : "해당없음";
 
       return [
@@ -4777,7 +4852,8 @@
         `- 용도지역: ${zones}`,
         `- 용도지구: ${districts}`,
         `- 용도구역/정비구역: ${areas}`,
-        `- 토지거래허가구역: ${permit}`,
+        `- 허가·신고 구역(토지거래허가구역): ${permit}`,
+        `- 투기지역 여부: ${specText}`,
         `- 건폐율 / 용적률: 현황 ${b.bcRat || "-"}% / ${b.vlRat || "-"}%${
           lu.statutoryLimits ? ` (법정상한 참고: 건폐율 ${lu.statutoryLimits.bcMax}, 용적률 ${lu.statutoryLimits.vlMax})` : ""
         }`,
@@ -5433,6 +5509,26 @@
         else landTradePermit = "미체크";
       }
 
+      // 투기지역 여부 (토지투기지역 / 주택투기지역 / 투기과열지구)
+      const parseSpecBox = (label) => {
+        const m = t1.match(new RegExp(`\\[\\s*([√Vv✓✔■●xX×\\s])\\s*\\]\\s*${label}`));
+        if (!m) return null;
+        return /[√Vv✓✔■●]/.test(m[1]);
+      };
+      const pdfLandSpec = parseSpecBox("토지투기지역");
+      const pdfHousingSpec = parseSpecBox("주택투기지역");
+      const pdfOverheated = parseSpecBox("투기과열지구");
+      const pdfSpecFound = pdfLandSpec !== null || pdfHousingSpec !== null || pdfOverheated !== null;
+      const pdfSpecChecked = [];
+      if (pdfLandSpec) pdfSpecChecked.push("토지투기지역");
+      if (pdfHousingSpec) pdfSpecChecked.push("주택투기지역");
+      if (pdfOverheated) pdfSpecChecked.push("투기과열지구");
+      const speculationLabel = !pdfSpecFound
+        ? "미확인"
+        : pdfSpecChecked.length > 0
+          ? pdfSpecChecked.join(", ")
+          : "미체크(해당없음)";
+
       // ── Page 2 ──
       const t2 = p2.fullText;
       const ancConfDate = findTokenAnchor(p2.items, "확정일자부여현황", { nyMin: 0.04, nyMax: 0.20 });
@@ -5542,6 +5638,14 @@
         useDistrict,
         useArea,
         landTradePermit,
+        speculation: {
+          found: pdfSpecFound,
+          landSpeculation: Boolean(pdfLandSpec),
+          housingSpeculation: Boolean(pdfHousingSpec),
+          speculationOverheated: Boolean(pdfOverheated),
+          checkedLabels: pdfSpecChecked,
+          label: speculationLabel,
+        },
         confirmedDateChecked,
         taxArrearsChecked,
         residentRegChecked,
@@ -5914,6 +6018,34 @@
       }
       pushRow("토지거래허가구역", p.landTradePermit, govPermit, permitStatus, permitNote);
 
+      // 10-2. 투기지역 여부 (토지투기지역 / 주택투기지역 / 투기과열지구)
+      const govSpec = lu.speculation;
+      if (govSpec) {
+        const pdfSpec = p.speculation || { found: false, checkedLabels: [], label: "미확인" };
+        const govSpecLabel = govSpec.checkedLabels?.length
+          ? `${govSpec.checkedLabels.join(", ")} (${govSpec.updatedAt} 고시)`
+          : `해당없음 (${govSpec.updatedAt} 고시)`;
+        let specStatus = "ok";
+        let specNote = "일치";
+        if (!pdfSpec.found) {
+          specStatus = govSpec.checkedLabels?.length ? "warn" : "ok";
+          specNote = govSpec.checkedLabels?.length ? "PDF 표기 확인 필요" : "해당없음";
+        } else if (govSpec.speculationOverheated && !pdfSpec.speculationOverheated) {
+          specStatus = "err";
+          specNote = "🚨 투기과열지구 누락!";
+        } else if (!govSpec.speculationOverheated && pdfSpec.speculationOverheated) {
+          specStatus = "warn";
+          specNote = "투기과열지구 재확인";
+        } else if (
+          (!govSpec.landSpeculation && pdfSpec.landSpeculation) ||
+          (!govSpec.housingSpeculation && pdfSpec.housingSpeculation)
+        ) {
+          specStatus = "warn";
+          specNote = "해제 지역 재확인";
+        }
+        pushRow("투기지역 여부", pdfSpec.label, govSpecLabel, specStatus, specNote);
+      }
+
       // 11. 승강기 (3쪽)
       const govElev = (b.rideUseElvtCnt || 0) > 0;
       const elevOk = (govElev && p.elevatorStatus === "있음") || (!govElev && p.elevatorStatus === "없음");
@@ -6111,7 +6243,8 @@
         ["준공년도 / 대장상 용도", `${p.builtDateRaw || "-"}${p.builtDateNorm && p.builtDateNorm !== p.builtDateRaw ? ` → ${p.builtDateNorm}` : ""} / ${p.bldgPurpose || "-"}`],
         ["주구조 / 방향", `${p.structure || "-"} / ${p.direction || "-"}`],
         ["내진설계 / 위반여부", `${p.seismic || "-"} / ${p.violationStatus}`],
-        ["용도지역 / 토지거래허가", `${p.useZone || "-"} / ${p.landTradePermit}`],
+        ["용도지역", p.useZone || "-"],
+        ["허가구역 / 투기지역", `${p.landTradePermit} / ${p.speculation?.label || "미확인"}`],
         ["최우선변제금 (임대)", p.priorityRangeMan !== null ? `범위 ${fmtNum(p.priorityRangeMan)}만원 / 금액 ${fmtNum(p.priorityAmountMan)}만원` : "-"],
         ["주차장 / 승강기 / 감지기", `${p.parkingType} / ${p.elevatorStatus} / ${p.smokeDetector}`],
         ["중개보수 / 합계", p.feeAmount !== null ? `보수 ${fmtNum(p.feeAmount)}원 / 계 ${fmtNum(p.totalFeeAmount)}원${p.formulaLine ? ` (${p.formulaLine})` : ""}` : "-"],
