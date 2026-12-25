@@ -2975,94 +2975,8 @@
         <span class="feature-pill">📄 기존·신규 한방 PDF 1초 자동 검수</span>
       </div>
 
-      <!-- 2인 1조 환상의 호흡! 일석양조 실무 사용설명서 -->
-      <div class="duo-guide" aria-label="부동산 2인 1조 실무 사용설명서">
-        <div class="duo-guide-head">
-          <div>
-            <span class="duo-kicker">✨ 일석양조(一石兩鳥) 실무 꿀팁</span>
-            <div class="duo-title">🤝 둘이 근무할 땐 이렇게! 환상의 2인 1조 계약 준비법</div>
-            <div class="duo-sub">예전처럼 공부 나올 때까지 기다렸다 작성하지 마세요! 동시에 달리고 마지막에 딱 맞추면 <strong>오타 ZERO · 시간은 절반</strong>입니다.</div>
-          </div>
-          <button type="button" class="btn btn-outline" id="btnEmptyGuide" style="padding:7px 12px; font-size:12.5px;">📖 전체 사용설명서 보기</button>
-        </div>
-
-        <div class="duo-compare">
-          <div class="duo-compare-box before">
-            <span class="duo-compare-label">😫 BEFORE · 예전 방식</span>
-            <div>
-              <span class="duo-flow-strike">공부 발급 끝날 때까지 대기</span> → 서류 넘겨받고 나서야 확인·설명서 작성 시작 → 급하게 입력하다 오타·누락 걱정 💦
-            </div>
-          </div>
-          <div class="duo-compare-box after">
-            <span class="duo-compare-label">🚀 AFTER · Korealtor 2인 1조</span>
-            <div>
-              <strong>기다림 ZERO!</strong> 한 분은 Korealtor로 바로 작성 ⚡ 한 분은 동시에 공부 발급 → 마지막에 양쪽 딱 대조하면 끝! 🎉
-            </div>
-          </div>
-        </div>
-
-        <div class="duo-split">
-          <div class="duo-role-card role-a">
-            <div class="duo-role-top">
-              <div class="duo-avatar">
-                <span class="duo-avatar-icon" aria-hidden="true">🧑‍💻</span>
-                <span>A 담당 (스피드 작성러)</span>
-              </div>
-              <span class="duo-tool-pill">Korealtor + 한방</span>
-            </div>
-            <div class="duo-role-heading">확인·설명서 초스피드 작성</div>
-            <ul class="duo-role-list">
-              <li>Korealtor에서 주소 검색 후 <strong>⚡ 한방 퀵 복붙</strong>으로 슥슥 입력</li>
-              <li>위반건축물·근생빌라·토지거래허가 등 <strong>과태료 위험요소</strong> 먼저 체크!</li>
-            </ul>
-          </div>
-
-          <div class="duo-vs-col" aria-hidden="true">
-            <div class="duo-sync-badge">⚡ 동시<br />진행!</div>
-          </div>
-
-          <div class="duo-role-card role-b">
-            <div class="duo-role-top">
-              <div class="duo-avatar">
-                <span class="duo-avatar-icon" aria-hidden="true">🗂️</span>
-                <span>B 담당 (공부 발급러)</span>
-              </div>
-              <span class="duo-tool-pill">정부24 · 세움터 · 등기소</span>
-            </div>
-            <div class="duo-role-heading">작성과 상관없이 실제 공부 발급</div>
-            <ul class="duo-role-list">
-              <li>A의 작성 순서 기다리지 말고 <strong>실제 원본 공부</strong>를 바로 발급·출력</li>
-              <li>건축물대장 · 토지대장 · 등기부등본 · 토지이용계획확인원 4종 챙기기!</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="duo-merge-arrow" aria-hidden="true">
-          <span class="duo-merge-pill">⬇️ 합체! 마지막 1분 크로스체크</span>
-        </div>
-
-        <div class="duo-crosscheck">
-          <div class="duo-crosscheck-title">🎯 A가 작성한 확인·설명서 🆚 B가 뗀 실제 공부 원본, 양쪽 딱! 대조하기</div>
-          <div class="duo-crosscheck-desc">
-            완성된 확인·설명서와 B가 발급해 둔 <strong>실제 대장 원본</strong>을 나란히 비교하면 끝!
-            한방에서 뽑은 PDF를 <strong>📄 한방 PDF 검수</strong>에 한 번 더 올려주시면 누락 체크박스·중개보수 계산 실수까지 1초 만에 2중 차단됩니다.
-          </div>
-          <div class="duo-benefits">
-            <div class="duo-benefit-chip">
-              <strong>🛡️ 공공데이터 오차 적발</strong>
-              가끔 다른 공공API와 실제 대장 차이를 즉시 발견!
-            </div>
-            <div class="duo-benefit-chip">
-              <strong>✍️ 오타·누락 원천 봉쇄</strong>
-              교차 확인으로 실수·과태료 걱정 끝!
-            </div>
-            <div class="duo-benefit-chip">
-              <strong>⏱️ 준비 시간 2배 절약</strong>
-              발급 대기 시간 ZERO, 바로 일석양조!
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- 2인 1조 환상의 호흡! 일석양조 실무 사용설명서 (단일 템플릿 마운트) -->
+      <div id="emptyDuoGuideMount"></div>
     </section>
 
     <!-- Loading State -->
@@ -3505,91 +3419,7 @@
           </div>
         </div>
 
-        <div class="duo-guide" style="margin-top:0;">
-          <div class="duo-guide-head" style="margin-bottom:14px;">
-            <div>
-              <span class="duo-kicker">✨ 일석양조(一石兩鳥) 추천 워크플로우</span>
-              <div class="duo-title">🤝 둘이 근무할 땐 이렇게! 환상의 2인 1조 팀플레이</div>
-              <div class="duo-sub">예전처럼 공부 나오기를 기다렸다가 받아서 작성하던 시대는 끝! 동시에 돌리고 마지막에 교차 비교하세요.</div>
-            </div>
-          </div>
-
-          <div class="duo-compare">
-            <div class="duo-compare-box before">
-              <span class="duo-compare-label">😫 BEFORE · 예전 방식</span>
-              <div>
-                <span class="duo-flow-strike">공부 나올 때까지 기다림</span> → 서류 받아서 확인·설명서 작성 → 시간은 2배 걸리고 오타 걱정 💦
-              </div>
-            </div>
-            <div class="duo-compare-box after">
-              <span class="duo-compare-label">🚀 AFTER · Korealtor 2인 1조</span>
-              <div>
-                <strong>기다림 ZERO!</strong> 작성과 공부 발급을 동시에 진행 → 마지막에 양쪽 비교해서 오타 방지 + 시간 절약 🎉
-              </div>
-            </div>
-          </div>
-
-          <div class="duo-split">
-            <div class="duo-role-card role-a">
-              <div class="duo-role-top">
-                <div class="duo-avatar">
-                  <span class="duo-avatar-icon" aria-hidden="true">🧑‍💻</span>
-                  <span>A 담당 (작성)</span>
-                </div>
-                <span class="duo-tool-pill">Korealtor + 한방</span>
-              </div>
-              <div class="duo-role-heading">화면 보며 확인·설명서 작성</div>
-              <ul class="duo-role-list">
-                <li>Korealtor 조회 결과로 한방 확인·설명서를 초스피드 입력</li>
-                <li>위반건축물·대지지분·공시가격 사각지대 미리 파악</li>
-              </ul>
-            </div>
-
-            <div class="duo-vs-col" aria-hidden="true">
-              <div class="duo-sync-badge">⚡ 동시<br />진행!</div>
-            </div>
-
-            <div class="duo-role-card role-b">
-              <div class="duo-role-top">
-                <div class="duo-avatar">
-                  <span class="duo-avatar-icon" aria-hidden="true">🗂️</span>
-                  <span>B 담당 (공부 발급)</span>
-                </div>
-                <span class="duo-tool-pill">정부24 · 세움터 · 등기소</span>
-              </div>
-              <div class="duo-role-heading">별도로 실제 공부 챙기기</div>
-              <ul class="duo-role-list">
-                <li>작성과 상관없이 실제 건축물대장·토지대장·등기부등본 발급</li>
-                <li>계약서 첨부용 원본 서류 세트를 동시에 준비 완료!</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="duo-merge-arrow" aria-hidden="true">
-            <span class="duo-merge-pill">⬇️ 마지막 1분, 양쪽 나란히 대조!</span>
-          </div>
-
-          <div class="duo-crosscheck">
-            <div class="duo-crosscheck-title">🎯 양쪽 비교하면 오타 방지 + 시간 절약, 말 그대로 일석양조!</div>
-            <div class="duo-crosscheck-desc">
-              A가 작성한 확인·설명서와 B가 뗀 실제 공부를 대조하면 <strong>① 공공데이터와 실제 대장의 간헐적 불일치</strong>도 바로 잡아내고, <strong>② 사람 손 오타·누락</strong>도 싹 걸러낼 수 있습니다.
-            </div>
-            <div class="duo-benefits">
-              <div class="duo-benefit-chip">
-                <strong>🛡️ 공공데이터 오차 적발</strong>
-                실제 대장 기준으로 최종 확정!
-              </div>
-              <div class="duo-benefit-chip">
-                <strong>✍️ 오타·누락 원천 차단</strong>
-                두 눈으로 크로스체크 완료!
-              </div>
-              <div class="duo-benefit-chip">
-                <strong>⏱️ 계약 준비 시간 절반</strong>
-                기다림 없는 동시 작업!
-              </div>
-            </div>
-          </div>
-        </div>
+        <div id="modalDuoGuideMount"></div>
 
         <div class="guide-solo-tip">
           <strong>💡 혼자 근무하실 때도 이렇게 쓰세요!</strong><br />
@@ -4464,16 +4294,55 @@
       }
     }
 
-    function renderDynamicSections() {
-      const d = state.data;
+    function explainRoadSide(raw) {
+      const s = String(raw || "").trim();
+      if (!s || s === "-") return { text: "-", level: "" };
+      if (s.includes("맹지")) return { text: "맹지 (도로 미접 · 접근성 주의)", level: "danger" };
+      if (s.includes("(불)")) {
+        return {
+          text: s.includes("각")
+            ? "폭 8m 미만 코너 골목 · 차량 불가"
+            : "폭 8m 미만 골목 · 차량 불가",
+          level: "warning",
+        };
+      }
+      if (s.includes("세로")) {
+        return {
+          text: s.includes("각")
+            ? "폭 8m 미만 코너(2면) · 차량 가능"
+            : "폭 8m 미만 도로 · 차량 가능",
+          level: "",
+        };
+      }
+      if (s.includes("소로")) {
+        return {
+          text: s.includes("각") ? "폭 8~12m 도로 · 코너(2면)" : "폭 8~12m 도로 접함",
+          level: "",
+        };
+      }
+      if (s.includes("중로")) {
+        return {
+          text: s.includes("각") ? "폭 12~25m 도로 · 코너(2면)" : "폭 12~25m 도로 접함",
+          level: "",
+        };
+      }
+      if (s.includes("광대")) {
+        return {
+          text: s.includes("각") ? "폭 25m 이상 대로 · 코너(2면)" : "폭 25m 이상 대로 접함",
+          level: "",
+        };
+      }
+      return { text: s, level: "" };
+    }
+
+    function buildDynamicRenderContext(d, u) {
       const b = d.building || {};
       const land = d.land || {};
       const lc = d.landChar || {};
       const lu = d.landUse || {};
       const lp = d.landPrice;
-      const u = state.selectedUnit;
+      const hm = state.hanbangMode;
 
-      // 상단 Sticky Bar
       const jibunStr =
         b.platPlc ||
         (land.ldCodeNm ? `${land.ldCodeNm} ${land.mnnmSlno}` : "") ||
@@ -4481,6 +4350,52 @@
         state.lastQuery?.displayAddr ||
         "";
       const roadStr = b.newPlatPlc || state.roadAddress || "";
+      const unitPurps = u?.mainPurps || b.mainPurpsCdNm || "-";
+      const unitEtcPurps = u?.etcPurps || b.etcPurps || "";
+      const isViol = b.violBldYn === "Y" || u?.violBldYn === "Y";
+      const floorText = u?.floorDisplay
+        ? `${u.floorDisplay} / 지상 ${u.dongGrndFlrCnt || b.grndFlrCnt || "-"}층${
+            (u.dongUgrndFlrCnt ?? b.ugrndFlrCnt) > 0
+              ? ` (지하 ${u.dongUgrndFlrCnt ?? b.ugrndFlrCnt}층)`
+              : ""
+          }`
+        : `지상 ${b.grndFlrCnt || 0}층${b.ugrndFlrCnt > 0 ? ` / 지하 ${b.ugrndFlrCnt}층` : ""}`;
+
+      const zonesStr = lu.zones?.length
+        ? lu.zones.map((x) => x.name).join(", ")
+        : lc.prposArea1Nm || "-";
+      const districtsStr = lu.districts?.length
+        ? lu.districts.map((x) => `${x.name}(${x.cnflc})`).join(", ")
+        : "해당없음";
+      const areasStr = lu.areas?.length
+        ? lu.areas.map((x) => `${x.name}(${x.cnflc})`).join(", ")
+        : "해당없음";
+      const spec = lu.speculation || {
+        landSpeculation: false,
+        housingSpeculation: false,
+        speculationOverheated: false,
+        regionLabel: "",
+        checkedLabels: [],
+        summaryText: "해당없음",
+        updatedAt: "",
+      };
+      const bcMaxNum = lu.statutoryLimits?.bcMax
+        ? lu.statutoryLimits.bcMax.replace(/[^0-9.]/g, "")
+        : "";
+      const vlMaxNum = lu.statutoryLimits?.vlMax
+        ? lu.statutoryLimits.vlMax.replace(/%/g, "").trim()
+        : "";
+      const housePrice = u?.housingPrice || d.indvdHousingPrice;
+
+      return {
+        b, land, lc, lu, lp, hm,
+        jibunStr, roadStr, unitPurps, unitEtcPurps, isViol, floorText,
+        zonesStr, districtsStr, areasStr, spec, bcMaxNum, vlMaxNum, housePrice,
+      };
+    }
+
+    function renderStickyAndUnitHeader(d, u, ctx) {
+      const { b, jibunStr, roadStr } = ctx;
       const unitTag = u ? ` · ${u.dongNm ? u.dongNm + " " : ""}${u.hoNm}${u.hoNm.endsWith("호") ? "" : "호"}` : "";
       $("barAddrTitle").textContent = `${b.bldNm ? b.bldNm + " — " : ""}${jibunStr}${unitTag}`;
       $("barTypeBadge").textContent = d.isCollective
@@ -4488,7 +4403,6 @@
         : `일반건축물 (${b.mainPurpsCdNm || "단독/다가구"})`;
       $("barAddrSub").textContent = `${roadStr ? "도로명: " + roadStr + "  |  " : ""}PNU: ${d.query.pnu}`;
 
-      // 집합건물 퀵 요약 배지
       if (d.isCollective && u) {
         const pills = [];
         if (u.exclusiveArea) pills.push(`<span class="unit-stat-pill">전용 ${fmtArea(u.exclusiveArea, u.exclusivePyung)}</span>`);
@@ -4499,8 +4413,9 @@
       } else {
         $("unitQuickStats").innerHTML = "";
       }
+    }
 
-      // ── 과태료 예방 경고 레이더 ──
+    function renderRiskRadarCard(d, u) {
       const risks = computeRiskRadar(d, u);
       const dangerCnt = risks.filter((r) => r.level === "danger").length;
       const warnCnt = risks.filter((r) => r.level === "warning").length;
@@ -4531,9 +4446,10 @@
         `
         )
         .join("");
+    }
 
-      // ── ① 대상물건의 표시: 토지 ──
-      const hm = state.hanbangMode;
+    function renderSection1LandAndBuilding(d, u, ctx) {
+      const { b, land, hm, jibunStr, roadStr, unitPurps, unitEtcPurps, isViol, floorText } = ctx;
       const areaDiff =
         land.area && b.platArea
           ? Math.round(Math.abs(land.area - b.platArea) * 100) / 100
@@ -4590,21 +4506,9 @@
       ];
       $("sec1LandGrid").innerHTML = landFields.map(makeFieldBox).join("");
 
-      // ── ① 대상물건의 표시: 건축물 ──
-      const unitPurps = u?.mainPurps || b.mainPurpsCdNm || "-";
-      const unitEtcPurps = u?.etcPurps || b.etcPurps || "";
       const isPurposeRisk = NON_RESIDENTIAL_KEYWORDS.some((kw) =>
         `${unitPurps} ${unitEtcPurps}`.includes(kw)
       );
-      const isViol = b.violBldYn === "Y" || u?.violBldYn === "Y";
-      const floorText = u?.floorDisplay
-        ? `${u.floorDisplay} / 지상 ${u.dongGrndFlrCnt || b.grndFlrCnt || "-"}층${
-            (u.dongUgrndFlrCnt ?? b.ugrndFlrCnt) > 0
-              ? ` (지하 ${u.dongUgrndFlrCnt ?? b.ugrndFlrCnt}층)`
-              : ""
-          }`
-        : `지상 ${b.grndFlrCnt || 0}층${b.ugrndFlrCnt > 0 ? ` / 지하 ${b.ugrndFlrCnt}층` : ""}`;
-
       const bldgFields = [];
       if (d.isCollective && u) {
         bldgFields.push(
@@ -4740,8 +4644,9 @@
       );
 
       $("sec1BldgGrid").innerHTML = bldgFields.map(makeFieldBox).join("");
+    }
 
-      // 전유공용면적 세부 테이블 (집합건물)
+    function renderFloorAndAreaTables(d, u) {
       const areaWrap = $("areaBreakdownWrap");
       if (d.isCollective && u?.areaBreakdown?.length > 0) {
         areaWrap.classList.remove("hidden");
@@ -4763,7 +4668,6 @@
         areaWrap.classList.add("hidden");
       }
 
-      // 층별개요 (일반건축물: 바로 표시 / 집합건물: 아코디언)
       const floors = d.floors || [];
       const genWrap = $("generalFloorsWrap");
       const colWrap = $("collectiveFloorsWrap");
@@ -4809,41 +4713,18 @@
         genWrap.classList.add("hidden");
         colWrap.classList.add("hidden");
       }
+    }
 
-      // ── ② 공법상 이용제한 및 거래규제 ──
-      const zonesStr = lu.zones?.length
-        ? lu.zones.map((x) => x.name).join(", ")
-        : lc.prposArea1Nm || "-";
-      const districtsStr = lu.districts?.length
-        ? lu.districts.map((x) => `${x.name}(${x.cnflc})`).join(", ")
-        : "해당없음";
-      const areasStr = lu.areas?.length
-        ? lu.areas.map((x) => `${x.name}(${x.cnflc})`).join(", ")
-        : "해당없음";
+    function renderSection3LandUse(ctx) {
+      const { b, lc, lu, hm, zonesStr, districtsStr, areasStr, spec, bcMaxNum, vlMaxNum } = ctx;
       const permitStr = lu.hasLandTradePermit
         ? lu.landTradePermit.map((x) => `${x.name} (${x.cnflc})`).join(", ")
         : lu.broadAptPermit?.inRegion && lu.broadAptPermit?.isMultiFamily
           ? `해당없음 (비아파트 · 동일단지 아파트 포함/개별 고시 여부 토지이음 확인)`
           : "해당없음 (최신 고시는 토지이음 확인)";
 
-      const spec = lu.speculation || {
-        landSpeculation: false,
-        housingSpeculation: false,
-        speculationOverheated: false,
-        regionLabel: "",
-        checkedLabels: [],
-        summaryText: "해당없음",
-        updatedAt: "",
-      };
       const specCheckPreview = `${spec.landSpeculation ? "☑" : "☐"} 토지투기지역 · ${spec.housingSpeculation ? "☑" : "☐"} 주택투기지역 · ${spec.speculationOverheated ? "☑" : "☐"} 투기과열지구`;
       const specSub = `${specCheckPreview}${spec.regionLabel ? ` (${spec.regionLabel}` : " ("}${spec.updatedAt ? ` · ${spec.updatedAt} 고시 반영)` : " 고시 기준)"}`;
-
-      const bcMaxNum = lu.statutoryLimits?.bcMax
-        ? lu.statutoryLimits.bcMax.replace(/[^0-9.]/g, "")
-        : "";
-      const vlMaxNum = lu.statutoryLimits?.vlMax
-        ? lu.statutoryLimits.vlMax.replace(/%/g, "").trim()
-        : "";
 
       const sec2Fields = [
         {
@@ -4957,8 +4838,10 @@
             )
             .join("")
         : `<span style="font-size:13px; color:var(--text-muted);">조회된 공법상 제한 항목이 없습니다.</span>`;
+    }
 
-      // ── ③ 입지 · 주차 · 승강기 · 공시가격 참고 ──
+    function renderSection58LocationAndPrices(d, ctx) {
+      const { b, lc, lp, hm, housePrice } = ctx;
       const pb = b.parkingBreakdown || {};
       const parkingParts = [];
       if (pb.indrAuto) parkingParts.push(`옥내자주식 ${pb.indrAuto}대`);
@@ -4970,7 +4853,6 @@
           ? (b.totalParking / b.households).toFixed(2)
           : null;
 
-      const housePrice = u?.housingPrice || d.indvdHousingPrice;
       const housePriceText = housePrice?.price
         ? `${fmtKrw(housePrice.price)} (${fmtNum(housePrice.price)}원)`
         : "공시가격 미조회";
@@ -4982,55 +4864,12 @@
           ? "해당 호실 공동주택 공시가격 없음"
           : "개별주택 공시가격 미등재";
 
-      const landPriceText = lp?.pricePerM2
-        ? `${fmtNum(lp.pricePerM2)}원 / ㎡`
-        : "-";
+      const landPriceText = lp?.pricePerM2 ? `${fmtNum(lp.pricePerM2)}원 / ㎡` : "-";
       const landPriceSub = lp?.pricePerM2
         ? `${lp.stdrYear}년 기준 (공시 ${lp.pblntfDe || "-"})${
             lp.totalLandValue ? ` · 필지환산 약 ${fmtKrw(lp.totalLandValue)}` : ""
           }`
         : "";
-
-      function explainRoadSide(raw) {
-        const s = String(raw || "").trim();
-        if (!s || s === "-") return { text: "-", level: "" };
-        if (s.includes("맹지")) return { text: "맹지 (도로 미접 · 접근성 주의)", level: "danger" };
-        if (s.includes("(불)")) {
-          return {
-            text: s.includes("각")
-              ? "폭 8m 미만 코너 골목 · 차량 불가"
-              : "폭 8m 미만 골목 · 차량 불가",
-            level: "warning",
-          };
-        }
-        if (s.includes("세로")) {
-          return {
-            text: s.includes("각")
-              ? "폭 8m 미만 코너(2면) · 차량 가능"
-              : "폭 8m 미만 도로 · 차량 가능",
-            level: "",
-          };
-        }
-        if (s.includes("소로")) {
-          return {
-            text: s.includes("각") ? "폭 8~12m 도로 · 코너(2면)" : "폭 8~12m 도로 접함",
-            level: "",
-          };
-        }
-        if (s.includes("중로")) {
-          return {
-            text: s.includes("각") ? "폭 12~25m 도로 · 코너(2면)" : "폭 12~25m 도로 접함",
-            level: "",
-          };
-        }
-        if (s.includes("광대")) {
-          return {
-            text: s.includes("각") ? "폭 25m 이상 대로 · 코너(2면)" : "폭 25m 이상 대로 접함",
-            level: "",
-          };
-        }
-        return { text: s, level: "" };
-      }
       const roadInfo = explainRoadSide(lc.roadSideCodeNm);
 
       const sec3Fields = [
@@ -5046,10 +4885,7 @@
         {
           label: "[5번] 주차장 (총 주차대수)",
           value: b.totalParking > 0 ? `총 ${fmtNum(b.totalParking)}대 (주차 가능)` : "0대 (주차장 없음/미기재)",
-          sub: [
-            parkPerHhld ? `세대당 ${parkPerHhld}대` : "",
-            parkingParts.join(", "),
-          ]
+          sub: [parkPerHhld ? `세대당 ${parkPerHhld}대` : "", parkingParts.join(", ")]
             .filter(Boolean)
             .join(" · "),
           copyKey: "sec3_parking",
@@ -5096,8 +4932,15 @@
         },
       ];
       $("sec3Grid").innerHTML = sec3Fields.map(makeFieldBox).join("");
+    }
 
-      // ── 한방 확인·설명서(Ⅰ) 순서대로 빠른 복붙 목록 구성 ──
+    function buildQuickCopyItems(d, u, ctx) {
+      const {
+        b, land, lu, lp, hm,
+        jibunStr, roadStr, unitPurps, unitEtcPurps, isViol, floorText,
+        zonesStr, districtsStr, areasStr, spec, bcMaxNum, vlMaxNum, housePrice,
+      } = ctx;
+
       const qItems = [];
       const pushQ = (key, sec, label, val) => {
         if (val !== null && val !== undefined && String(val).trim() !== "" && String(val).trim() !== "-") {
@@ -5140,18 +4983,8 @@
       pushQ("sec2_zone", "3번 공법", "용도지역", zonesStr);
       if (districtsStr !== "해당없음") pushQ("sec2_district", "3번 공법", "용도지구", districtsStr);
       if (areasStr !== "해당없음") pushQ("sec2_area", "3번 공법", "용도구역", areasStr);
-      pushQ(
-        "sec2_permit",
-        "3번 공법",
-        "허가·신고 구역",
-        lu.hasLandTradePermit ? "토지거래허가구역" : "해당없음"
-      );
-      pushQ(
-        "sec2_speculation",
-        "3번 공법",
-        "투기지역 여부",
-        spec.summaryText || "해당없음"
-      );
+      pushQ("sec2_permit", "3번 공법", "허가·신고 구역", lu.hasLandTradePermit ? "토지거래허가구역" : "해당없음");
+      pushQ("sec2_speculation", "3번 공법", "투기지역 여부", spec.summaryText || "해당없음");
       if (b.bcRat) pushQ("sec2_bc", "3번 공법", "건폐율 (현황)", hm ? String(b.bcRat) : `${b.bcRat}%`);
       if (hm && bcMaxNum) pushQ("sec2_bc_max", "3번 공법", "건폐율 (법정상한)", bcMaxNum);
       if (b.vlRat) pushQ("sec2_vl", "3번 공법", "용적률 (현황)", hm ? String(b.vlRat) : `${b.vlRat}%`);
@@ -5161,7 +4994,22 @@
       if (lp?.pricePerM2) pushQ("sec3_land_price", "8번 가격", "개별공시지가", hm ? String(lp.pricePerM2) : `${fmtNum(lp.pricePerM2)}원/㎡`);
       if (housePrice?.price) pushQ("sec3_house_price", "8번 가격", "주택공시가격", hm ? String(housePrice.price) : `${fmtNum(housePrice.price)}원`);
 
-      state.quickItems = qItems;
+      return qItems;
+    }
+
+    function renderDynamicSections() {
+      const d = state.data;
+      const u = state.selectedUnit;
+      const ctx = buildDynamicRenderContext(d, u);
+
+      renderStickyAndUnitHeader(d, u, ctx);
+      renderRiskRadarCard(d, u);
+      renderSection1LandAndBuilding(d, u, ctx);
+      renderFloorAndAreaTables(d, u);
+      renderSection3LandUse(ctx);
+      renderSection58LocationAndPrices(d, ctx);
+
+      state.quickItems = buildQuickCopyItems(d, u, ctx);
       updateHanbangModeUI();
       renderHanbangQuickPanel();
       if (state.pdfReport) {
@@ -5348,6 +5196,106 @@
       if (e.target === $("postcodeModal")) $("postcodeModal").classList.remove("open");
     });
 
+    function buildDuoGuideHtml({ inModal = false } = {}) {
+      return `
+      <div class="duo-guide"${inModal ? ' style="margin-top:0;"' : ' aria-label="부동산 2인 1조 실무 사용설명서"'}>
+        <div class="duo-guide-head"${inModal ? ' style="margin-bottom:14px;"' : ""}>
+          <div>
+            <span class="duo-kicker">✨ 일석양조(一石兩鳥) 실무 꿀팁</span>
+            <div class="duo-title">🤝 둘이 근무할 땐 이렇게! 환상의 2인 1조 계약 준비법</div>
+            <div class="duo-sub">예전처럼 공부 나올 때까지 기다렸다 작성하지 마세요! 동시에 달리고 마지막에 딱 맞추면 <strong>오타 ZERO · 시간은 절반</strong>입니다.</div>
+          </div>
+          ${inModal ? "" : '<button type="button" class="btn btn-outline" id="btnEmptyGuide" style="padding:7px 12px; font-size:12.5px;">📖 전체 사용설명서 보기</button>'}
+        </div>
+
+        <div class="duo-compare">
+          <div class="duo-compare-box before">
+            <span class="duo-compare-label">😫 BEFORE · 예전 방식</span>
+            <div>
+              <span class="duo-flow-strike">공부 발급 끝날 때까지 대기</span> → 서류 넘겨받고 나서야 확인·설명서 작성 시작 → 급하게 입력하다 오타·누락 걱정 💦
+            </div>
+          </div>
+          <div class="duo-compare-box after">
+            <span class="duo-compare-label">🚀 AFTER · Korealtor 2인 1조</span>
+            <div>
+              <strong>기다림 ZERO!</strong> 한 분은 Korealtor로 바로 작성 ⚡ 한 분은 동시에 공부 발급 → 마지막에 양쪽 딱 대조하면 끝! 🎉
+            </div>
+          </div>
+        </div>
+
+        <div class="duo-split">
+          <div class="duo-role-card role-a">
+            <div class="duo-role-top">
+              <div class="duo-avatar">
+                <span class="duo-avatar-icon" aria-hidden="true">🧑‍💻</span>
+                <span>A 담당 (스피드 작성러)</span>
+              </div>
+              <span class="duo-tool-pill">Korealtor + 한방</span>
+            </div>
+            <div class="duo-role-heading">확인·설명서 초스피드 작성</div>
+            <ul class="duo-role-list">
+              <li>Korealtor에서 주소 검색 후 <strong>⚡ 한방 퀵 복붙</strong>으로 슥슥 입력</li>
+              <li>위반건축물·근생빌라·토지거래허가 등 <strong>과태료 위험요소</strong> 먼저 체크!</li>
+            </ul>
+          </div>
+
+          <div class="duo-vs-col" aria-hidden="true">
+            <div class="duo-sync-badge">⚡ 동시<br />진행!</div>
+          </div>
+
+          <div class="duo-role-card role-b">
+            <div class="duo-role-top">
+              <div class="duo-avatar">
+                <span class="duo-avatar-icon" aria-hidden="true">🗂️</span>
+                <span>B 담당 (공부 발급러)</span>
+              </div>
+              <span class="duo-tool-pill">정부24 · 세움터 · 등기소</span>
+            </div>
+            <div class="duo-role-heading">작성과 상관없이 실제 공부 발급</div>
+            <ul class="duo-role-list">
+              <li>A의 작성 순서 기다리지 말고 <strong>실제 원본 공부</strong>를 바로 발급·출력</li>
+              <li>건축물대장 · 토지대장 · 등기부등본 · 토지이용계획확인원 4종 챙기기!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="duo-merge-arrow" aria-hidden="true">
+          <span class="duo-merge-pill">⬇️ 합체! 마지막 1분 크로스체크</span>
+        </div>
+
+        <div class="duo-crosscheck">
+          <div class="duo-crosscheck-title">🎯 A가 작성한 확인·설명서 🆚 B가 뗀 실제 공부 원본, 양쪽 딱! 대조하기</div>
+          <div class="duo-crosscheck-desc">
+            완성된 확인·설명서와 B가 발급해 둔 <strong>실제 대장 원본</strong>을 나란히 비교하면 끝!
+            한방에서 뽑은 PDF를 <strong>📄 한방 PDF 검수</strong>에 한 번 더 올려주시면 누락 체크박스·중개보수 계산 실수까지 1초 만에 2중 차단됩니다.
+          </div>
+          <div class="duo-benefits">
+            <div class="duo-benefit-chip">
+              <strong>🛡️ 공공데이터 오차 적발</strong>
+              가끔 다른 공공API와 실제 대장 차이를 즉시 발견!
+            </div>
+            <div class="duo-benefit-chip">
+              <strong>✍️ 오타·누락 원천 봉쇄</strong>
+              교차 확인으로 실수·과태료 걱정 끝!
+            </div>
+            <div class="duo-benefit-chip">
+              <strong>⏱️ 준비 시간 2배 절약</strong>
+              발급 대기 시간 ZERO, 바로 일석양조!
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function mountDuoGuides() {
+      const emptyMount = $("emptyDuoGuideMount");
+      if (emptyMount) emptyMount.innerHTML = buildDuoGuideHtml({ inModal: false });
+      const modalMount = $("modalDuoGuideMount");
+      if (modalMount) modalMount.innerHTML = buildDuoGuideHtml({ inModal: true });
+    }
+
+    mountDuoGuides();
+
     function openGuideModal() {
       $("guideModal").classList.add("open");
     }
@@ -5355,7 +5303,7 @@
       $("guideModal").classList.remove("open");
     }
     $("btnOpenGuide").addEventListener("click", openGuideModal);
-    $("btnEmptyGuide").addEventListener("click", openGuideModal);
+    $("btnEmptyGuide")?.addEventListener("click", openGuideModal);
     $("btnCloseGuideModal").addEventListener("click", closeGuideModal);
     $("guideModal").addEventListener("click", (e) => {
       if (e.target === $("guideModal")) closeGuideModal();
