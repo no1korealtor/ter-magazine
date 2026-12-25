@@ -796,38 +796,6 @@
       background: rgba(16, 185, 129, 0.32);
     }
 
-    /* Manual Jibun Drawer */
-    .manual-box {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.2);
-      display: none;
-    }
-    .manual-box.open { display: block; }
-    .manual-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 8px;
-      align-items: end;
-    }
-    .manual-field label {
-      display: block;
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-    .manual-field input, .manual-field select {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.6);
-      color: #fff;
-      font-size: 13px;
-      font-family: inherit;
-    }
-
     /* ── Main Container ── */
     .container {
       max-width: 1120px;
@@ -2832,7 +2800,6 @@
             📄 한방 PDF 검수 <span class="btn-pdf-pill">1초 검수</span>
           </button>
           <button id="btnPasteSearch" class="btn btn-ghost-dark" type="button" title="한방 등에서 복사한 주소를 바로 검색합니다">📋 복사한 주소 검색</button>
-          <button id="btnToggleManual" class="btn btn-ghost-dark" type="button">직접 입력</button>
           <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" />
         </div>
 
@@ -2853,38 +2820,6 @@
           <span id="queryCounterPill" class="query-counter-pill hidden" title="공공데이터 정상 조회 누적 건수 (주소 정보 미저장)">
             📊 누적 조회 <strong id="totalQueryCount">0</strong>건
           </span>
-        </div>
-
-        <!-- 법정동코드/지번 직접 입력 (보조) -->
-        <div id="manualBox" class="manual-box">
-          <div class="manual-grid">
-            <div class="manual-field">
-              <label for="mBcode">법정동코드 (10자리)</label>
-              <input id="mBcode" type="text" placeholder="1144012500" maxlength="10" value="1144012500" />
-            </div>
-            <div class="manual-field">
-              <label for="mMountain">대지구분</label>
-              <select id="mMountain">
-                <option value="N">일반 대지</option>
-                <option value="Y">산 (임야)</option>
-              </select>
-            </div>
-            <div class="manual-field">
-              <label for="mBun">본번</label>
-              <input id="mBun" type="text" placeholder="200" value="200" />
-            </div>
-            <div class="manual-field">
-              <label for="mJi">부번 (없으면 0)</label>
-              <input id="mJi" type="text" placeholder="104" value="104" />
-            </div>
-            <div class="manual-field">
-              <label for="mAddrLabel">표시 주소명 (선택)</label>
-              <input id="mAddrLabel" type="text" placeholder="서울 마포구 성산동 200-104" value="서울특별시 마포구 성산동 200-104" />
-            </div>
-            <div class="manual-field">
-              <button id="btnManualSearch" class="btn btn-primary" style="width:100%; padding:9px 12px; font-size:13.5px;" type="button">조회 실행</button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -3859,8 +3794,7 @@
       const container = $("postcodeContainer");
       const PostcodeCtor = (window.kakao && window.kakao.Postcode) || (window.daum && window.daum.Postcode);
       if (!PostcodeCtor) {
-        showToast("우편번호 위젯을 불러오지 못했습니다. [직접 입력]을 이용해 주세요.");
-        $("manualBox").classList.add("open");
+        showToast("우편번호 검색 위젯을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
         return;
       }
       modal.classList.add("open");
@@ -3878,9 +3812,7 @@
           const parsed = parseJibunFromAddress(jibun);
 
           if (bcode.length !== 10 || !parsed.bun) {
-            showToast("지번 또는 법정동코드를 인식하지 못했습니다. 직접 입력을 확인해 주세요.");
-            $("manualBox").classList.add("open");
-            if (bcode) $("mBcode").value = bcode;
+            showToast("지번 또는 법정동코드를 인식하지 못했습니다. 도로명·지번 주소를 다시 검색해 주세요.");
             return;
           }
 
@@ -3889,13 +3821,6 @@
           state.roadAddress = road;
           state.jibunAddress = jibun;
           state.addressLabel = jibun + (road ? ` (${road})` : "");
-
-          // 직접입력 폼도 동기화
-          $("mBcode").value = bcode;
-          $("mMountain").value = parsed.mountain ? "Y" : "N";
-          $("mBun").value = parsed.bun;
-          $("mJi").value = parsed.ji;
-          $("mAddrLabel").value = jibun;
 
           fetchPropertyData(
             {
@@ -5381,18 +5306,9 @@
       }
     });
 
-    $("btnToggleManual").addEventListener("click", () => {
-      $("manualBox").classList.toggle("open");
-    });
-
     function runSampleSeongsan() {
       state.jibunAddress = "서울특별시 마포구 성산동 200-104";
       state.roadAddress = "서울특별시 마포구 새터산14길 12 (성산동)";
-      $("mBcode").value = "1144012500";
-      $("mMountain").value = "N";
-      $("mBun").value = "200";
-      $("mJi").value = "104";
-      $("mAddrLabel").value = "서울특별시 마포구 성산동 200-104";
       fetchPropertyData({
         sigunguCd: "11440",
         bjdongCd: "12500",
@@ -5407,29 +5323,6 @@
 
     $("btnSampleSeongsan").addEventListener("click", runSampleSeongsan);
     $("btnEmptySample").addEventListener("click", runSampleSeongsan);
-
-    $("btnManualSearch").addEventListener("click", () => {
-      const bcode = $("mBcode").value.replace(/[^0-9]/g, "");
-      const bun = $("mBun").value.replace(/[^0-9]/g, "");
-      const ji = $("mJi").value.replace(/[^0-9]/g, "") || "0";
-      const mountain = $("mMountain").value;
-      const label = $("mAddrLabel").value.trim();
-
-      if (bcode.length !== 10 || !bun) {
-        showToast("법정동코드 10자리와 지번 본번을 정확히 입력해 주세요.");
-        return;
-      }
-      state.jibunAddress = label;
-      state.roadAddress = "";
-      fetchPropertyData({
-        sigunguCd: bcode.slice(0, 5),
-        bjdongCd: bcode.slice(5, 10),
-        bun,
-        ji,
-        mountain,
-        displayAddr: label || `${bcode} ${mountain === "Y" ? "산 " : ""}${bun}${ji !== "0" ? "-" + ji : ""}`,
-      });
-    });
 
     $("btnRetry").addEventListener("click", () => {
       if (state.lastQuery) fetchPropertyData(state.lastQuery);
@@ -6770,11 +6663,6 @@
         const r = json.resolved;
         state.jibunAddress = r.jibunAddr || baseAddr;
         state.roadAddress = r.roadAddr || "";
-        $("mBcode").value = `${r.sigunguCd}${r.bjdongCd}`;
-        $("mMountain").value = r.mountain || "N";
-        $("mBun").value = r.bun;
-        $("mJi").value = r.ji || "0";
-        $("mAddrLabel").value = state.jibunAddress;
 
         await fetchPropertyData(
           {
