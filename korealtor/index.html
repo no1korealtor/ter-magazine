@@ -75,6 +75,24 @@
       display: flex;
       align-items: center;
       gap: 11px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 3px 6px 3px 3px;
+      margin: -3px -6px -3px -3px;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .brand:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .brand:hover .brand-logo {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.48);
+    }
+    .brand:focus-visible {
+      outline: 2px solid #93c5fd;
+      outline-offset: 2px;
     }
     .brand-logo {
       width: 38px;
@@ -87,6 +105,7 @@
       font-size: 18px;
       letter-spacing: -0.02em;
       box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .brand-title {
       font-size: 19px;
@@ -2765,7 +2784,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-row">
-        <div class="brand">
+        <a href="./" id="btnBrandHome" class="brand" title="첫 화면으로 돌아가기" aria-label="Korealtor 첫 화면으로 돌아가기">
           <div class="brand-logo">K</div>
           <div>
             <div class="brand-title">
@@ -2774,7 +2793,7 @@
             </div>
             <div class="brand-sub">주소 입력만으로 공공데이터 11종 자동 취합 · 한방 PDF 1초 자동 검수 · 과태료 예방 경고</div>
           </div>
-        </div>
+        </a>
         <div class="header-right">
           <a href="https://apps.microsoft.com/detail/9n63dk8qwmhg?hl=ko-KR&gl=KR" target="_blank" rel="noopener noreferrer" class="btn-shield-app" title="Korealtor Shield PRO — 노출 광고매물 과태료 1초 전수 검증 · 신규매물 1초 자동등록 (Microsoft Store 무료 설치)">
             🛡️ Shield PRO 앱 <span class="btn-shield-free">PC 무료</span>
@@ -3872,7 +3891,45 @@
       $("resultRoot").classList.toggle("hidden", view !== "result");
     }
 
+    let fetchSeq = 0;
+
+    function resetToHome() {
+      const wasActive =
+        Boolean(state.data || state.pdfReport || state.lastQuery) ||
+        $("emptyState").classList.contains("hidden");
+
+      fetchSeq += 1;
+      state.lastQuery = null;
+      state.addressLabel = "";
+      state.roadAddress = "";
+      state.jibunAddress = "";
+      state.data = null;
+      state.selectedDong = "";
+      state.selectedHo = "";
+      state.selectedUnit = null;
+      state.checklist = {};
+      state.copiedKeys = new Set();
+      state.quickItems = [];
+      state.pdfReport = null;
+
+      $("pdfReviewCard").classList.add("hidden");
+      const addrText = $("addressText");
+      addrText.textContent = "클릭하여 도로명 또는 지번 주소를 검색하세요 (예: 서울 마포구 성산동 200-104)";
+      addrText.classList.add("address-placeholder");
+      $("pnuBadge").textContent = "";
+      if ($("fieldMemo")) $("fieldMemo").value = "";
+      $("postcodeModal").classList.remove("open");
+      $("guideModal")?.classList.remove("open");
+
+      setViewState("empty");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (wasActive) {
+        showToast("첫 화면으로 돌아왔습니다");
+      }
+    }
+
     async function fetchPropertyData(params, { keepPdf = false } = {}) {
+      const mySeq = ++fetchSeq;
       state.lastQuery = params;
 
       // 주소 검색으로 직접 조회한 경우: 다른 주소면 PDF 검수 카드를 닫고, 같은 주소면 접어두어 공부상 조회 결과가 바로 보이게 함
@@ -3916,6 +3973,7 @@
         }
         const resp = await fetch(`${API_BASE}?${qs.toString()}`);
         const json = await resp.json();
+        if (mySeq !== fetchSeq) return;
 
         if (!resp.ok || !json.ok) {
           throw new Error(json.error || `서버 응답 오류 (${resp.status})`);
@@ -3957,6 +4015,7 @@
           $("resultRoot").scrollIntoView({ behavior: "smooth", block: "start" });
         }
       } catch (err) {
+        if (mySeq !== fetchSeq) return;
         $("errorTitle").textContent = "공공데이터 조회 중 문제가 발생했습니다";
         $("errorDesc").textContent = err.message || String(err);
         setViewState("error");
@@ -3982,6 +4041,7 @@
       }
 
       // 대단지 등 미캐시 호실은 mode=unit API 호출
+      const unitSeq = fetchSeq;
       $("unitLoadingBadge").classList.remove("hidden");
       try {
         const q = d.query;
@@ -4003,6 +4063,7 @@
         });
         const resp = await fetch(`${API_BASE}?${qs.toString()}`);
         const json = await resp.json();
+        if (unitSeq !== fetchSeq) return;
         if (json.ok && json.selectedUnit) {
           const u = json.selectedUnit;
           // 동 표제부의 동별 층수·위반여부 보완
@@ -5320,6 +5381,12 @@
         isSample: true,
       });
     }
+
+    $("btnBrandHome")?.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      resetToHome();
+    });
 
     $("btnSampleSeongsan").addEventListener("click", runSampleSeongsan);
     $("btnEmptySample").addEventListener("click", runSampleSeongsan);
