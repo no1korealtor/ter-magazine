@@ -349,6 +349,7 @@
             <button type="button" id="btnShareNaverLink" style="background:#03C75A; color:#FFFFFF; border:none; border-radius:8px; padding:10px 14px; font-weight:800; font-size:0.86rem; cursor:pointer;">N 네이버 공유</button>
             <button type="button" id="btnShareNaverCopy" style="background:#F0FDF4; color:#166534; border:1.5px solid #86EFAC; border-radius:8px; padding:10px 14px; font-weight:800; font-size:0.86rem; cursor:pointer;">📝 블로그 본문 복사</button>
             <button type="button" id="btnShareFacebook" style="background:#1877F2; color:#FFFFFF; border:none; border-radius:8px; padding:10px 14px; font-weight:800; font-size:0.86rem; cursor:pointer;">📘 Facebook</button>
+            <a href="https://onesto.re/0001010967" target="_blank" rel="noopener noreferrer" style="background:#FF1E42; color:#FFFFFF; text-decoration:none; border-radius:8px; padding:10px 14px; font-weight:800; font-size:0.86rem; display:inline-flex; align-items:center;">📱 원스토어 앱 설치 ↗</a>
             <a href="../index.html" style="background:var(--green-800); color:#FFFFFF; text-decoration:none; border-radius:8px; padding:10px 14px; font-weight:800; font-size:0.86rem; display:inline-flex; align-items:center;">📑 전체 기사 보기</a>
           </div>
         </div>
@@ -380,6 +381,7 @@
       var ARTICLE_TITLE = "성산동 모아주택, 이제부터 무엇이 달라질까?";
       var ARTICLE_SUB = "사업시행계획안 통합심의 통과… 앞으로 남은 절차와 입주권 양도 시 주의사항";
       var SHARE_URL = "https://reuni.kr/articles/art-local-sungsan-moa-202612.html";
+      var ONESTORE_URL = "https://onesto.re/0001010967";
       var fontScale = 1;
 
       var LEGAL_REFS = [
@@ -481,7 +483,7 @@
       });
 
       function shareKakao() {
-        var text = '[공인중개사 소식지 터 · 동네 소식]\n서울 마포구 성산동 165-72 일대 모아주택\n\n"' + ARTICLE_TITLE + '"\n' + ARTICLE_SUB + '\n\n▶ 기사 전문 & 관련 법령 바로 보기:\n' + SHARE_URL;
+        var text = '[공인중개사 소식지 터 · 동네 소식]\n서울 마포구 성산동 165-72 일대 모아주택\n\n"' + ARTICLE_TITLE + '"\n' + ARTICLE_SUB + '\n\n▶ 기사 전문 & 관련 법령 바로 보기:\n' + SHARE_URL + '\n\n▶ 소식지 터 앱 설치 (원스토어):\n' + ONESTORE_URL;
         if (navigator.share) {
           navigator.share({ title: '[공인중개사 소식지 터] ' + ARTICLE_TITLE, text: text, url: SHARE_URL }).catch(function () {});
           return;
@@ -521,7 +523,7 @@
       var btnThreads = document.getElementById('btnShareThreads');
       if (btnThreads) {
         btnThreads.addEventListener('click', function () {
-          var txt = '[공인중개사 동네 소식] ' + ARTICLE_TITLE + '\n\n- 성산동 165-72번지 모아주택 통합심의 통과 (지하5~지상29층, 556세대)\n- 마포구 투기과열지구 가로주택정비사업 조합원 지위 양도 제한 및 예외 총정리\n\n[기사 전문 & 법령 바로 보기]\n' + SHARE_URL + '\n\n#성산동모아주택 #모아타운 #가로주택정비사업 #입주권양도 #소식지터';
+          var txt = '[공인중개사 동네 소식] ' + ARTICLE_TITLE + '\n\n- 성산동 165-72번지 모아주택 통합심의 통과 (지하5~지상29층, 556세대)\n- 마포구 투기과열지구 가로주택정비사업 조합원 지위 양도 제한 및 예외 총정리\n\n[기사 전문 & 법령 바로 보기]\n' + SHARE_URL + '\n[앱 설치-원스토어] ' + ONESTORE_URL + '\n\n#성산동모아주택 #모아타운 #가로주택정비사업 #입주권양도 #소식지터';
           window.open('https://www.threads.net/intent/post?text=' + encodeURIComponent(txt), '_blank');
         });
       }
@@ -533,6 +535,7 @@
             + '• 성산동 165-72번지 일대(1구역) 통합심의 통과 (지하 5층~지상 29층, 556세대)\n'
             + '• 가로주택정비사업은 사업시행계획인가에 관리처분 사항이 함께 포함\n'
             + '• 마포구 투기과열지구 조합설립인가 후 입주권 양도 제한 및 법정 예외 총정리\n\n'
+            + '📱 소식지 터 앱 설치 (원스토어): ' + ONESTORE_URL + '\n\n'
             + '#성산동모아주택 #모아타운 #가로주택정비사업 #입주권양도 #공인중개사소식지터';
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(fbText).catch(function () {});
@@ -562,8 +565,9 @@
             + '<hr style="border:none; border-top:1px solid #E2E8F0; margin:20px 0;" />'
             + '<p style="font-size:14px; color:#334155;"><strong>원문 출처:</strong> 공인중개사 소식지 터 (서울 마포구 성산동 165-72 일대 모아주택)</p>'
             + '<p style="font-size:14px;"><a href="' + SHARE_URL + '" target="_blank">' + SHARE_URL + '</a></p>'
+            + '<p style="font-size:14px; color:#334155;"><strong>📱 소식지 터 앱 설치 (원스토어):</strong> <a href="' + ONESTORE_URL + '" target="_blank">' + ONESTORE_URL + '</a></p>'
             + '<p><br></p><p style="font-size:13px; color:#64748B;">#성산동모아주택 #모아타운 #가로주택정비사업 #입주권양도 #마포구부동산 #공인중개사소식지터</p>';
-          var plain = '[공인중개사 소식지 터 | 공인중개사 동네 소식]\n\n' + ARTICLE_TITLE + '\n' + ARTICLE_SUB + '\n\n' + (prose ? prose.innerText : '') + '\n\n원문 출처: ' + SHARE_URL + '\n\n#성산동모아주택 #모아타운 #가로주택정비사업 #공인중개사소식지터';
+          var plain = '[공인중개사 소식지 터 | 공인중개사 동네 소식]\n\n' + ARTICLE_TITLE + '\n' + ARTICLE_SUB + '\n\n' + (prose ? prose.innerText : '') + '\n\n원문 출처: ' + SHARE_URL + '\n📱 소식지 터 앱 설치 (원스토어): ' + ONESTORE_URL + '\n\n#성산동모아주택 #모아타운 #가로주택정비사업 #공인중개사소식지터';
           if (navigator.clipboard && window.ClipboardItem) {
             navigator.clipboard.write([
               new ClipboardItem({

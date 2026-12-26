@@ -842,17 +842,22 @@
           <span style="font-size:0.82rem; background:#DCFCE7; color:#166534; padding:4px 8px; border-radius:6px;">복사+글쓰기 ↗</span>
         </button>
 
-        <!-- 스마트폰 앱(PWA) 바로가기 설치 유도 배너 -->
+        <!-- 스마트폰 앱(원스토어 & PWA) 설치 배너 -->
         <div style="background:#F0FDF4; border:1.5px dashed #86EFAC; border-radius:10px; padding:12px; margin-top:4px;">
           <div style="display:flex; align-items:center; gap:6px; font-weight:800; color:#047857; font-size:0.88rem; margin-bottom:4px;">
-            <span>📲</span> <span>스마트폰 홈화면에 [소식지 터] 앱 설치하기</span>
+            <span>📲</span> <span>[소식지 터] 스마트폰 앱 설치하기</span>
           </div>
           <p style="font-size:0.78rem; color:#4B5563; line-height:1.45; margin-bottom:8px;">
-            브라우저 메뉴에서 <strong>‘홈 화면에 추가’</strong>를 누르면 카톡 없이도 매달 새 판례를 터치 한 번으로 열어보실 수 있습니다.
+            원스토어 공식 앱이나 홈 화면 바로가기를 설치하면 새 판례·동네 소식을 터치 한 번으로 바로 열어보실 수 있습니다.
           </p>
-          <button type="button" id="btnTriggerInstallPrompt" style="background:#059669; color:#FFF; font-weight:700; font-size:0.82rem; border:none; padding:7px 12px; border-radius:6px; width:100%; cursor:pointer;">
-            📱 내 스마트폰에 ‘소식지 터’ 앱 바로 설치
-          </button>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <a href="https://onesto.re/0001010967" target="_blank" rel="noopener noreferrer" style="background:#FF1E42; color:#FFF; font-weight:800; font-size:0.83rem; text-decoration:none; text-align:center; padding:8px 12px; border-radius:6px; display:block;">
+              📱 원스토어(ONE store)에서 앱 다운로드 ↗
+            </a>
+            <button type="button" id="btnTriggerInstallPrompt" style="background:#059669; color:#FFF; font-weight:700; font-size:0.8rem; border:none; padding:7px 12px; border-radius:6px; width:100%; cursor:pointer;">
+              🌐 웹 앱(홈 화면 바로가기)으로 바로 설치
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -874,6 +879,6 @@
 
   <div id="toastContainer" class="toast-container"></div>
 
-  <script src="app.js?v=1797050200"></script>
+  <script src="app.js?v=1797050300"></script>
 </body>
 </html>

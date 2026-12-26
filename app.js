@@ -19,6 +19,26 @@ function checkUrlDeepLink() {
 const STORAGE_KEY_ARTICLES = 'TER_MAGAZINE_ARTICLES_V1';
 const STORAGE_KEY_BOOKMARKS = 'TER_MAGAZINE_BOOKMARKS_V1';
 
+// 📱 소식지 터 공식 앱 스토어 링크 (구글 플레이스토어 출시 시 playStore에 URL만 채우면 전 채널 자동 반영)
+const APP_STORE_LINKS = {
+  oneStore: 'https://onesto.re/0001010967',
+  playStore: ''
+};
+
+function buildAppInstallLines(style = 'default') {
+  const items = [];
+  if (APP_STORE_LINKS.oneStore) items.push({ name: '원스토어', url: APP_STORE_LINKS.oneStore });
+  if (APP_STORE_LINKS.playStore) items.push({ name: '구글 플레이', url: APP_STORE_LINKS.playStore });
+  if (items.length === 0) return '';
+  if (style === 'threads') {
+    return items.map(it => `[앱 설치-${it.name}] ${it.url}`).join('\n');
+  }
+  if (style === 'facebook') {
+    return items.map(it => `📱 소식지 터 앱 설치 (${it.name}): ${it.url}`).join('\n');
+  }
+  return items.map(it => `▶ 소식지 터 앱 설치 (${it.name}):\n${it.url}`).join('\n');
+}
+
 /**
  * 🏷️ 기사 유형 단일 설정 레지스트리 (새 유형 추가 시 이곳 1곳만 정의)
  */
@@ -1565,16 +1585,18 @@ async function shareToPlatform(platform) {
       : (art.pullQuote ? `"${art.pullQuote}"` : (art.subtitle || ''));
 
     let threadsText = '';
+    const threadsAppLine = buildAppInstallLines('threads');
+    const threadsAppSuffix = threadsAppLine ? `\n${threadsAppLine}` : '';
     if (isVoice) {
-      threadsText = `[현장의 목소리] ${art.title}\n\n${summaryText}\n\n[현장의 목소리 전문 읽기]\n${shareUrl}\n\n#현장의목소리 #공인중개사 #소식지터`;
+      threadsText = `[현장의 목소리] ${art.title}\n\n${summaryText}\n\n[현장의 목소리 전문 읽기]\n${shareUrl}${threadsAppSuffix}\n\n#현장의목소리 #공인중개사 #소식지터`;
     } else if (isService) {
-      threadsText = `[공인중개사 무료 실무도구 소개] ${art.title}\n\n${summaryText}\n\n[실제 화면 & 사용법 보기]\n${shareUrl}${svcUrl ? `\n[바로 써보기] ${svcUrl}` : ''}\n\n#공인중개사 #확인설명서 #Korealtor #중개실무 #소식지터`;
+      threadsText = `[공인중개사 무료 실무도구 소개] ${art.title}\n\n${summaryText}\n\n[실제 화면 & 사용법 보기]\n${shareUrl}${svcUrl ? `\n[바로 써보기] ${svcUrl}` : ''}${threadsAppSuffix}\n\n#공인중개사 #확인설명서 #Korealtor #중개실무 #소식지터`;
     } else if (isLocal) {
-      threadsText = `[공인중개사 동네 소식] ${art.title}\n\n${summaryText}\n\n[기사 전문 및 관련 법령 바로 보기]\n${shareUrl}\n\n#공인중개사동네소식 #모아주택 #가로주택정비사업 #소식지터`;
+      threadsText = `[공인중개사 동네 소식] ${art.title}\n\n${summaryText}\n\n[기사 전문 및 관련 법령 바로 보기]\n${shareUrl}${threadsAppSuffix}\n\n#공인중개사동네소식 #모아주택 #가로주택정비사업 #소식지터`;
     } else if (isInquiry) {
-      threadsText = `[행정청 질의회신] ${art.title}\n\n${summaryText}\n\n[공식 질의회신 전문 및 문의처 확인]\n${shareUrl}\n\n#공인중개사 #질의회신 #소식지터`;
+      threadsText = `[행정청 질의회신] ${art.title}\n\n${summaryText}\n\n[공식 질의회신 전문 및 문의처 확인]\n${shareUrl}${threadsAppSuffix}\n\n#공인중개사 #질의회신 #소식지터`;
     } else {
-      threadsText = `[부동산 판례 브리핑] ${art.title}\n\n${summaryText}\n\n[판례 핵심 정리 및 실무 체크포인트]\n${shareUrl}\n\n#공인중개사 #부동산판례 #소식지터`;
+      threadsText = `[부동산 판례 브리핑] ${art.title}\n\n${summaryText}\n\n[판례 핵심 정리 및 실무 체크포인트]\n${shareUrl}${threadsAppSuffix}\n\n#공인중개사 #부동산판례 #소식지터`;
     }
     
     const intentUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(threadsText)}`;
@@ -1590,7 +1612,8 @@ async function shareToPlatform(platform) {
     const fbBullets = (art.summaryBullets && art.summaryBullets.length > 0)
       ? '\n\n' + art.summaryBullets.slice(0, 3).map(b => `• ${b}`).join('\n')
       : (art.pullQuote ? `\n\n“${art.pullQuote}”` : '');
-    const fbText = `[${meta.shareLabel}] ${art.title}${art.subtitle ? '\n' + art.subtitle : ''}${fbBullets}\n\n${meta.tags(catClean).trim()}`;
+    const fbAppLines = buildAppInstallLines('facebook');
+    const fbText = `[${meta.shareLabel}] ${art.title}${art.subtitle ? '\n' + art.subtitle : ''}${fbBullets}${fbAppLines ? '\n\n' + fbAppLines : ''}\n\n${meta.tags(catClean).trim()}`;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try { await navigator.clipboard.writeText(fbText); } catch (_) {}
@@ -1627,17 +1650,19 @@ async function shareToPlatform(platform) {
       : (art.pullQuote ? `\n\n“${art.pullQuote}”` : (art.subtitle ? `\n\n${art.subtitle}` : ''));
 
     const shareTitle = `[공인중개사 소식지 터] ${art.title}`;
+    const kakaoAppLines = buildAppInstallLines('default');
+    const kakaoAppSuffix = kakaoAppLines ? `\n\n${kakaoAppLines}` : '';
     let shareText = '';
     if (isVoice) {
-      shareText = `[공인중개사 소식지 터 · 현장의 목소리]\n필자: ${art.caseNumber || '현장 제언'}\n\n"${art.title}"${bullets}\n\n▶ 현장의 목소리 전문 읽기:\n${shareUrl}`;
+      shareText = `[공인중개사 소식지 터 · 현장의 목소리]\n필자: ${art.caseNumber || '현장 제언'}\n\n"${art.title}"${bullets}\n\n▶ 현장의 목소리 전문 읽기:\n${shareUrl}${kakaoAppSuffix}`;
     } else if (isService) {
-      shareText = `[공인중개사 소식지 터 · 무료 실무 도구 소개]\n"${art.title}"${bullets}\n\n▶ 실제 화면 & 사용법 보기:\n${shareUrl}${svcUrl ? `\n\n▶ 지금 바로 무료로 써보기:\n${svcUrl}` : ''}`;
+      shareText = `[공인중개사 소식지 터 · 무료 실무 도구 소개]\n"${art.title}"${bullets}\n\n▶ 실제 화면 & 사용법 보기:\n${shareUrl}${svcUrl ? `\n\n▶ 지금 바로 무료로 써보기:\n${svcUrl}` : ''}${kakaoAppSuffix}`;
     } else if (isLocal) {
-      shareText = `[공인중개사 소식지 터 · 동네 소식]\n${art.caseNumber ? art.caseNumber + '\n' : ''}\n"${art.title}"${bullets}\n\n▶ 기사 전문 & 관련 법령 바로 보기:\n${shareUrl}`;
+      shareText = `[공인중개사 소식지 터 · 동네 소식]\n${art.caseNumber ? art.caseNumber + '\n' : ''}\n"${art.title}"${bullets}\n\n▶ 기사 전문 & 관련 법령 바로 보기:\n${shareUrl}${kakaoAppSuffix}`;
     } else if (isInquiry) {
-      shareText = `[공인중개사 소식지 터 · 질의회신]\n${art.category}${art.caseNumber ? ' | ' + art.caseNumber : ''}\n\n"${art.title}"${bullets}\n\n▶ 공식 질의회신 전문 읽기:\n${shareUrl}`;
+      shareText = `[공인중개사 소식지 터 · 질의회신]\n${art.category}${art.caseNumber ? ' | ' + art.caseNumber : ''}\n\n"${art.title}"${bullets}\n\n▶ 공식 질의회신 전문 읽기:\n${shareUrl}${kakaoAppSuffix}`;
     } else {
-      shareText = `[공인중개사 소식지 터 · 판례 브리핑]\n${art.category}${art.caseNumber ? ' | ' + art.caseNumber : ''}\n\n"${art.title}"${bullets}\n\n▶ 스마트폰으로 기사 전문 읽기:\n${shareUrl}\n(접속 후 '홈 화면에 추가'를 누르면 새 소식을 터치 한 번으로 열어보실 수 있습니다)`;
+      shareText = `[공인중개사 소식지 터 · 판례 브리핑]\n${art.category}${art.caseNumber ? ' | ' + art.caseNumber : ''}\n\n"${art.title}"${bullets}\n\n▶ 스마트폰으로 기사 전문 읽기:\n${shareUrl}${kakaoAppSuffix}`;
     }
 
     // 1순위: 네이티브 브릿지
@@ -1861,9 +1886,18 @@ function buildNaverBlogPayloadFromArticle(art, articleUrl) {
   htmlParts.push(`<hr style="border:none; border-top:1px solid #E2E8F0; margin:20px 0;" />`);
   htmlParts.push(`<p style="font-size:14px; color:#334155;"><strong>원문 출처:</strong> 공인중개사 소식지 터${art.caseNumber ? ` (${escapeHtml(art.caseNumber)})` : ''}</p>`);
   htmlParts.push(`<p style="font-size:14px;"><a href="${articleUrl}" target="_blank">${articleUrl}</a></p>`);
+  if (APP_STORE_LINKS.oneStore) {
+    htmlParts.push(`<p style="font-size:14px; color:#334155;"><strong>📱 소식지 터 앱 설치 (원스토어):</strong> <a href="${APP_STORE_LINKS.oneStore}" target="_blank">${APP_STORE_LINKS.oneStore}</a></p>`);
+  }
+  if (APP_STORE_LINKS.playStore) {
+    htmlParts.push(`<p style="font-size:14px; color:#334155;"><strong>📱 소식지 터 앱 설치 (구글 플레이):</strong> <a href="${APP_STORE_LINKS.playStore}" target="_blank">${APP_STORE_LINKS.playStore}</a></p>`);
+  }
   htmlParts.push(`<p><br></p><p style="font-size:13px; color:#64748B;">${tags}</p>`);
 
-  textParts.push('---', `원문 출처: 공인중개사 소식지 터${art.caseNumber ? ` (${art.caseNumber})` : ''}`, articleUrl, '', tags);
+  textParts.push('---', `원문 출처: 공인중개사 소식지 터${art.caseNumber ? ` (${art.caseNumber})` : ''}`, articleUrl);
+  if (APP_STORE_LINKS.oneStore) textParts.push(`📱 소식지 터 앱 설치 (원스토어): ${APP_STORE_LINKS.oneStore}`);
+  if (APP_STORE_LINKS.playStore) textParts.push(`📱 소식지 터 앱 설치 (구글 플레이): ${APP_STORE_LINKS.playStore}`);
+  textParts.push('', tags);
 
   return { html: htmlParts.join('\n'), plainText: textParts.join('\n') };
 }
