@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1797044000" />
+  <link rel="stylesheet" href="style.css?v=1797050000" />
 
   <!-- 검색엔진 구조화 데이터 (JSON-LD) -->
   <script type="application/ld+json">
@@ -98,6 +98,7 @@
       <nav class="category-bar" id="categoryTabs">
         <button class="tab-btn active" data-cat="ALL">전체 호수</button>
         <button class="tab-btn" data-cat="INDEX">📑 자동목차</button>
+        <button class="tab-btn" data-cat="동네소식" style="color:#4338CA; font-weight:800;">🏘️ 동네 소식</button>
         <button class="tab-btn" data-cat="서비스소개" style="color:#0F766E; font-weight:800;">🛠️ 실무 도구·서비스</button>
         <button class="tab-btn" data-cat="현장의목소리" style="color:#9A3412; font-weight:800;">🗣️ 현장의 목소리</button>
         <button class="tab-btn" data-cat="질의회신" style="color:#1D4ED8; font-weight:800;">💡 질의회신·유권해석</button>
@@ -123,15 +124,34 @@
               <span class="toc-eyebrow">CONTENTS INDEX</span>
               <h2 class="toc-title">이번 호 소식지 <span style="color:var(--gold-700)">자동 목차</span></h2>
             </div>
-            <span class="toc-count-badge" id="totalArticleCount">28건 수록</span>
+            <span class="toc-count-badge" id="totalArticleCount">29건 수록</span>
           </div>
           <p class="toc-subtext">제목을 터치하면 해당 기사로 즉시 이동합니다.</p>
           <ol class="auto-toc-entries" id="homeAutoTocList">
           <!-- SEO_STATIC_TOC_START -->
+            <li class="auto-toc-entry" data-id="art-local-sungsan-moa-202612">
+              <a href="./articles/art-local-sungsan-moa-202612.html" style="text-decoration:none; color:inherit; display:block;">
+                <div class="toc-entry-top">
+                  <span class="toc-entry-num">01</span>
+                  <div class="toc-entry-content-col">
+                    <div class="toc-entry-badge-row">
+                      <span class="toc-entry-cat" style="background:#4338CA; color:#FFF;">🏘️ 동네 소식</span>
+                      <span class="toc-entry-casenum">서울 마포구 성산동 165-72 일대 · 서울시 2026.12.25 보도자료</span>
+                    </div>
+                    <div class="toc-entry-text">성산동 모아주택, 이제부터 무엇이 달라질까?</div>
+                    <div class="toc-entry-subtext">사업시행계획안 통합심의 통과… 앞으로 남은 절차와 입주권 양도 시 주의사항</div>
+                  </div>
+                </div>
+                <div class="toc-entry-bottom-bar">
+                  <span>동네 소식 &amp; 법령 보기</span>
+                  <span class="arrow-sym">→</span>
+                </div>
+              </a>
+            </li>
             <li class="auto-toc-entry" data-id="art-tool-korealtor">
               <a href="./articles/art-tool-korealtor.html" style="text-decoration:none; color:inherit; display:block;">
                 <div class="toc-entry-top">
-                  <span class="toc-entry-num">01</span>
+                  <span class="toc-entry-num">02</span>
                   <div class="toc-entry-content-col">
                     <div class="toc-entry-badge-row">
                       <span class="toc-entry-cat" style="background:#0F766E; color:#FFF;">🛠️ 실무 도구 · 서비스</span>
@@ -854,6 +874,6 @@
 
   <div id="toastContainer" class="toast-container"></div>
 
-  <script src="app.js?v=1797044000"></script>
+  <script src="app.js?v=1797050000"></script>
 </body>
 </html>

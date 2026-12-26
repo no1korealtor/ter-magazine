@@ -118,6 +118,8 @@ function getFilteredArticles() {
       if (art.docType !== '현장의목소리' && art.category !== '현장의 목소리') return false;
     } else if (state.currentCategory === '서비스소개') {
       if (art.docType !== '서비스소개' && art.category !== '실무도구·서비스') return false;
+    } else if (state.currentCategory === '동네소식') {
+      if (art.docType !== '동네소식' && art.category !== '동네소식') return false;
     } else if (state.currentCategory !== 'ALL' && state.currentCategory !== 'INDEX') {
       if (art.category !== state.currentCategory) return false;
     }
@@ -165,7 +167,8 @@ function renderHomeAutoToc() {
                 ${art.docType === '질의회신' ? `<span class="toc-entry-cat" style="background:#2563EB; color:#FFF;">💡 질의회신</span>` : ''}
                 ${art.docType === '현장의목소리' ? `<span class="toc-entry-cat" style="background:#9A3412; color:#FFF;">🗣️ 현장의 목소리</span>` : ''}
                 ${art.docType === '서비스소개' ? `<span class="toc-entry-cat" style="background:#0F766E; color:#FFF;">🛠️ 실무 도구 · 서비스</span>` : ''}
-                ${(art.docType !== '현장의목소리' || art.category !== '현장의 목소리') && (art.docType !== '서비스소개' || art.category !== '실무도구·서비스') ? `<span class="toc-entry-cat">${escapeHtml(art.category)}</span>` : ''}
+                ${art.docType === '동네소식' ? `<span class="toc-entry-cat" style="background:#4338CA; color:#FFF;">🏘️ 동네 소식</span>` : ''}
+                ${(art.docType !== '현장의목소리' || art.category !== '현장의 목소리') && (art.docType !== '서비스소개' || art.category !== '실무도구·서비스') && (art.docType !== '동네소식' || art.category !== '동네소식') ? `<span class="toc-entry-cat">${escapeHtml(art.category)}</span>` : ''}
                 ${art.caseNumber ? `<span class="toc-entry-casenum">${escapeHtml(art.caseNumber)}</span>` : ''}
               </div>
               <div class="toc-entry-text">${escapeHtml(art.title)}</div>
@@ -173,7 +176,7 @@ function renderHomeAutoToc() {
             </div>
           </div>
           <div class="toc-entry-bottom-bar">
-            <span>${art.docType === '서비스소개' ? '서비스 소개 &amp; 화면 보기' : '기사 읽기'}</span>
+            <span>${art.docType === '서비스소개' ? '서비스 소개 &amp; 화면 보기' : (art.docType === '동네소식' ? '동네 소식 &amp; 법령 보기' : '기사 읽기')}</span>
             <span class="arrow-sym">→</span>
           </div>
         </a>
@@ -203,23 +206,28 @@ function renderFeaturedAndFeed() {
     const featSafeId = String(featured.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
     const isFeatVoice = featured.docType === '현장의목소리';
     const isFeatService = featured.docType === '서비스소개';
-    const featBadgeBg = isFeatVoice ? 'background:#9A3412;' : (isFeatService ? 'background:#0F766E;' : '');
+    const isFeatLocal = featured.docType === '동네소식';
+    const featBadgeBg = isFeatVoice ? 'background:#9A3412;' : (isFeatService ? 'background:#0F766E;' : (isFeatLocal ? 'background:#4338CA;' : ''));
     const featBadgeText = isFeatVoice
       ? '🗣️ 이번 호 대표 현장의 목소리'
-      : (isFeatService ? '🛠️ 이번 호 커버스토리 · 무료 실무 도구 특집' : `🌟 이번 호 대표 커버스토리 · ${escapeHtml(featured.category)}`);
+      : (isFeatService
+        ? '🛠️ 이번 호 커버스토리 · 무료 실무 도구 특집'
+        : (isFeatLocal
+          ? '🏘️ 이번 호 대표 동네 소식 · 지역 정비사업 브리핑'
+          : `🌟 이번 호 대표 커버스토리 · ${escapeHtml(featured.category)}`));
     const featThumbsHtml = (isFeatService && Array.isArray(featured.showcaseImages) && featured.showcaseImages.length > 0)
       ? `<div class="featured-showcase-thumbs">${featured.showcaseImages.slice(0, 4).map(img => `<img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.title || '')}" loading="lazy" />`).join('')}</div>`
       : '';
     featContainer.innerHTML = `
-      <div class="featured-magazine-card ${isFeatService ? 'featured-service-card' : ''}" data-id="${featured.id}">
+      <div class="featured-magazine-card ${isFeatService ? 'featured-service-card' : ''} ${isFeatLocal ? 'featured-local-card' : ''}" data-id="${featured.id}">
         <a href="./articles/${featSafeId}.html" style="text-decoration:none; color:inherit; display:block;">
           <div class="featured-badge" ${featBadgeBg ? `style="${featBadgeBg}"` : ''}>${featBadgeText}</div>
           <h2 class="featured-headline">${escapeHtml(featured.title)}</h2>
           <p class="featured-lead">${escapeHtml(featured.subtitle || '')}</p>
           ${featThumbsHtml}
           <div class="featured-bottom">
-            <span>${isFeatVoice ? '✍️' : (isFeatService ? '🚀' : '📌')} ${escapeHtml(featured.caseNumber || (isFeatVoice ? '현장의 목소리 · 칼럼' : (isFeatService ? '실무 도구 특집' : '실무 판례 브리핑')))}</span>
-            <span class="featured-cta">${isFeatVoice ? '칼럼 전문 읽기 →' : (isFeatService ? '실제 화면 &amp; 사용법 보기 →' : '전문 및 실무 특약 읽기 →')}</span>
+            <span>${isFeatVoice ? '✍️' : (isFeatService ? '🚀' : (isFeatLocal ? '📍' : '📌'))} ${escapeHtml(featured.caseNumber || (isFeatVoice ? '현장의 목소리 · 칼럼' : (isFeatService ? '실무 도구 특집' : (isFeatLocal ? '공인중개사 동네 소식' : '실무 판례 브리핑'))))}</span>
+            <span class="featured-cta">${isFeatVoice ? '칼럼 전문 읽기 →' : (isFeatService ? '실제 화면 &amp; 사용법 보기 →' : (isFeatLocal ? '동네 소식 &amp; 법령 보기 →' : '전문 및 실무 특약 읽기 →'))}</span>
           </div>
         </a>
       </div>
@@ -246,26 +254,31 @@ function renderFeaturedAndFeed() {
     const isBm = state.bookmarks.includes(art.id);
     const isVoice = art.docType === '현장의목소리';
     const isService = art.docType === '서비스소개';
+    const isLocal = art.docType === '동네소식';
     const firstB = (art.summaryBullets && art.summaryBullets.length > 0) ? art.summaryBullets[0] : '';
     const headings = extractHeadings(art.contentMarkdown);
     const safeId = String(art.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
     const imgCount = Array.isArray(art.showcaseImages) ? art.showcaseImages.length : 0;
+    const lawCount = Array.isArray(art.legalRefs) ? art.legalRefs.length : 0;
 
     const previewBubbleHtml = isVoice && art.pullQuote
       ? `<div class="card-quote-bubble">“${escapeHtml(art.pullQuote)}”</div>`
       : (isService && art.serviceInfo && art.serviceInfo.tagline
         ? `<div class="card-service-bubble">🛠️ <strong>무료 실무 도구:</strong> ${escapeHtml(art.serviceInfo.tagline)}</div>`
-        : (firstB ? `<div class="card-summary-bubble">💡 <strong>핵심 요약:</strong> ${escapeHtml(firstB)}</div>` : ''));
+        : (isLocal && firstB
+          ? `<div class="card-local-bubble">🏘️ <strong>핵심 브리핑:</strong> ${escapeHtml(firstB)}</div>`
+          : (firstB ? `<div class="card-summary-bubble">💡 <strong>핵심 요약:</strong> ${escapeHtml(firstB)}</div>` : '')));
 
     return `
-      <article class="article-item-card ${isVoice ? 'article-item-voice' : ''} ${isService ? 'article-item-service' : ''}" data-id="${art.id}">
+      <article class="article-item-card ${isVoice ? 'article-item-voice' : ''} ${isService ? 'article-item-service' : ''} ${isLocal ? 'article-item-local' : ''}" data-id="${art.id}">
         <a href="./articles/${safeId}.html" style="text-decoration:none; color:inherit; display:block;">
           <div class="card-meta-line">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               ${art.docType === '질의회신' ? `<span class="badge-category" style="background:#2563EB; color:#FFF;">💡 질의회신</span>` : ''}
               ${isVoice ? `<span class="badge-category" style="background:#9A3412; color:#FFF;">🗣️ 현장의 목소리</span>` : ''}
               ${isService ? `<span class="badge-category" style="background:#0F766E; color:#FFF;">🛠️ 실무 도구 · 서비스</span>` : ''}
-              ${(!isVoice || art.category !== '현장의 목소리') && (!isService || art.category !== '실무도구·서비스') ? `<span class="badge-category">${escapeHtml(art.category)}</span>` : ''}
+              ${isLocal ? `<span class="badge-category" style="background:#4338CA; color:#FFF;">🏘️ 공인중개사 동네 소식</span>` : ''}
+              ${(!isVoice || art.category !== '현장의 목소리') && (!isService || art.category !== '실무도구·서비스') && (!isLocal || art.category !== '동네소식') ? `<span class="badge-category">${escapeHtml(art.category)}</span>` : ''}
             </div>
             <span class="badge-casenum">${escapeHtml(art.caseNumber || art.publishedAt)}</span>
           </div>
@@ -273,11 +286,11 @@ function renderFeaturedAndFeed() {
           ${art.subtitle ? `<p class="card-sub-lead">${escapeHtml(art.subtitle)}</p>` : ''}
           ${previewBubbleHtml}
           <div class="card-meta-tags-line">
-            <span>${isVoice ? '✍️ 현장 칼럼 · 의견 제언' : (isService ? `📸 실제 화면 갈무리 ${imgCount}장 · 바로가기 포함` : `📑 본문 소제목 ${headings.length}개`)}</span>
+            <span>${isVoice ? '✍️ 현장 칼럼 · 의견 제언' : (isService ? `📸 실제 화면 갈무리 ${imgCount}장 · 바로가기 포함` : `📑 본문 소제목 ${headings.length}개${lawCount > 0 ? ` · 📜 인라인 법령 ${lawCount}건` : ''}`)}</span>
             ${isBm ? `<span>· ⭐ 스크랩 보관됨</span>` : ''}
           </div>
           <div class="card-read-action-bar">
-            <span>${isVoice ? '현장의 목소리 읽기' : (isService ? '실제 화면 &amp; 소개 보기' : '기사 전문 읽기')}</span>
+            <span>${isVoice ? '현장의 목소리 읽기' : (isService ? '실제 화면 &amp; 소개 보기' : (isLocal ? '동네 소식 &amp; 법령 보기' : '기사 전문 읽기'))}</span>
             <span class="action-arrow">→</span>
           </div>
         </a>
@@ -338,8 +351,10 @@ function openArticle(id) {
 
   const isVoice = art.docType === '현장의목소리';
   const isService = art.docType === '서비스소개';
+  const isLocal = art.docType === '동네소식';
+  const legalRefs = Array.isArray(art.legalRefs) ? art.legalRefs.filter(r => r && (r.citation || r.text)) : [];
   const headings = extractHeadings(art.contentMarkdown);
-  const bodyHtml = renderMarkdown(art.contentMarkdown, isVoice);
+  const bodyHtml = renderMarkdown(art.contentMarkdown, isVoice, legalRefs);
 
   const tocHtml = headings.length > 0 ? `
     <nav class="box-in-article-toc">
@@ -358,7 +373,7 @@ function openArticle(id) {
 
   const bulletsHtml = (art.summaryBullets && art.summaryBullets.length > 0) ? `
     <div class="box-three-bullets">
-      <div class="three-bullets-title">${art.docType === '질의회신' ? '💡 바쁜 소장님을 위한 질의회신 3초 요약 (Q&A)' : (isVoice ? '🗣️ 이 글의 핵심 요점' : (isService ? '✨ 바쁜 소장님을 위한 3줄 핵심 장점' : '⚡ 바쁜 소장님을 위한 3줄 핵심 요약'))}</div>
+      <div class="three-bullets-title">${art.docType === '질의회신' ? '💡 바쁜 소장님을 위한 질의회신 3초 요약 (Q&A)' : (isVoice ? '🗣️ 이 글의 핵심 요점' : (isService ? '✨ 바쁜 소장님을 위한 3줄 핵심 장점' : (isLocal ? '🏘️ 바쁜 소장님·주민을 위한 동네 소식 3줄 핵심 요약' : '⚡ 바쁜 소장님을 위한 3줄 핵심 요약')))}</div>
       <ul class="three-bullets-list">
         ${art.summaryBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
       </ul>
@@ -438,12 +453,39 @@ function openArticle(id) {
   ` : '';
 
   const editorNoteHtml = (!isVoice && art.editorNote) ? `
-    <div class="box-editor-note" style="background:${isService ? '#F0FDFA' : '#F0FDF4'}; border:1.5px solid ${isService ? '#99F6E4' : '#86EFAC'}; border-left:5px solid ${isService ? '#0F766E' : '#059669'}; border-radius:10px; padding:14px 16px; margin: 18px 0; font-family:var(--font-sans);">
-      <div style="display:flex; align-items:center; gap:6px; font-weight:800; color:${isService ? '#0F766E' : '#047857'}; font-size:0.95rem; margin-bottom:8px;">
-        <span>💡</span> <span>${isService ? '[제작자 · 편집자의 한마디] 왜 이 도구를 만들었는가' : `[편집자의 시선] 왜 이 ${art.docType === '질의회신' ? '유권해석' : '판례'}에 주목해야 하는가`}</span>
+    <div class="box-editor-note" style="background:${isService ? '#F0FDFA' : (isLocal ? '#EEF2FF' : '#F0FDF4')}; border:1.5px solid ${isService ? '#99F6E4' : (isLocal ? '#C7D2FE' : '#86EFAC')}; border-left:5px solid ${isService ? '#0F766E' : (isLocal ? '#4338CA' : '#059669')}; border-radius:10px; padding:14px 16px; margin: 18px 0; font-family:var(--font-sans);">
+      <div style="display:flex; align-items:center; gap:6px; font-weight:800; color:${isService ? '#0F766E' : (isLocal ? '#3730A3' : '#047857')}; font-size:0.95rem; margin-bottom:8px;">
+        <span>💡</span> <span>${isService ? '[제작자 · 편집자의 한마디] 왜 이 도구를 만들었는가' : (isLocal ? '[공인중개사의 현장 포인트] 이 동네 소식, 무엇을 먼저 봐야 할까' : `[편집자의 시선] 왜 이 ${art.docType === '질의회신' ? '유권해석' : '판례'}에 주목해야 하는가`)}</span>
       </div>
       <div style="font-size:0.92rem; color:#1F2937; line-height:1.65; white-space:pre-wrap; word-break:keep-all;">${escapeHtml(art.editorNote)}</div>
     </div>
+  ` : '';
+
+  const legalRefsHtml = legalRefs.length > 0 ? `
+    <section class="box-legal-refs" aria-label="관련 법령 조문 바로 보기">
+      <div class="legal-refs-head">
+        <div class="legal-refs-title">📜 이 기사에 인용된 법령 조문 바로 보기 (${legalRefs.length}건)</div>
+        <span class="legal-refs-hint">외부 이동 없이 바로 펼쳐보기</span>
+      </div>
+      <p class="legal-refs-desc">본문 속 보라색 법령 배지나 아래 조문을 누르면 외부 사이트 이동 없이 바로 아래에서 원문을 확인할 수 있습니다.</p>
+      <div class="legal-refs-list">
+        ${legalRefs.map((ref) => `
+          <details class="law-ref-accordion">
+            <summary>
+              <div class="law-ref-sum-left">
+                <span class="law-ref-sum-cite">📜 ${escapeHtml(ref.citation || '')}</span>
+                ${ref.title ? `<span class="law-ref-sum-title">${escapeHtml(ref.title)}</span>` : ''}
+              </div>
+              <span class="law-ref-sum-toggle">조문 펼치기 ▾</span>
+            </summary>
+            <div class="law-ref-accordion-body">
+              ${ref.summary ? `<div class="law-inline-summary">💡 핵심 요지: ${escapeHtml(ref.summary)}</div>` : ''}
+              <div class="law-inline-text">${escapeHtml(ref.text || '')}</div>
+            </div>
+          </details>
+        `).join('')}
+      </div>
+    </section>
   ` : '';
 
   const docTypeBadgeHtml = art.docType === '질의회신'
@@ -452,22 +494,25 @@ function openArticle(id) {
       ? `<span style="background:#9A3412; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">🗣️ 현장의 목소리</span>`
       : (isService
         ? `<span style="background:#0F766E; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">🛠️ 실무 도구 · 서비스 소개</span>`
-        : `<span style="background:#15803D; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">⚖️ 법원 판례</span>`));
+        : (isLocal
+          ? `<span style="background:#4338CA; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">🏘️ 공인중개사 동네 소식</span>`
+          : `<span style="background:#15803D; color:#FFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; margin-right:4px;">⚖️ 법원 판례</span>`)));
 
   const detailEl = document.getElementById('articleDetailBody');
   detailEl.classList.toggle('detail-voice-paper', isVoice);
   detailEl.classList.toggle('detail-service-paper', isService);
+  detailEl.classList.toggle('detail-local-paper', isLocal);
   detailEl.innerHTML = `
-    <header class="article-head ${isVoice ? 'article-head-voice' : ''} ${isService ? 'article-head-service' : ''}">
+    <header class="article-head ${isVoice ? 'article-head-voice' : ''} ${isService ? 'article-head-service' : ''} ${isLocal ? 'article-head-local' : ''}">
       <div class="article-head-badges">
         ${docTypeBadgeHtml}
-        ${(!isVoice || art.category !== '현장의 목소리') && (!isService || art.category !== '실무도구·서비스') ? `<span class="badge-category">${escapeHtml(art.category)}</span>` : ''}
+        ${(!isVoice || art.category !== '현장의 목소리') && (!isService || art.category !== '실무도구·서비스') && (!isLocal || art.category !== '동네소식') ? `<span class="badge-category">${escapeHtml(art.category)}</span>` : ''}
         <span class="badge-casenum">${escapeHtml(art.caseNumber || '')}</span>
       </div>
       <h1 class="article-headline">${escapeHtml(art.title)}</h1>
       ${art.subtitle ? `<p class="article-lead-text">${escapeHtml(art.subtitle)}</p>` : ''}
       <div class="article-source-row">
-        <span>${isVoice ? `✍️ ${escapeHtml(art.caseNumber || '현장 기고 · 공인중개사 소식지 터')}` : '공인중개사 소식지 <strong>터</strong> 편집부'}</span>
+        <span>${isVoice ? `✍️ ${escapeHtml(art.caseNumber || '현장 기고 · 공인중개사 소식지 터')}` : (isLocal ? '🏘️ 신대림공인중개사사무소 · 소식지 <strong>터</strong> 동네 브리핑' : '공인중개사 소식지 <strong>터</strong> 편집부')}</span>
         <span>${escapeHtml(art.issueVol || art.publishedAt)}</span>
       </div>
     </header>
@@ -484,6 +529,7 @@ function openArticle(id) {
       ${bodyHtml}
     </div>
 
+    ${legalRefsHtml}
     ${serviceCtaHtml}
     ${govInfoHtml}
 
@@ -525,6 +571,9 @@ function openArticle(id) {
 
   `;
 
+  // 본문 인라인 법령 배지 클릭 시 바로 아래서 조문 펼쳐보기 (외부 이동 없음)
+  bindInlineLawButtons(detailEl, legalRefs);
+
   // 갈무리 스크린샷 클릭 시 확대 라이트박스 열기
   detailEl.querySelectorAll('.showcase-slide, .prose-figure').forEach(el => {
     el.addEventListener('click', () => {
@@ -565,59 +614,290 @@ function extractHeadings(md) {
     .map(line => line.replace(/^##\s+/, '').trim());
 }
 
-function formatInlineMarkdown(rawLine) {
-  return escapeHtml(rawLine)
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="prose-link">$1 ↗</a>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function renderMarkdown(md, isVoice = false) {
+function buildLawMatchers(legalRefs) {
+  if (!Array.isArray(legalRefs) || legalRefs.length === 0) return [];
+  const list = [];
+  legalRefs.forEach((ref, idx) => {
+    if (!ref) return;
+    const keys = [];
+    if (ref.citation) keys.push(String(ref.citation).trim());
+    if (Array.isArray(ref.aliases)) {
+      ref.aliases.forEach(a => { if (a && String(a).trim()) keys.push(String(a).trim()); });
+    }
+    keys.forEach(k => {
+      if (k.length >= 2) list.push({ key: k, idx });
+    });
+  });
+  // 긴 표현부터 우선 매칭하여 부분 충돌 방지
+  list.sort((a, b) => b.key.length - a.key.length);
+  return list;
+}
+
+function injectInlineLawTriggers(htmlStr, legalRefs) {
+  const matchers = buildLawMatchers(legalRefs);
+  if (matchers.length === 0) return { html: htmlStr, hasLaw: false };
+
+  const pattern = new RegExp(matchers.map(m => escapeRegex(escapeHtml(m.key))).join('|'), 'g');
+  const keyToIdx = new Map();
+  matchers.forEach(m => {
+    const esc = escapeHtml(m.key);
+    if (!keyToIdx.has(esc)) keyToIdx.set(esc, m.idx);
+  });
+
+  let hasLaw = false;
+  // HTML 태그(<...>) 내부는 건드리지 않고 텍스트 구간만 치환
+  const replaced = htmlStr.replace(/(<[^>]+>)|([^<]+)/g, (whole, tag, textPart) => {
+    if (tag) return tag;
+    return textPart.replace(pattern, (matched) => {
+      const idx = keyToIdx.get(matched);
+      if (idx === undefined) return matched;
+      hasLaw = true;
+      return `<button type="button" class="law-inline-btn" data-law-idx="${idx}" aria-expanded="false"><span class="law-inline-ico">📜</span><span>${matched}</span><span class="law-inline-caret">조문 보기 ▾</span></button>`;
+    });
+  });
+
+  return { html: replaced, hasLaw };
+}
+
+function bindInlineLawButtons(rootEl, legalRefs) {
+  if (!rootEl || !Array.isArray(legalRefs) || legalRefs.length === 0) return;
+
+  rootEl.querySelectorAll('.law-inline-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.lawIdx, 10);
+      const ref = legalRefs[idx];
+      if (!ref) return;
+
+      const block = btn.closest('p, ul, ol, blockquote, .prose-table-wrap, .prose-disclaimer');
+      if (!block) return;
+      let slot = block.nextElementSibling;
+      if (!slot || !slot.classList.contains('law-inline-slot')) {
+        slot = document.createElement('div');
+        slot.className = 'law-inline-slot';
+        block.insertAdjacentElement('afterend', slot);
+      }
+
+      const alreadySameOpen = btn.classList.contains('is-open');
+
+      // 같은 블록 내 다른 버튼 초기화
+      block.querySelectorAll('.law-inline-btn').forEach(b => {
+        b.classList.remove('is-open');
+        b.setAttribute('aria-expanded', 'false');
+        const c = b.querySelector('.law-inline-caret');
+        if (c) c.textContent = '조문 보기 ▾';
+      });
+
+      if (alreadySameOpen) {
+        slot.innerHTML = '';
+        return;
+      }
+
+      btn.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      const caret = btn.querySelector('.law-inline-caret');
+      if (caret) caret.textContent = '접기 ▴';
+
+      slot.innerHTML = `
+        <div class="law-inline-card">
+          <div class="law-inline-card-head">
+            <div>
+              <div class="law-inline-card-citation">📜 ${escapeHtml(ref.citation || '')}</div>
+              ${ref.title ? `<div class="law-inline-card-sub">${escapeHtml(ref.title)}</div>` : ''}
+            </div>
+            <button type="button" class="law-inline-close">접기 ✕</button>
+          </div>
+          ${ref.summary ? `<div class="law-inline-summary">💡 핵심 요지: ${escapeHtml(ref.summary)}</div>` : ''}
+          <div class="law-inline-text">${escapeHtml(ref.text || '')}</div>
+        </div>
+      `;
+
+      const closeBtn = slot.querySelector('.law-inline-close');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          slot.innerHTML = '';
+          btn.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+          if (caret) caret.textContent = '조문 보기 ▾';
+        });
+      }
+    });
+  });
+
+  // 하단 details 아코디언 라벨 토글
+  rootEl.querySelectorAll('.law-ref-accordion').forEach(det => {
+    det.addEventListener('toggle', () => {
+      const badge = det.querySelector('.law-ref-sum-toggle');
+      if (badge) badge.textContent = det.open ? '접기 ▴' : '조문 펼치기 ▾';
+    });
+  });
+}
+
+function formatInlineMarkdown(rawLine, legalRefs = []) {
+  const formatted = escapeHtml(rawLine)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="prose-link">$1 ↗</a>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+  return injectInlineLawTriggers(formatted, legalRefs);
+}
+
+function isMarkdownTableSeparator(line) {
+  return /^\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/.test(line.trim());
+}
+
+function parseTableCells(line) {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+}
+
+function renderMarkdown(md, isVoice = false, legalRefs = []) {
   if (!md) return '';
-  // 줄바꿈 정리: 연속된 공백 및 줄바꿈 정돈
   const normalized = md.replace(/\r\n/g, '\n');
   const lines = normalized.split('\n');
   let html = '';
   let secIdx = 0;
-  let inList = false;
+  let inUl = false;
+  let ulHasLaw = false;
+  let inOl = false;
+  let olHasLaw = false;
 
-  for (let raw of lines) {
+  const closeLists = () => {
+    if (inUl) {
+      html += '</ul>' + (ulHasLaw ? '<div class="law-inline-slot"></div>' : '');
+      inUl = false;
+      ulHasLaw = false;
+    }
+    if (inOl) {
+      html += '</ol>' + (olHasLaw ? '<div class="law-inline-slot"></div>' : '');
+      inOl = false;
+      olHasLaw = false;
+    }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
     const line = raw.trim();
+
     if (!line) {
-      if (inList) { html += '</ul>'; inList = false; }
+      closeLists();
+      continue;
+    }
+
+    // :::law[조문명 | 요약] ... ::: 직접 인라인 법령 아코디언 블록
+    const lawBlockMatch = line.match(/^:::law\[(.+?)\]\s*$/);
+    if (lawBlockMatch) {
+      closeLists();
+      const headParts = lawBlockMatch[1].split('|').map(s => s.trim());
+      const cite = headParts[0] || '관련 법령';
+      const titleSub = headParts[1] || '';
+      const bodyLines = [];
+      let j = i + 1;
+      while (j < lines.length && lines[j].trim() !== ':::') {
+        bodyLines.push(lines[j]);
+        j++;
+      }
+      i = j;
+      html += `
+        <details class="law-ref-accordion prose-law-block">
+          <summary>
+            <div class="law-ref-sum-left">
+              <span class="law-ref-sum-cite">📜 ${escapeHtml(cite)}</span>
+              ${titleSub ? `<span class="law-ref-sum-title">${escapeHtml(titleSub)}</span>` : ''}
+            </div>
+            <span class="law-ref-sum-toggle">조문 펼치기 ▾</span>
+          </summary>
+          <div class="law-ref-accordion-body">
+            <div class="law-inline-text">${escapeHtml(bodyLines.join('\n').trim())}</div>
+          </div>
+        </details>
+      `;
+      continue;
+    }
+
+    // 마크다운 표 (Table)
+    if (line.includes('|') && i + 1 < lines.length && isMarkdownTableSeparator(lines[i + 1])) {
+      closeLists();
+      const headers = parseTableCells(line);
+      let tableHasLaw = false;
+      const rows = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim() !== '') {
+        rows.push(parseTableCells(lines[i]));
+        i++;
+      }
+      i--; // outer loop will increment
+
+      const thHtml = headers.map(h => `<th>${escapeHtml(h)}</th>`).join('');
+      const trHtml = rows.map(cells => {
+        const tds = cells.map(c => {
+          const res = formatInlineMarkdown(c, legalRefs);
+          if (res.hasLaw) tableHasLaw = true;
+          return `<td>${res.html}</td>`;
+        }).join('');
+        return `<tr>${tds}</tr>`;
+      }).join('');
+
+      html += `<div class="prose-table-wrap"><table class="prose-table"><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table></div>${tableHasLaw ? '<div class="law-inline-slot"></div>' : ''}`;
       continue;
     }
 
     const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
     if (imgMatch) {
-      if (inList) { html += '</ul>'; inList = false; }
+      closeLists();
       const altTxt = escapeHtml(imgMatch[1] || '화면 미리보기');
       const imgSrc = escapeHtml(imgMatch[2]);
       html += `<figure class="prose-figure" data-img="${imgSrc}" data-title="${altTxt}" data-caption="${altTxt}"><img src="${imgSrc}" alt="${altTxt}" loading="lazy" />${imgMatch[1] ? `<figcaption>${altTxt}</figcaption>` : ''}</figure>`;
       continue;
     }
 
+    if (/^[-*_]{3,}$/.test(line)) {
+      closeLists();
+      html += '<hr class="prose-hr" />';
+      continue;
+    }
+
     if (line.startsWith('## ')) {
-      if (inList) { html += '</ul>'; inList = false; }
+      closeLists();
       html += `<h2 id="sec-${secIdx}">${escapeHtml(line.replace(/^##\s+/, ''))}</h2>`;
       secIdx++;
+    } else if (line.startsWith('### ')) {
+      closeLists();
+      html += `<h3 class="prose-h3">${escapeHtml(line.replace(/^###\s+/, ''))}</h3>`;
     } else if (line.startsWith('> ')) {
-      if (inList) { html += '</ul>'; inList = false; }
-      const qTxt = formatInlineMarkdown(line.replace(/^>\s+/, ''));
-      html += `<blockquote class="prose-inline-quote">${qTxt}</blockquote>`;
+      closeLists();
+      const res = formatInlineMarkdown(line.replace(/^>\s+/, ''), legalRefs);
+      html += `<blockquote class="prose-inline-quote">${res.html}</blockquote>${res.hasLaw ? '<div class="law-inline-slot"></div>' : ''}`;
+    } else if (line.startsWith('※')) {
+      closeLists();
+      const res = formatInlineMarkdown(line, legalRefs);
+      html += `<div class="prose-disclaimer">${res.html}</div>${res.hasLaw ? '<div class="law-inline-slot"></div>' : ''}`;
     } else if (line.startsWith('- ') || line.startsWith('* ')) {
-      if (!inList) { html += '<ul style="margin:8px 0 16px 20px; line-height:1.8;">'; inList = true; }
-      const txt = formatInlineMarkdown(line.replace(/^[-*]\s+/, ''));
-      html += `<li style="margin-bottom:8px;">${txt}</li>`;
+      if (inOl) closeLists();
+      if (!inUl) { html += '<ul style="margin:8px 0 16px 20px; line-height:1.8;">'; inUl = true; }
+      const res = formatInlineMarkdown(line.replace(/^[-*]\s+/, ''), legalRefs);
+      if (res.hasLaw) ulHasLaw = true;
+      html += `<li style="margin-bottom:8px;">${res.html}</li>`;
+    } else if (/^\d+\.\s+/.test(line)) {
+      if (inUl) closeLists();
+      if (!inOl) { html += '<ol class="prose-ol">'; inOl = true; }
+      const res = formatInlineMarkdown(line.replace(/^\d+\.\s+/, ''), legalRefs);
+      if (res.hasLaw) olHasLaw = true;
+      html += `<li>${res.html}</li>`;
     } else {
-      if (inList) { html += '</ul>'; inList = false; }
-      let txt = formatInlineMarkdown(line);
-      if (!isVoice) {
+      closeLists();
+      const res = formatInlineMarkdown(line, legalRefs);
+      let txt = res.html;
+      if (!isVoice && !res.hasLaw) {
         txt = txt.replace(/\s+([가-하]\.|\d+\.)\s+/g, '<br/><br/><strong>$1</strong> ');
       }
-      html += `<p style="margin-bottom:${isVoice ? '22px' : '18px'}; line-height:${isVoice ? '1.95' : '1.85'}; font-size:1.02rem; word-break:keep-all; color:#22252A;">${txt}</p>`;
+      html += `<p style="margin-bottom:${isVoice ? '22px' : '18px'}; line-height:${isVoice ? '1.95' : '1.85'}; font-size:1.02rem; word-break:keep-all; color:#22252A;">${txt}</p>${res.hasLaw ? '<div class="law-inline-slot"></div>' : ''}`;
     }
   }
-  if (inList) html += '</ul>';
+  closeLists();
   return html;
 }
 
@@ -770,7 +1050,7 @@ function updateBookmarkButton() {
 
 function renderDrawerToc() {
   const body = document.getElementById('drawerTocBody');
-  const cats = ['실무도구·서비스', '현장의 목소리', '행정처분', '과태료', '가계약', '상가·권리금', '주택임대차', '중개책임·보수', '계약·실무소식'];
+  const cats = ['동네소식', '실무도구·서비스', '현장의 목소리', '행정처분', '과태료', '가계약', '상가·권리금', '주택임대차', '중개책임·보수', '계약·실무소식'];
 
   body.innerHTML = cats.map(cat => {
     const list = state.articles.filter(a => a.category === cat);
@@ -832,12 +1112,62 @@ function escapeHtml(str) {
 // 기본 수록 기사 (오프라인 폴백 포함)
 const INITIAL_ARTICLES = [
   {
+    "id": "art-local-sungsan-moa-202612",
+    "docType": "동네소식",
+    "category": "동네소식",
+    "issueVol": "2026. 12 동네 소식 브리핑",
+    "caseNumber": "서울 마포구 성산동 165-72 일대 · 서울시 2026.12.25 보도자료",
+    "isFeatured": true,
+    "publishedAt": "2026-12-26",
+    "title": "성산동 모아주택, 이제부터 무엇이 달라질까?",
+    "subtitle": "사업시행계획안 통합심의 통과… 앞으로 남은 절차와 입주권 양도 시 주의사항",
+    "editorNote": "성산동 165-72번지 일대 모아주택(1구역)이 사업성 보정계수까지 반영한 통합심의를 통과하며 사업이 한층 구체화됐습니다. 다만 마포구는 2025년 10월 16일부터 투기과열지구로 지정되어 있고, 가로주택정비사업은 일반 재개발과 달리 '조합설립인가 후'부터 조합원 지위 양도가 제한되므로, 매매 상담 시 반드시 아래 법령 조문과 예외 요건을 현장에서 함께 확인하시기 바랍니다.",
+    "summaryBullets": [
+      "성산동 165-72번지 일대(1구역) 가로주택정비사업이 사업성 보정계수를 적용한 통합심의를 통과해 지하 5층·지상 29층, 6개 동, 총 556세대(임대 108세대 포함) 공급 계획이 확정됐습니다.",
+      "가로주택정비사업은 별도의 관리처분계획인가 없이 사업시행계획인가에 관리처분 사항이 함께 포함되며, 앞으로 인가·이주·철거·착공·분양 순으로 진행됩니다.",
+      "투기과열지구 내 가로주택정비사업은 조합설립인가 이후 양수 시 원칙적으로 조합원 지위 승계가 제한되므로, 매매 전 1세대 1주택(5년 소유·3년 거주) 등 법정 예외 요건 확인이 필수입니다."
+    ],
+    "legalRefs": [
+      {
+        "citation": "「빈집 및 소규모주택 정비에 관한 특례법」 제24조",
+        "aliases": ["제24조", "소규모주택정비법 제24조"],
+        "title": "조합원의 자격 등 (투기과열지구 조합설립인가 후 양도 제한 및 예외)",
+        "summary": "투기과열지구 내 가로주택정비사업에서 조합설립인가 후 건축물·토지를 양수한 사람은 원칙적으로 조합원이 될 수 없으며, 1세대 1주택 장기보유·거주, 불가피한 이전, 상속·이혼 등 법정 예외에 해당할 때만 조합원 지위가 승계됩니다.",
+        "text": "① 조합원은 토지등소유자(소규모재건축사업의 경우에는 소규모재건축사업에 동의한 자만 해당한다)로 하되, 다음 각 호의 어느 하나에 해당하는 때에는 그 여러 명을 대표하는 1명을 조합원으로 본다.\n1. 토지 또는 건축물의 소유권과 지상권이 여러 명의 공유에 속하는 때\n2. 여러 명의 토지등소유자가 1세대에 속하는 때. 이 경우 동일한 세대별 주민등록표상에 등재되어 있지 아니한 배우자 및 미혼인 19세 미만의 직계비속은 1세대로 보며, 1세대로 구성된 여러 명의 토지등소유자가 조합설립인가 후 세대를 분리하여 동일한 세대에 속하지 아니하는 때에도 이혼 및 19세 이상 자녀의 분가(세대별 주민등록을 달리하며 실거주지를 분가한 경우로 한정한다)를 제외하고는 1세대로 본다.\n3. 조합설립인가 후 1명의 토지등소유자로부터 토지 또는 건축물의 소유권이나 지상권을 양수하여 여러 명이 소유하게 된 때\n\n② 「주택법」 제63조제1항에 따른 투기과열지구(이하 “투기과열지구”라 한다)로 지정된 지역에서 가로주택정비사업, 소규모재건축사업 또는 소규모재개발사업을 시행하는 경우 조합설립인가 후 해당 사업의 건축물 또는 토지를 양수(매매ㆍ증여 그 밖의 권리의 변동을 수반하는 모든 행위를 포함하되, 상속ㆍ이혼으로 인한 양도ㆍ양수의 경우는 제외한다. 이하 이 조에서 같다)한 자는 제1항에도 불구하고 조합원이 될 수 없다. 다만, 양도인이 다음 각 호의 어느 하나에 해당하는 경우 그 양도인으로부터 그 건축물 또는 토지를 양수한 자는 그러하지 아니하다.\n1. 세대원(세대주가 포함된 세대의 구성원을 말한다. 이하 이 조에서 같다)의 근무상 또는 생업상의 사정이나 질병치료(「의료법」 제3조에 따른 의료기관의 장이 1년 이상의 치료나 요양이 필요하다고 인정하는 경우로 한정한다)ㆍ취학ㆍ결혼으로 세대원 모두 해당 사업시행구역이 위치하지 아니한 특별시ㆍ광역시ㆍ특별자치시ㆍ특별자치도ㆍ시 또는 군으로 이전하는 경우\n2. 상속으로 취득한 주택으로 세대원 모두 이전하는 경우\n3. 세대원 모두 해외로 이주하거나 세대원 모두 2년 이상 해외에 체류하는 경우\n4. 1세대(제1항제2호에 따라 1세대에 속하는 때를 말한다) 1주택자로서 양도하는 주택에 대한 소유기간 및 거주기간(「주민등록법」 제7조에 따른 주민등록표를 기준으로 하며, 소유자가 거주하지 아니하고 소유자의 배우자나 직계존비속이 해당 주택에 거주한 경우에는 그 기간을 합산한다)이 대통령령으로 정하는 기간 이상인 경우(소유자가 피상속인으로부터 주택을 상속받아 소유권을 취득한 경우에는 피상속인의 주택의 소유기간 및 거주기간을 합산한다)\n5. 그 밖에 불가피한 사정으로 양도하는 경우로서 대통령령으로 정하는 경우"
+      },
+      {
+        "citation": "「빈집 및 소규모주택 정비에 관한 특례법」 제29조",
+        "aliases": ["제29조", "소규모주택정비법 제29조"],
+        "title": "사업시행계획인가 (통합심의 반영, 30일 이상 공람 및 고시)",
+        "summary": "사업시행자는 사업시행계획서를 작성해 관할 시장·군수·구청장의 인가를 받아야 하며, 통합심의를 거친 경우 그 심의 내용에 따라 인가하고 30일 이상 주민 공람 및 지방자치단체 공보 고시 절차를 거칩니다.",
+        "text": "① 사업시행자(사업시행자가 시장ㆍ군수등인 경우는 제외한다)는 소규모주택정비사업을 시행하는 경우에는 제30조에 따른 사업시행계획서(이하 “사업시행계획서”라 한다)를 작성하여 시장ㆍ군수등의 인가를 받아야 한다. 인가받은 사항을 변경하거나 사업을 중지 또는 폐지하려는 경우에도 또한 같다. 다만, 대통령령으로 정하는 경미한 사항을 변경하는 경우에는 시장ㆍ군수등에게 신고하여야 한다.\n② 시장ㆍ군수등은 제1항에 따른 사업시행계획인가를 하려는 때에는 국토교통부령으로 정하는 바에 따라 관계 서류의 사본을 30일 이상 일반인이 공람할 수 있도록 하여야 하며, 공람기간 내에 토지등소유자 및 이해관계인이 제출하는 의견을 검토하여야 한다.\n③ 시장ㆍ군수등은 제1항에 따른 사업시행계획인가를 하려는 경우 도시ㆍ군관리계획 결정 또는 지형도면 고시 사항이 있으면 관계 행정기관의 장과 협의하여야 하며, 협의 요청을 받은 행정기관의 장은 특별한 사유가 없으면 요청받은 날부터 20일 이내에 의견을 회신하여야 한다.\n④ 시장ㆍ군수등은 제1항에 따른 사업시행계획인가를 하거나 사업시행계획서를 작성할 때 그 소규모주택정비사업이 제26조에 따른 통합심의 대상에 해당하면 같은 조에 따라 심의된 내용에 따라야 한다.\n⑤ 시장ㆍ군수등은 제1항에 따른 사업시행계획인가를 하거나 사업을 변경ㆍ중지 또는 폐지하는 경우에는 국토교통부령으로 정하는 방법 및 절차에 따라 그 내용을 해당 지방자치단체의 공보에 고시하여야 한다."
+      },
+      {
+        "citation": "「빈집 및 소규모주택 정비에 관한 특례법」 제34조",
+        "aliases": ["제34조", "소규모주택정비법 제34조"],
+        "title": "사업시행계획인가에 따른 처분 등 (관리처분계획 통합 처리)",
+        "summary": "가로주택정비사업은 일반 재개발과 달리 별도의 관리처분계획인가 단계를 두지 않고, 제29조에 따라 인가된 사업시행계획(관리처분계획 내용 포함)에 따라 조성된 대지 및 건축물을 처분·관리하고 토지등소유자에게 공급합니다.",
+        "text": "① 가로주택정비사업, 소규모재건축사업 또는 소규모재개발사업의 사업시행자는 사업의 시행으로 조성된 대지 및 건축물을 사업시행계획인가에 따라 처분 또는 관리하여야 한다.\n② 가로주택정비사업, 소규모재건축사업 또는 소규모재개발사업의 사업시행자는 사업의 시행으로 건설된 건축물을 제29조에 따라 인가된 관리처분계획에 따라 토지등소유자에게 공급하여야 한다.\n③ 사업시행자는 사업시행구역에 토지등소유자 외의 자로서 토지 또는 건축물에 대하여 권리를 가진 자가 있는 경우에는 그 자에게 건축물을 공급하고 남은 건축물을 토지등소유자 외의 자에게 공급할 수 있다. 이 경우 공급 방법 및 절차 등에 관하여는 대통령령으로 정한다.\n④ 제1항부터 제3항까지의 규정에 따른 대지 및 건축물의 처분ㆍ관리 및 공급 등에 관하여는 「도시 및 주거환경정비법」 제86조제2항 및 제3항, 제87조를 준용한다.\n⑤ 제1항부터 제4항까지의 규정에 따른 처분 또는 관리에 의하여 소유권을 이전받은 자는 「주택법」 제54조에도 불구하고 주택을 공급받을 수 있다.\n⑥ 사업시행자는 제2항에 따라 토지등소유자에게 공급하고 남은 주택(제3항에 따라 토지등소유자 외의 자에게 공급하는 주택은 제외한다)을 대통령령으로 정하는 바에 따라 임대주택으로 공급하여야 한다."
+      },
+      {
+        "citation": "「빈집 및 소규모주택 정비에 관한 특례법 시행령」 제22조",
+        "aliases": ["같은 법 시행령 제22조", "시행령 제22조"],
+        "title": "조합원의 자격 등 (1세대 1주택 5년 소유·3년 거주, 사업지연 2년, 경매·공매, 지정 전 계약 예외)",
+        "summary": "1세대 1주택자의 장기보유·거주 기준(소유 5년 이상·거주 3년 이상)과 조합설립인가 후 2년 이상 사업시행계획인가 미신청, 채무 불이행 경매·공매, 투기과열지구 지정 전 거래계약 체결 후 거래신고 등 조합원 지위 승계 예외 사유를 구체적으로 정하고 있습니다.",
+        "text": "① 법 제24조제2항제4호에서 “대통령령으로 정하는 기간”이란 다음 각 호의 구분에 따른 기간을 말한다.\n1. 소유기간: 5년\n2. 거주기간: 3년\n\n② 제1항제2호의 거주기간은 「주민등록법」 제7조제1항에 따른 주민등록표를 기준으로 산정한다.\n\n③ 법 제24조제2항제5호에서 “대통령령으로 정하는 경우”란 다음 각 호의 경우를 말한다.\n1. 조합설립인가일부터 양도일까지 법 제29조에 따른 사업시행계획인가(이하 “사업시행계획인가”라 한다) 신청이 없는 경우로서 그 기간이 2년 이상이고, 해당 사업의 건축물을 2년 이상 계속하여 소유하고 있는 경우\n2. 사업시행계획인가일부터 양도일까지 착공신고(「건축법」 제21조에 따른 착공신고를 말한다)를 하지 않은 경우로서 그 기간이 2년 이상이고, 해당 사업의 건축물 또는 토지를 2년 이상 계속하여 소유하고 있는 경우\n3. 착공신고를 한 날부터 양도일까지 준공인가를 받지 않은 경우로서 그 기간이 3년 이상이고, 해당 사업의 토지를 3년 이상 계속하여 소유하고 있는 경우\n4. 국가ㆍ지방자치단체 및 금융기관에 대한 채무를 이행하지 못하여 해당 사업의 건축물 또는 토지가 경매되거나 공매되는 경우\n5. 「주택법」 제63조제1항에 따른 투기과열지구로 지정되기 전에 건축물 또는 토지의 거래계약을 체결하고 투기과열지구로 지정된 후 「부동산 거래신고 등에 관한 법률」 제3조에 따라 부동산 거래신고를 한 경우"
+      }
+    ],
+    "contentMarkdown": "마포구 성산동 165-72번지 일대 모아주택 사업이 새로운 단계로 나아가고 있다.\n\n성산동 165-72번지 일대는 노후 건축물이 밀집하고 도로 등 기반시설이 부족해 주거환경이 열악했지만, 기존 재개발 방식으로는 사업 추진이 어려웠던 지역이다. 2024년 2월 성산동 160-4번지 일대 모아타운 관리계획이 지정·고시됐으며, 현재 4개 모아주택 사업구역이 추진되고 있다.\n\n그중 1구역인 성산동 165-72번지 일대 가로주택정비사업은 2025년 7월 통합심의를 통과한 데 이어, 2026년 12월 24일 추가 심의를 통해 사업성 보정계수를 적용한 사업계획을 확정했다.\n\n계획에 따르면 지하 5층, 지상 29층, 6개 동 규모로 총 556세대가 공급될 예정이다. 임대주택은 108세대이며, 도서관 등 공동이용시설도 조성할 계획이다.\n\n그렇다면 이제 주민과 부동산 매수 예정자들이 관심을 가져야 할 부분은 무엇일까?\n\n단순히 사업계획이 심의를 통과했다는 사실보다 앞으로 남은 사업 절차와 그 과정에서 발생할 수 있는 재산권 변동, 특히 조합원 지위와 입주권 양도 가능 여부를 살펴볼 필요가 있다.\n\n## 1. 통합심의 통과와 사업시행계획인가는 다르다\n\n먼저 구분해야 할 것이 있다.\n\n통합심의는 건축계획과 교통, 도시계획 등 사업 추진에 필요한 사항을 관계 부서와 위원회에서 종합적으로 검토하는 절차다.\n\n이번 통합심의 통과로 사업계획의 구체적인 방향이 마련됐지만, 이후 사업시행계획인가 신청과 관할청의 정식 인가 절차가 남아 있다.\n\n사업시행계획인가는 실제 아파트 건설을 위한 사업계획을 행정청이 승인하는 중요한 절차다.\n\n가로주택정비사업은 일반 재개발과 달리 관리처분 관련 사항을 사업시행계획에 포함해 처리하므로 별도의 관리처분계획인가 단계를 따로 거치지 않는다는 특징이 있다.\n\n## 2. 사업시행계획인가 이후에는 어떻게 진행될까?\n\n사업시행계획인가가 나면 사업은 본격적인 실행 단계로 넘어간다.\n\n| 단계 | 주요 진행 내용 |\n|---|---|\n| ① 사업시행계획인가 | 사업계획 및 관리처분 관련 사항 인가 |\n| ② 이주 | 조합원 이주, 이주비 대출, 세입자 보상 및 퇴거 |\n| ③ 철거 | 석면 조사 및 기존 건축물 철거 |\n| ④ 착공 | 착공신고 후 아파트 신축공사 시작 |\n| ⑤ 분양 | 조합원 동·호수 배정 및 잔여 세대 일반분양 |\n| ⑥ 준공 및 입주 | 준공인가, 잔금 납부 및 신축 아파트 입주 |\n| ⑦ 이전고시 및 청산 | 소유권 이전등기, 사업비 정산 및 조합 해산 |\n\n여기서 주민들이 특히 관심을 가져야 할 부분은 이주와 분담금이다.\n\n이주비는 일반적으로 대출 형태로 지원되기 때문에 대출 한도와 이자 부담 조건을 확인해야 한다. 또한 사업시행계획인가 당시의 추정 분담금이 최종 금액을 의미하는 것은 아니다. 공사비 증액과 금융비용 등에 따라 실제 부담액은 달라질 수 있다.\n\n## 3. 가장 중요한 문제, 입주권 양도는 자유로울까?\n\n사업이 진척되면 자연스럽게 매매에 관한 관심도 커진다.\n\n특히 가로주택정비사업은 일반 재개발과 조합원 지위 양도 제한의 기준 시점이 다르다는 점을 알아둘 필요가 있다.\n\n일반적인 재개발사업은 투기과열지구에서 관리처분계획인가 이후 조합원 지위 양도가 제한되는 반면, 가로주택정비사업은 「빈집 및 소규모주택 정비에 관한 특례법」 제24조에 따라 조합설립인가 이후의 양도에 관한 제한 규정을 적용받는다.\n\n즉, 사업시행계획인가가 나야 비로소 양도가 제한되는 것이 아니다.\n\n투기과열지구 내 가로주택정비사업에서 조합설립인가 후 해당 건축물이나 토지를 양수한 사람은 원칙적으로 조합원 자격을 승계할 수 없다.\n\n다만 법에서 정한 예외가 있다.\n\n### 조합원 지위 양도가 가능한 주요 예외\n\n- **1세대 1주택자** : 해당 주택을 5년 이상 소유하고 3년 이상 거주한 경우\n- **사업 지연** : 조합설립인가 후 2년 이상 사업시행계획인가 신청이 없었던 경우 등 법령에서 정한 사업 지연 요건을 충족한 경우\n- **경매·공매** : 금융기관 등에 대한 채무 불이행으로 부동산이 경매 또는 공매되는 경우\n- **투기과열지구 지정 전 계약** : 투기과열지구 지정 전에 거래계약을 체결하고 지정 이후 부동산 거래신고를 한 경우\n- **상속·이혼** : 법에서 정한 상속 및 이혼에 따른 양도·양수의 경우\n\n이러한 예외는 각각 별도의 법정 요건을 충족해야 하므로 단순히 장기간 보유했다는 이유만으로 조합원 지위 승계가 가능한 것은 아니다.\n\n## 4. 성산동 165-72번지 일대, 매매할 때 무엇을 확인해야 할까?\n\n특히 마포구는 2025년 10월 16일부터 투기과열지구로 지정되어 있다.\n\n성산동 165-72번지 일대는 2024년 조합설립인가를 받은 사업장으로 확인된다. 따라서 투기과열지구 지정 전후의 거래 시점과 조합설립인가 시점을 함께 살펴봐야 한다.\n\n매매를 진행할 때는 다음 사항을 반드시 확인할 필요가 있다.\n\n1. 해당 부동산이 실제 사업시행구역에 포함되는지\n2. 조합설립인가 및 변경인가 내용\n3. 매매계약 체결일과 부동산 거래신고일\n4. 매도인의 1세대 1주택 여부 및 소유·거주 기간\n5. 법정 예외 사유 해당 여부\n6. 매수인의 조합원 자격 및 분양대상자 지위 승계 가능 여부\n\n여기서 중요한 것은 부동산 매매 자체가 무조건 금지되는 것과 매수인의 조합원 지위 승계가 제한되는 것은 서로 다른 문제라는 점이다.\n\n매매계약을 체결했다고 해서 반드시 기존 소유자의 조합원 지위와 신축 아파트 분양자격까지 승계되는 것은 아니다.\n\n따라서 매수 예정자는 계약 전에 조합원 자격 승계 가능 여부를 반드시 확인해야 한다.\n\n## 5. 앞으로 우리가 주목해야 할 것\n\n성산동 165-72번지 일대 모아주택은 이제 사업계획을 구체화하고 실제 인허가 절차를 진행하는 중요한 시점에 와 있다.\n\n앞으로는 사업시행계획인가 여부와 함께 이주 시기, 세입자 보상, 조합원 분담금, 일반분양 계획 등을 지속적으로 살펴볼 필요가 있다.\n\n특히 부동산 거래에서는 단순히 모아타운에 포함된 지역인지 여부만 확인해서는 안 된다. 개별 모아주택 사업구역에 포함되는지, 조합원 자격을 승계할 수 있는지, 향후 분양대상자로 인정받을 수 있는지까지 확인해야 한다.\n\n**사업의 진행 단계를 아는 것만큼 중요한 것은 그 단계에서 내 부동산의 권리가 어떻게 달라지는지 아는 것이다.**\n\n동네의 변화를 살피고, 부동산의 가치를 판단하는 데 도움이 되는 정보를 앞으로도 꾸준히 전하겠습니다.\n\n---\n\n*자료 및 법령 참고*\n- 서울시 2026년 12월 25일 성산동 모아주택 관련 보도자료\n- 「빈집 및 소규모주택 정비에 관한 특례법」 제24조, 제29조, 제34조\n- 같은 법 시행령 제22조\n\n※ 본 기사는 일반적인 제도 안내이며, 개별 부동산의 조합원 지위 및 분양자격은 거래 시점, 사업 진행 단계, 권리관계와 법정 예외 요건에 따라 달라질 수 있습니다. 실제 계약 전에는 관할 구청 및 조합을 통한 확인이 필요합니다.",
+    "specialClause": "",
+    "relatedLinks": []
+  },
+  {
     "id": "art-tool-korealtor",
     "docType": "서비스소개",
     "category": "실무도구·서비스",
     "issueVol": "2026. 12 실무도구 특집",
     "caseNumber": "무료 실무 웹도구 · reuni.kr/korealtor",
-    "isFeatured": true,
+    "isFeatured": false,
     "publishedAt": "2026-12-24",
     "title": "주소만 입력하면 확인·설명서(Ⅰ) 공공데이터 11종을 1초 만에 — 무료 실무 웹도구 「Korealtor」 공개",
     "subtitle": "건축물대장·V-World 실시간 자동 취합부터 과태료 예방 경고 레이더, 한방 25항목 퀵 복붙, 한방 PDF 자동 검수까지 현업 공인중개사를 위해 직접 만들었습니다",
@@ -1091,6 +1421,7 @@ async function shareToPlatform(platform) {
   const isVoice = art.docType === '현장의목소리';
   const isInquiry = art.docType === '질의회신';
   const isService = art.docType === '서비스소개';
+  const isLocal = art.docType === '동네소식';
   const svcUrl = (art.serviceInfo && art.serviceInfo.url) ? art.serviceInfo.url : '';
 
   if (platform === 'threads') {
@@ -1104,6 +1435,8 @@ async function shareToPlatform(platform) {
       threadsText = `[현장의 목소리] ${art.title}\n\n${summaryText}\n\n[현장의 목소리 전문 읽기]\n${shareUrl}\n\n#현장의목소리 #공인중개사 #소식지터`;
     } else if (isService) {
       threadsText = `[공인중개사 무료 실무도구 소개] ${art.title}\n\n${summaryText}\n\n[실제 화면 & 사용법 보기]\n${shareUrl}${svcUrl ? `\n[바로 써보기] ${svcUrl}` : ''}\n\n#공인중개사 #확인설명서 #Korealtor #중개실무 #소식지터`;
+    } else if (isLocal) {
+      threadsText = `[공인중개사 동네 소식] ${art.title}\n\n${summaryText}\n\n[기사 전문 및 관련 법령 바로 보기]\n${shareUrl}\n\n#공인중개사동네소식 #모아주택 #가로주택정비사업 #소식지터`;
     } else if (isInquiry) {
       threadsText = `[행정청 질의회신] ${art.title}\n\n${summaryText}\n\n[공식 질의회신 전문 및 문의처 확인]\n${shareUrl}\n\n#공인중개사 #질의회신 #소식지터`;
     } else {
@@ -1154,6 +1487,8 @@ async function shareToPlatform(platform) {
       shareText = `[공인중개사 소식지 터 · 현장의 목소리]\n필자: ${art.caseNumber || '현장 제언'}\n\n"${art.title}"${bullets}\n\n▶ 현장의 목소리 전문 읽기:\n${shareUrl}`;
     } else if (isService) {
       shareText = `[공인중개사 소식지 터 · 무료 실무 도구 소개]\n"${art.title}"${bullets}\n\n▶ 실제 화면 & 사용법 보기:\n${shareUrl}${svcUrl ? `\n\n▶ 지금 바로 무료로 써보기:\n${svcUrl}` : ''}`;
+    } else if (isLocal) {
+      shareText = `[공인중개사 소식지 터 · 동네 소식]\n${art.caseNumber ? art.caseNumber + '\n' : ''}\n"${art.title}"${bullets}\n\n▶ 기사 전문 & 관련 법령 바로 보기:\n${shareUrl}`;
     } else if (isInquiry) {
       shareText = `[공인중개사 소식지 터 · 질의회신]\n${art.category}${art.caseNumber ? ' | ' + art.caseNumber : ''}\n\n"${art.title}"${bullets}\n\n▶ 공식 질의회신 전문 읽기:\n${shareUrl}`;
     } else {
@@ -1231,15 +1566,18 @@ function buildNaverBlogPayloadFromArticle(art, articleUrl) {
   const isVoice = art.docType === '현장의목소리';
   const isInquiry = art.docType === '질의회신';
   const isService = art.docType === '서비스소개';
+  const isLocal = art.docType === '동네소식';
   const catClean = (art.category || '').replace(/[^가-힣a-zA-Z0-9]/g, '');
-  const typeLabel = isVoice ? '현장의 목소리' : (isService ? '실무 도구 · 서비스 소개' : (isInquiry ? '행정청 질의회신 · 유권해석' : `부동산 실전 판례 · ${art.category || ''}`));
+  const typeLabel = isVoice ? '현장의 목소리' : (isService ? '실무 도구 · 서비스 소개' : (isLocal ? '공인중개사 동네 소식' : (isInquiry ? '행정청 질의회신 · 유권해석' : `부동산 실전 판례 · ${art.category || ''}`)));
   const tags = isVoice
     ? '#공인중개사 #현장의목소리 #공인중개사소식지터 #부동산실무 #개업공인중개사'
     : (isService
       ? '#공인중개사 #중개실무도구 #확인설명서 #Korealtor #공인중개사소식지터 #개업공인중개사'
-      : (isInquiry
-        ? `#공인중개사 #질의회신 #유권해석 ${catClean ? '#' + catClean : ''} #공인중개사소식지터`
-        : `#공인중개사 #부동산판례 ${catClean ? '#' + catClean : ''} #중개실무 #공인중개사소식지터`));
+      : (isLocal
+        ? '#공인중개사동네소식 #성산동모아주택 #모아주택 #가로주택정비사업 #입주권양도 #공인중개사소식지터'
+        : (isInquiry
+          ? `#공인중개사 #질의회신 #유권해석 ${catClean ? '#' + catClean : ''} #공인중개사소식지터`
+          : `#공인중개사 #부동산판례 ${catClean ? '#' + catClean : ''} #중개실무 #공인중개사소식지터`)));
 
   const htmlParts = [];
   const textParts = [];
@@ -1289,37 +1627,82 @@ function buildNaverBlogPayloadFromArticle(art, articleUrl) {
 
   const lines = (art.contentMarkdown || '').replace(/\r\n/g, '\n').split('\n');
   let inList = false;
-  for (const raw of lines) {
-    const line = raw.trim();
+  let inOl = false;
+  const closeBlogLists = () => {
+    if (inList) { htmlParts.push('</ul>'); inList = false; }
+    if (inOl) { htmlParts.push('</ol>'); inOl = false; }
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
     if (!line) {
-      if (inList) { htmlParts.push('</ul>'); inList = false; }
+      closeBlogLists();
       continue;
     }
-    if (line.startsWith('## ')) {
-      if (inList) { htmlParts.push('</ul>'); inList = false; }
+    if (line.includes('|') && i + 1 < lines.length && isMarkdownTableSeparator(lines[i + 1])) {
+      closeBlogLists();
+      const headers = parseTableCells(line);
+      const rows = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim() !== '') {
+        rows.push(parseTableCells(lines[i]));
+        i++;
+      }
+      i--;
+      htmlParts.push(`<table style="width:100%; border-collapse:collapse; margin:14px 0; font-size:14px;"><thead><tr>${headers.map(h => `<th style="border:1px solid #CBD5E1; background:#EEF2FF; padding:8px; text-align:left;">${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="border:1px solid #CBD5E1; padding:8px;">${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><p><br></p>`);
+      textParts.push(headers.join(' | '), ...rows.map(r => r.join(' : ')), '');
+      continue;
+    }
+    if (/^[-*_]{3,}$/.test(line)) {
+      closeBlogLists();
+      htmlParts.push('<hr style="border:none; border-top:1px solid #CBD5E1; margin:16px 0;" />');
+      textParts.push('---');
+    } else if (line.startsWith('## ')) {
+      closeBlogLists();
       const h = line.replace(/^##\s+/, '');
       htmlParts.push(`<p><br></p><h3 style="font-size:18px; font-weight:700; color:#1B3B2B;">${escapeHtml(h)}</h3>`);
       textParts.push('', `■ ${h}`);
+    } else if (line.startsWith('### ')) {
+      closeBlogLists();
+      const h3 = line.replace(/^###\s+/, '');
+      htmlParts.push(`<p style="font-size:16px; font-weight:700; color:#312E81;"><strong>${escapeHtml(h3)}</strong></p>`);
+      textParts.push('', `[${h3}]`);
     } else if (line.startsWith('> ')) {
-      if (inList) { htmlParts.push('</ul>'); inList = false; }
+      closeBlogLists();
       const q = escapeHtml(line.replace(/^>\s+/, '')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
       htmlParts.push(`<blockquote style="border-left:3px solid #C2410C; padding:10px 14px; background:#FAF6F0; margin:12px 0;"><p>${q}</p></blockquote>`);
       textParts.push(`“${line.replace(/^>\s+/, '').replace(/\*\*/g, '')}”`);
     } else if (line.startsWith('- ') || line.startsWith('* ')) {
+      if (inOl) closeBlogLists();
       if (!inList) { htmlParts.push('<ul>'); inList = true; }
       const li = escapeHtml(line.replace(/^[-*]\s+/, '')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
       htmlParts.push(`<li>${li}</li>`);
       textParts.push(`- ${line.replace(/^[-*]\s+/, '').replace(/\*\*/g, '')}`);
+    } else if (/^\d+\.\s+/.test(line)) {
+      if (inList) closeBlogLists();
+      if (!inOl) { htmlParts.push('<ol>'); inOl = true; }
+      const li = escapeHtml(line.replace(/^\d+\.\s+/, '')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      htmlParts.push(`<li>${li}</li>`);
+      textParts.push(line.replace(/\*\*/g, ''));
     } else {
-      if (inList) { htmlParts.push('</ul>'); inList = false; }
+      closeBlogLists();
       const p = escapeHtml(line)
         .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" style="color:#0F766E; font-weight:700;">$1</a>')
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
       htmlParts.push(`<p style="line-height:1.85; font-size:15px;">${p}</p><p><br></p>`);
       textParts.push(line.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1 ($2)').replace(/\*\*/g, ''), '');
     }
   }
-  if (inList) htmlParts.push('</ul>');
+  closeBlogLists();
+
+  if (Array.isArray(art.legalRefs) && art.legalRefs.length > 0) {
+    htmlParts.push(`<p><br></p><p style="font-size:15px; font-weight:700; color:#312E81;">[관련 법령 핵심 요지]</p>`);
+    art.legalRefs.forEach(ref => {
+      if (!ref || !ref.citation) return;
+      htmlParts.push(`<blockquote style="border-left:3px solid #4338CA; padding:10px 14px; background:#F5F7FF; margin:10px 0;"><p><strong>${escapeHtml(ref.citation)}</strong>${ref.title ? ` (${escapeHtml(ref.title)})` : ''}</p>${ref.summary ? `<p style="font-size:14px;">${escapeHtml(ref.summary)}</p>` : ''}</blockquote>`);
+      textParts.push(`[법령] ${ref.citation}${ref.summary ? ' - ' + ref.summary : ''}`);
+    });
+  }
 
   htmlParts.push(`<hr style="border:none; border-top:1px solid #E2E8F0; margin:20px 0;" />`);
   htmlParts.push(`<p style="font-size:14px; color:#334155;"><strong>원문 출처:</strong> 공인중개사 소식지 터${art.caseNumber ? ` (${escapeHtml(art.caseNumber)})` : ''}</p>`);
