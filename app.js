@@ -1450,10 +1450,25 @@ async function shareToPlatform(platform) {
   }
 
   if (platform === 'facebook') {
-    // 📘 페이스북: URL 인텐트 공유
-    const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-    window.open(fbUrl, '_blank', 'width=600,height=500');
-    showToast('📘 페이스북 공유 창으로 이동합니다!');
+    // 📘 페이스북: 피드용 요약 문구 자동 복사 + 공유 창 오픈 (페이스북 정책상 본문칸 직접 주입 제한 대응)
+    const fbBullets = (art.summaryBullets && art.summaryBullets.length > 0)
+      ? '\n\n' + art.summaryBullets.slice(0, 3).map(b => `• ${b}`).join('\n')
+      : (art.pullQuote ? `\n\n“${art.pullQuote}”` : '');
+    const fbLabel = isVoice ? '현장의 목소리' : (isService ? '공인중개사 무료 실무 도구' : (isLocal ? '공인중개사 동네 소식' : (isInquiry ? '행정청 질의회신' : '부동산 판례 브리핑')));
+    const fbTags = isLocal
+      ? '#공인중개사동네소식 #모아주택 #가로주택정비사업 #입주권양도 #공인중개사소식지터'
+      : (isService
+        ? '#공인중개사 #확인설명서 #Korealtor #중개실무 #공인중개사소식지터'
+        : (isVoice ? '#현장의목소리 #공인중개사 #공인중개사소식지터' : '#공인중개사 #부동산판례 #중개실무 #공인중개사소식지터'));
+    const fbText = `[${fbLabel}] ${art.title}${art.subtitle ? '\n' + art.subtitle : ''}${fbBullets}\n\n${fbTags}`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(fbText); } catch (_) {}
+    }
+    const fbTargetUrl = `${shareUrl}?v=2`;
+    const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(fbTargetUrl)}&quote=${encodeURIComponent(fbText)}`;
+    window.open(fbUrl, '_blank', 'width=600,height=640');
+    showToast('📘 페이스북용 요약 문구가 자동 복사되었습니다! 열린 게시물 창에 Ctrl+V만 누르세요.');
     return;
   }
 

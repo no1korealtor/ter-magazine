@@ -18,7 +18,9 @@
   <meta property="og:title" content="성산동 모아주택, 이제부터 무엇이 달라질까?" />
   <meta property="og:description" content="사업시행계획안 통합심의 통과… 앞으로 남은 절차와 투기과열지구 입주권 양도 시 주의사항 및 소규모주택정비법 조문 정리" />
   <meta property="og:url" content="https://reuni.kr/articles/art-local-sungsan-moa-202612.html" />
-  <meta property="og:image" content="https://reuni.kr/og-cover.jpg" />
+  <meta property="og:image" content="https://reuni.kr/images/og/sungsan-moa-202612.jpg" />
+  <meta property="og:image:secure_url" content="https://reuni.kr/images/og/sungsan-moa-202612.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="article:published_time" content="2026-12-26T12:00:00+09:00" />
@@ -28,7 +30,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="성산동 모아주택, 이제부터 무엇이 달라질까?" />
   <meta name="twitter:description" content="사업시행계획안 통합심의 통과… 앞으로 남은 절차와 입주권 양도 시 주의사항" />
-  <meta name="twitter:image" content="https://reuni.kr/og-cover.jpg" />
+  <meta name="twitter:image" content="https://reuni.kr/images/og/sungsan-moa-202612.jpg" />
 
   <link rel="manifest" href="../manifest.json" />
   <link rel="alternate" type="application/rss+xml" title="공인중개사 소식지 터 RSS" href="https://reuni.kr/rss.xml" />
@@ -38,7 +40,7 @@
   <link rel="stylesheet" href="../style.css?v=1797050000" />
 
   <!-- 검색엔진 구조화 데이터 (JSON-LD) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"성산동 모아주택, 이제부터 무엇이 달라질까?","description":"사업시행계획안 통합심의 통과… 마포구 성산동 165-72번지 일대 모아주택 앞으로 남은 절차와 입주권 양도 시 주의사항","image":["https://reuni.kr/og-cover.jpg"],"datePublished":"2026-12-26T12:00:00+09:00","dateModified":"2026-12-26T12:00:00+09:00","articleSection":"동네소식","keywords":"성산동 모아주택, 모아타운, 가로주택정비사업, 입주권 양도, 소규모주택정비법 제24조, 마포구 투기과열지구","inLanguage":"ko-KR","author":{"@type":"Person","name":"조항준 (공인중개사 소식지 터 발행인)"},"publisher":{"@type":"Organization","name":"공인중개사 소식지 터 (신대림공인중개사사무소)","url":"https://reuni.kr/","logo":{"@type":"ImageObject","url":"https://reuni.kr/og-cover.jpg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://reuni.kr/articles/art-local-sungsan-moa-202612.html"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"성산동 모아주택, 이제부터 무엇이 달라질까?","description":"사업시행계획안 통합심의 통과… 마포구 성산동 165-72번지 일대 모아주택 앞으로 남은 절차와 입주권 양도 시 주의사항","image":["https://reuni.kr/images/og/sungsan-moa-202612.jpg"],"datePublished":"2026-12-26T12:00:00+09:00","dateModified":"2026-12-26T12:00:00+09:00","articleSection":"동네소식","keywords":"성산동 모아주택, 모아타운, 가로주택정비사업, 입주권 양도, 소규모주택정비법 제24조, 마포구 투기과열지구","inLanguage":"ko-KR","author":{"@type":"Person","name":"조항준 (공인중개사 소식지 터 발행인)"},"publisher":{"@type":"Organization","name":"공인중개사 소식지 터 (신대림공인중개사사무소)","url":"https://reuni.kr/","logo":{"@type":"ImageObject","url":"https://reuni.kr/og-cover.jpg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://reuni.kr/articles/art-local-sungsan-moa-202612.html"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"공인중개사 소식지 터","item":"https://reuni.kr/"},{"@type":"ListItem","position":2,"name":"동네소식","item":"https://reuni.kr/"},{"@type":"ListItem","position":3,"name":"성산동 모아주택, 이제부터 무엇이 달라질까?","item":"https://reuni.kr/articles/art-local-sungsan-moa-202612.html"}]}</script>
 </head>
 <body>
@@ -517,7 +519,17 @@
       var btnFb = document.getElementById('btnShareFacebook');
       if (btnFb) {
         btnFb.addEventListener('click', function () {
-          window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(SHARE_URL), '_blank', 'width=600,height=500');
+          var fbText = '[공인중개사 동네 소식] ' + ARTICLE_TITLE + '\n' + ARTICLE_SUB + '\n\n'
+            + '• 성산동 165-72번지 일대(1구역) 통합심의 통과 (지하 5층~지상 29층, 556세대)\n'
+            + '• 가로주택정비사업은 사업시행계획인가에 관리처분 사항이 함께 포함\n'
+            + '• 마포구 투기과열지구 조합설립인가 후 입주권 양도 제한 및 법정 예외 총정리\n\n'
+            + '#성산동모아주택 #모아타운 #가로주택정비사업 #입주권양도 #공인중개사소식지터';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(fbText).catch(function () {});
+          }
+          var fbShareTarget = SHARE_URL + '?v=2';
+          window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(fbShareTarget) + '&quote=' + encodeURIComponent(fbText), '_blank', 'width=600,height=640');
+          toast('📘 페이스북용 요약 문구가 자동 복사되었습니다! 열린 게시물 창에 Ctrl+V만 누르세요.');
         });
       }
 
