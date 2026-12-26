@@ -505,7 +505,17 @@
 
       var btnTop = document.getElementById('btnShareTop');
       var btnKakao = document.getElementById('btnShareKakao');
-      if (btnTop) btnTop.addEventListener('click', shareKakao);
+      if (btnTop) {
+        btnTop.addEventListener('click', function () {
+          var shareBox = document.querySelector('.article-share-box');
+          if (shareBox) {
+            shareBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            toast('아래에서 카톡·Threads·네이버·Facebook 공유 채널을 선택하세요!');
+          } else {
+            shareKakao();
+          }
+        });
+      }
       if (btnKakao) btnKakao.addEventListener('click', shareKakao);
 
       var btnThreads = document.getElementById('btnShareThreads');
